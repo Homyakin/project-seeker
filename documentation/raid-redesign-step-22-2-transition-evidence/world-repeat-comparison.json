@@ -1,0 +1,29 @@
+{
+  "outcome": "PASS",
+  "independentJavaProcesses": true,
+  "sameSeed": 2026113001,
+  "artifacts": {
+    "battle-init": {
+      "byteIdentical": true,
+      "bytes": 345888,
+      "sha256": "592d9ad1159d879b101829b75f0fb2a82fd03ef9907c85d73eeb488f61e92a96",
+      "compressedBytes": 16156
+    },
+    "battle-action-log": {
+      "byteIdentical": true,
+      "bytes": 6096465,
+      "sha256": "0020887758f382d7d131638bce99a0ee6c53b3507dc2ad95d9fa4a708f93a1e7",
+      "compressedBytes": 626857
+    },
+    "remaining": {
+      "byteIdentical": true,
+      "bytes": 93303,
+      "sha256": "aa83afc50c399d7734f22bd2753c77d050221c14164776f2a099f457e94977a4",
+      "compressedBytes": 8806
+    },
+    "summary": {
+      "byteIdentical": true,
+      "sha256": "2bd2322a868907d358647521730d4ee20dcb991abd53a4ecb2c1d9007ad34d9a"
+    }
+  }
+}

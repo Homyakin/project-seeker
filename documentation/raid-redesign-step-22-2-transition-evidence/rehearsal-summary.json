@@ -1,0 +1,112 @@
+{
+  "date": "2026-11-30",
+  "outcome": "PASS",
+  "step": "22.2",
+  "scope": "Authorized isolated-copy data migration, catalog activation/restarts, one synthetic world scene and separate data/schema restoration; no production rollout",
+  "gameSourceCommit": "3ce221593efe426dfaea5417611729cec7e90977",
+  "originalDump": {
+    "path": "/home/user/backups/krezar/krezar_2026-11-30_03-00-01.dump",
+    "bytes": 117772050,
+    "sha256AfterRehearsal": "2a51310a9933bdf658cd19bb98bcb3bbb0a506b48541a1e946b09a55c7faf687",
+    "unchangedFromInitialRestore": true,
+    "readOnlyMount": true
+  },
+  "postgresVersion": "18.6",
+  "databaseLocation": "Docker only",
+  "transitionDatabase": "seeker_rehearsal_222",
+  "returnDatabase": "seeker_rehearsal_222_return",
+  "network": "none; Java helper shares the same container network namespace",
+  "publishedPorts": false,
+  "syntheticPrerequisites": {
+    "onlyInTransitionCopy": true,
+    "personalQuestsMarkedSuccess": 2,
+    "worldResearchMarkedFinished": 1,
+    "onlyStatusColumnsUpdated": true,
+    "gameplayOrRewardsExecuted": false,
+    "onlyChangedTables": [
+      "launched_event",
+      "world_raid_launched"
+    ],
+    "otherTablesPreserved": 56
+  },
+  "phaseOutcomes": {
+    "B0": "PASS",
+    "B1": "PASS",
+    "M": "PASS",
+    "S": "PASS",
+    "A": "PASS",
+    "I": "PASS",
+    "R": "PASS"
+  },
+  "phaseChainContinuous": true,
+  "protectedStatePreservedAcrossMigrationStageActivationRepeat": true,
+  "items": {
+    "count": 33855,
+    "owned": 3416,
+    "equipped": 1507,
+    "identityOwnersRarityEquipmentEnhanceLevelsPreserved": true,
+    "revisionAfterMigration": 0,
+    "revisionAfterStage": 1,
+    "revisionUnchangedAfterActivationAndRepeat": true
+  },
+  "activeRelease": {
+    "catalog": "SCALING_V5",
+    "skills": "SCALING_SKILLS_V3",
+    "tempo": "ACCELERATED_V1",
+    "powerDisplay": "REFERENCE_V1",
+    "availableObjects": 63,
+    "availableModifiers": 15
+  },
+  "freshContextRepeatsBothFlagsLogicallyIdempotent": true,
+  "worldScene": {
+    "seed": 2026113001,
+    "rounds": 92,
+    "outcome": "PLAYERS_WIN",
+    "players": 180,
+    "survivingPlayers": 177,
+    "events": 28126,
+    "allFourArtifactsByteIdenticalOnRepeat": true,
+    "fullCommandOrWinrateTested": false
+  },
+  "return": {
+    "outcome": "PASS",
+    "restoreExitCode": 0,
+    "sameOriginalDump": true,
+    "allPublicTableCountsAndHashesEqual": true,
+    "allSnapshotFieldsEqual": true,
+    "tableCount": 58,
+    "migrationCount": 122,
+    "releaseStatus": "TABLE_ABSENT",
+    "enhanceRevisionColumnExists": false,
+    "unfinishedPersonalQuests": 2,
+    "worldResearch": 1,
+    "separateDatabaseSameIsolatedDockerCluster": true,
+    "transitionDatabasePreserved": true,
+    "productionDeploymentOrRuntimeRollbackTested": false
+  },
+  "schema": {
+    "outcome": "PASS",
+    "scope": "public schema definitions; no ownership or privileges",
+    "normalization": "remove only pg_dump random restrict/unrestrict tokens",
+    "baselineBytes": 67501,
+    "returnBytes": 67501,
+    "baselineSha256": "3e9b0635d37b73319f13e4c8d24e9263b8cb31467cff3a2afc407f3b20fed03c",
+    "returnSha256": "3e9b0635d37b73319f13e4c8d24e9263b8cb31467cff3a2afc407f3b20fed03c",
+    "byteIdenticalAfterNormalization": true,
+    "sequenceDefinitionsIncluded": true,
+    "sequenceCurrentStateCompared": false
+  },
+  "gameJarSha256": "9db70730d773db9fd16c0506ca2a01bc3668e21539b5c09599cf3e640276ab2c",
+  "previousStopEvidenceManifestSha256": "38db28b5ce7b8346226ff3f1c82c40ac3bac751cebed464981b9a3939881fb82",
+  "previousStopEvidenceAllSixFilesVerified": true,
+  "gameAndWebsiteProductionSourcesChanged": false,
+  "userOwnedDirtyTestSha256": "735bf00bd5488b9e6742201941f3802078512fd708a71b553b44e72d172f7d0a",
+  "userOwnedDirtyTestUntouched": true,
+  "productionActivationAuthorizedOrPerformed": false,
+  "commitOrPushPerformed": false,
+  "independentReviews": [
+    "final-transition-review.md",
+    "final-world-review.md",
+    "final-return-review.md"
+  ]
+}

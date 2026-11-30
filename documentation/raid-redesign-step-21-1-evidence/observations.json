@@ -1,0 +1,64 @@
+{
+  "status": "PASS",
+  "cases": [
+    {
+      "scenario": "final-fresh-and-stale-replay-blocked",
+      "snapshot": {
+        "status": 3,
+        "money": [
+          217,
+          217
+        ],
+        "journal": [
+          "0ad4086e7f142292e0f2039e9074b020"
+        ],
+        "results": [
+          "{\"personage\" : 1, \"reward\" : 17, \"stats\" : \"9ea1379a64899eaac5bd8bc6274eb873\"}",
+          "{\"personage\" : 2, \"reward\" : 17, \"stats\" : \"9ea1379a64899eaac5bd8bc6274eb873\"}"
+        ],
+        "raidLevel": 11
+      }
+    },
+    {
+      "scenario": "partial-completion-and-blocked-retry",
+      "snapshot": {
+        "status": 0,
+        "money": [
+          200,
+          217
+        ],
+        "journal": [
+          "dfb87a0b48c830722cac5cb4da2824df"
+        ],
+        "results": [],
+        "raidLevel": 10
+      }
+    },
+    {
+      "scenario": "normal-completion",
+      "snapshot": {
+        "status": 3,
+        "money": [
+          217,
+          217
+        ],
+        "journal": [
+          "85b0a849d95b21416304a594c70ddd08"
+        ],
+        "results": [
+          "{\"personage\" : 5, \"reward\" : 17, \"stats\" : \"9ea1379a64899eaac5bd8bc6274eb873\"}",
+          "{\"personage\" : 6, \"reward\" : 17, \"stats\" : \"9ea1379a64899eaac5bd8bc6274eb873\"}"
+        ],
+        "raidLevel": 11
+      }
+    }
+  ],
+  "logSha256": "83719748e8c979fba02f7f4dad5c44fbd9d52b2cfa4c21e6c6aa2876f27ab74d",
+  "finding": "Partial completion survives an exception; the existing journal PK blocks ordinary retry before any second payout.",
+  "limits": [
+    "Three controlled service experiments, not a balance study or live incident",
+    "Reward17, forced completion branch and no-drop fixture; persistence DAOs are real",
+    "JUnit checks DuplicateKeyException and unchanged tracked snapshot fields after retry",
+    "No overflow, new validation, concurrency, drop or notification scenarios executed"
+  ]
+}

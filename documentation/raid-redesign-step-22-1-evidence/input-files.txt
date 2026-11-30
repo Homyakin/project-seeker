@@ -1,0 +1,15 @@
+game/src/main/java/ru/homyakin/seeker/game/event/anomaly/generator/AnomalySafePveGenerator.java
+game/src/main/java/ru/homyakin/seeker/game/event/raid/generator/MaggeeseFlockGenerator.java
+game/src/main/java/ru/homyakin/seeker/game/event/raid/generator/MyconidColonyGenerator.java
+game/src/main/java/ru/homyakin/seeker/game/event/raid/generator/WolfPackGenerator.java
+game/src/main/java/ru/homyakin/seeker/game/event/raid/generator/ZombieHordeGenerator.java
+game/src/main/java/ru/homyakin/seeker/game/event/world_raid/action/ProcessWorldRaidBattleCommand.java
+game/src/main/java/ru/homyakin/seeker/game/item/ItemCatalogService.java
+game/src/main/java/ru/homyakin/seeker/game/item/catalog/EquipmentCatalogRelease.java
+game/src/main/java/ru/homyakin/seeker/game/item/catalog/EquipmentReleaseCoordinator.java
+game/src/main/java/ru/homyakin/seeker/game/item/database/ItemObjectDao.java
+game/src/main/java/ru/homyakin/seeker/game/personage/power/PowerDisplayService.java
+game/src/main/java/ru/homyakin/seeker/infrastructure/init/InitGameData.java
+game/src/main/java/ru/homyakin/seeker/infrastructure/init/InitGameDataType.java
+game/src/main/resources/application.properties
+game/src/main/resources/game-data/prod/world_raids_v4.toml

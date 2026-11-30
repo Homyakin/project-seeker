@@ -1,0 +1,175 @@
+{
+  "status": "PASS",
+  "auditDate": "2026-11-30",
+  "method": "Independent Python stdlib reader; no original JS reader or Java execution",
+  "scope": "Repeated accepted contexts, not independent new battles, live income, DB issuance, or release acceptance",
+  "inputHashes": {
+    "protocol.json": "73e011da1f294a3b2f24b0939c8d8998204a91aa6883daa835e7ddb5b5074699",
+    "completion.json": "710b13e0fe16ff49e0c3265cda9da1b9a4751408def6d5b708bb066a2ef95ce0",
+    "battles.jsonl": "4eae869301a4fbf2aa450fbed2f12cae52feea97b26a7aea668dc6877b5be48a",
+    "battles.jsonl.gz": "a116768de73c30e0ce3734c064f80571a76b4693023d0900ea5a60c55ce59799"
+  },
+  "boundedCurrentSourceCount": 8,
+  "referenceChecks": [
+    {
+      "directory": "documentation/raid-redesign-step-17-2-evidence/final",
+      "streamedRows": 23600,
+      "selectedMatches": 198
+    },
+    {
+      "directory": "documentation/raid-redesign-step-17-2-evidence/zombie-retry",
+      "streamedRows": 5900,
+      "selectedMatches": 66
+    }
+  ],
+  "sharedFieldsCompared": [
+    "cell",
+    "pair",
+    "reverse",
+    "generationSeed",
+    "battleSeed",
+    "postGenerationRandomDraw",
+    "playerGenerationGauges",
+    "enemyGenerationGauges",
+    "calibration",
+    "generationDiagnostics",
+    "outcome",
+    "rounds",
+    "initState",
+    "actionSha256",
+    "traceSha256"
+  ],
+  "all2736PersonalInputsAndRewardsRecomputed": true,
+  "overall": {
+    "conditions": 132,
+    "contexts": 264,
+    "personalAppearances": 2736,
+    "wins": 150,
+    "losses": 114,
+    "pairOutcomes": {
+      "bothWin": 58,
+      "split": 34,
+      "bothLoss": 40
+    },
+    "gold": 49372,
+    "pooledPersonalMean": 18.045321637426902,
+    "equalContextPersonalMean": 20.167215928011384,
+    "winningAppearances": 1230,
+    "winningGold": 34312,
+    "winningGoldMean": 27.895934959349592,
+    "winningGoldRange": [
+      14,
+      35
+    ],
+    "rewardInputSum": 9239572,
+    "exhaustedGold": 0,
+    "sameStatsConditionalWinGold": 75964
+  },
+  "byRaid": {
+    "WOLFPACK": {
+      "conditions": 33,
+      "contexts": 66,
+      "personalAppearances": 684,
+      "wins": 39,
+      "losses": 27,
+      "pairOutcomes": {
+        "bothWin": 17,
+        "split": 5,
+        "bothLoss": 11
+      },
+      "gold": 12276,
+      "pooledPersonalMean": 17.94736842105263,
+      "equalContextPersonalMean": 20.75716556171102,
+      "winningAppearances": 307,
+      "winningGold": 8506,
+      "winningGoldMean": 27.706840390879478,
+      "winningGoldRange": [
+        18,
+        35
+      ],
+      "rewardInputSum": 2241375,
+      "exhaustedGold": 0,
+      "sameStatsConditionalWinGold": 18724
+    },
+    "ZOMBIE_HORDE": {
+      "conditions": 33,
+      "contexts": 66,
+      "personalAppearances": 684,
+      "wins": 42,
+      "losses": 24,
+      "pairOutcomes": {
+        "bothWin": 17,
+        "split": 8,
+        "bothLoss": 8
+      },
+      "gold": 13657,
+      "pooledPersonalMean": 19.966374269005847,
+      "equalContextPersonalMean": 22.294436245572612,
+      "winningAppearances": 359,
+      "winningGold": 10407,
+      "winningGoldMean": 28.988857938718663,
+      "winningGoldRange": [
+        21,
+        35
+      ],
+      "rewardInputSum": 2512406,
+      "exhaustedGold": 0,
+      "sameStatsConditionalWinGold": 19644
+    },
+    "MYCONID_COLONY": {
+      "conditions": 33,
+      "contexts": 66,
+      "personalAppearances": 684,
+      "wins": 38,
+      "losses": 28,
+      "pairOutcomes": {
+        "bothWin": 14,
+        "split": 10,
+        "bothLoss": 9
+      },
+      "gold": 12783,
+      "pooledPersonalMean": 18.68859649122807,
+      "equalContextPersonalMean": 20.210025958889595,
+      "winningAppearances": 331,
+      "winningGold": 9253,
+      "winningGoldMean": 27.954682779456192,
+      "winningGoldRange": [
+        18,
+        33
+      ],
+      "rewardInputSum": 2354276,
+      "exhaustedGold": 0,
+      "sameStatsConditionalWinGold": 19196
+    },
+    "MAGGEESE_FLOCK": {
+      "conditions": 33,
+      "contexts": 66,
+      "personalAppearances": 684,
+      "wins": 31,
+      "losses": 35,
+      "pairOutcomes": {
+        "bothWin": 10,
+        "split": 11,
+        "bothLoss": 12
+      },
+      "gold": 10656,
+      "pooledPersonalMean": 15.578947368421053,
+      "equalContextPersonalMean": 17.40723594587231,
+      "winningAppearances": 233,
+      "winningGold": 6146,
+      "winningGoldMean": 26.377682403433475,
+      "winningGoldRange": [
+        14,
+        33
+      ],
+      "rewardInputSum": 2131515,
+      "exhaustedGold": 0,
+      "sameStatsConditionalWinGold": 18400
+    }
+  },
+  "formulaExamples": {
+    "1000": 15,
+    "3000": 27,
+    "10000": 39
+  }
+}

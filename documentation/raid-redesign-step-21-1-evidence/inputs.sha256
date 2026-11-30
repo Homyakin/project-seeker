@@ -1,0 +1,9 @@
+95f78401646e6eda858a014c040f3bb81a5e050a7753d18bb71f3620a24a20af  game/src/main/java/ru/homyakin/seeker/game/battle/infra/database/EventBattleLogDao.java
+1636989fac7c97b9727fa971cac649cc73e0daab70152c14b98551204c2aad79  game/src/main/java/ru/homyakin/seeker/game/event/raid/processing/RaidProcessing.java
+6136af6215c67c9b754bd34335639f2f12ffb98d00aebda89ca3e743c6074403  game/src/main/java/ru/homyakin/seeker/game/event/service/EventProcessing.java
+f3952f576a38702de7de1cca9e595c214189d1ebfe1c84182c7f3341604d30b8  game/src/main/java/ru/homyakin/seeker/game/item/ItemService.java
+33addf605185f1de00ad2a9fd121e7c986fe4f5270130e4f64b6c29759f93b1d  game/src/main/java/ru/homyakin/seeker/game/personage/PersonageService.java
+adcafb4ad2ca901368132d5ef0ac8fb29cb71f6d59156a148e7a00ad60879680  game/src/main/java/ru/homyakin/seeker/game/stats/action/GroupStatsService.java
+a63ecb2a0f62479b932bb483424c4eb7cb50230266d5494e38c39aae30dc59db  game/src/main/java/ru/homyakin/seeker/telegram/event/TgEventStopper.java
+4e88ae1b6e1bffbdcef1e1e0c7b9f5bfd480fea5ad194cf2b3e4ad57869635b5  game/src/main/resources/migrations/v.1.4/changes/2026-06-17_01_add-event-battle-log.xml
+eec0be63043b858c97e3c44ff87b0e1812981b8c17bc719dccf108fed85a5170  game/src/test/java/ru/homyakin/seeker/game/event/raid/processing/RaidCompletionRiskPostgresTest.java

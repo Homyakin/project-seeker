@@ -1,0 +1,23 @@
+{
+  "purpose": "STEP_19_5_REGRESSION_INPUTS_NO_BATTLES",
+  "interpretation": "Reproduction on final code, not a new independent balance sample; no service or DB inference",
+  "passes": true,
+  "checkedPublicSources": 257,
+  "sourceChanges": [
+    {
+      "file": "game/src/main/java/ru/homyakin/seeker/game/event/anomaly/action/AnomalyBattleService.java",
+      "historicalSha256": "1d2c46f156367ef8112b4eca134ca2a1bab2d7ee69e7724a03867b4fc9541362",
+      "currentSha256": "38492b1c33f7e9d53744a7e381fe31e386e80d294242d4bfeb44c23158981d67"
+    }
+  ],
+  "protocolSha256": "b32d553b97b217f7e6d292b1f7c0e7137601818c0aae18218b85075bfbfcb281",
+  "comparatorSha256": "8f20c7cde3e68dcd0a72a8584ffe1b447fa5c8706cdfc2dbd7a59dd0391e51ad",
+  "frozenBindings": {
+    "protocol.json": "9eaa31a6abbd09908bf54abf1ee22d5ed2a3feefdc93f7973bd974b2ab334bbe",
+    "battles.jsonl.gz": "008ec116af5a34dd2cf45cfddaace47ecf3da6c69f91254771aef99ce428e363",
+    "summary.json": "6a25f43a029ec306aa0a83197a19203688440e243b0760a468f5f4e6bb314454"
+  },
+  "plannedBattles": 23040,
+  "logicalCases": 72,
+  "plannedExactReplays": 144
+}

@@ -1,0 +1,29 @@
+{
+  "status": "PASS",
+  "checkedOnClientDate": "2026-11-30",
+  "scope": "Revalidation of saved bytes and existing 2026-11-22 test results, not a new build or battle run",
+  "previousManifests": 18,
+  "previousEntries": 939,
+  "previousUniqueFiles": 939,
+  "unchangedCurrentInputs": 1573,
+  "unchangedArchiveSha256": "7d98c56bc51986df5440c91115cc9ca63ef33c405900758af6a81a7e162897a1",
+  "unrelatedTestUnchanged": true,
+  "economyReportsByteIdentical": true,
+  "economyReportSha256": "27f1d138c7ab543be9818306288da3b973616595f7ab9a96177f42dfd02b11d0",
+  "sureFireXmlSuites": 213,
+  "savedCleanBuildCounts": {
+    "tests": 2203,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 56
+  },
+  "skipReasons": {
+    "class ru.homyakin.seeker.game.badge.entity.BadgeViewPrintTest is @Disabled": 1,
+    "class ru.homyakin.seeker.game.battle.RaidWinrateTest is @Disabled": 12,
+    "class ru.homyakin.seeker.game.battle.WorldRaidBattleSimulatorTest is @Disabled": 1,
+    "Environment variable [SEEKER_ANOMALY_POSTGRES_TEST_URL] does not exist": 27,
+    "class ru.homyakin.seeker.game.event.raid.generator.WolfPackGeneratorTest is @Disabled": 1,
+    "Environment variable [SEEKER_POSTGRES_TEST_URL] does not exist": 10,
+    "class ru.homyakin.seeker.game.random.item.entity.RaidLevelItemConfigTest is @Disabled": 4
+  }
+}

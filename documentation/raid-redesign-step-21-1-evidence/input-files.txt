@@ -1,0 +1,9 @@
+game/src/main/java/ru/homyakin/seeker/game/battle/infra/database/EventBattleLogDao.java
+game/src/main/java/ru/homyakin/seeker/game/event/raid/processing/RaidProcessing.java
+game/src/main/java/ru/homyakin/seeker/game/event/service/EventProcessing.java
+game/src/main/java/ru/homyakin/seeker/game/item/ItemService.java
+game/src/main/java/ru/homyakin/seeker/game/personage/PersonageService.java
+game/src/main/java/ru/homyakin/seeker/game/stats/action/GroupStatsService.java
+game/src/main/java/ru/homyakin/seeker/telegram/event/TgEventStopper.java
+game/src/main/resources/migrations/v.1.4/changes/2026-06-17_01_add-event-battle-log.xml
+game/src/test/java/ru/homyakin/seeker/game/event/raid/processing/RaidCompletionRiskPostgresTest.java

@@ -1,0 +1,94 @@
+{
+  "status": "PASS",
+  "scope": "Builds and existing coverage only; no live activation or new balance sample",
+  "game": {
+    "counts": {
+      "tests": 2206,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 59
+    },
+    "successful": 2147,
+    "suites": 214,
+    "skipReasons": {
+      "class ru.homyakin.seeker.game.badge.entity.BadgeViewPrintTest is @Disabled": 1,
+      "class ru.homyakin.seeker.game.battle.RaidWinrateTest is @Disabled": 12,
+      "class ru.homyakin.seeker.game.battle.WorldRaidBattleSimulatorTest is @Disabled": 1,
+      "Environment variable [SEEKER_ANOMALY_POSTGRES_TEST_URL] does not exist": 27,
+      "class ru.homyakin.seeker.game.event.raid.generator.WolfPackGeneratorTest is @Disabled": 1,
+      "Environment variable [SEEKER_RAID_POSTGRES_TEST_URL] does not exist": 3,
+      "Environment variable [SEEKER_POSTGRES_TEST_URL] does not exist": 10,
+      "class ru.homyakin.seeker.game.random.item.entity.RaidLevelItemConfigTest is @Disabled": 4
+    },
+    "selectedExistingCompatibilitySuites": [
+      {
+        "file": "TEST-ru.homyakin.seeker.game.battle.BattleTempoTest.xml",
+        "tests": 24,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "file": "TEST-ru.homyakin.seeker.game.battle.PlayerCombatConfigTest.xml",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "file": "TEST-ru.homyakin.seeker.game.battle.VersionedSkillIntegrationTest.xml",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "file": "TEST-ru.homyakin.seeker.game.battle.WorldRaidBattleSimulatorTest.xml",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 1
+      },
+      {
+        "file": "TEST-ru.homyakin.seeker.game.event.world_raid.entity.WorldRaidPersonageSkillCompatibilityTest.xml",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ],
+    "logSha256": "182d3790c31f191f5e97c2dce4b1c2cf289e2d0c10f83772db9c5997a6d15805"
+  },
+  "backend": {
+    "buildSuccess": true,
+    "testsPresent": false,
+    "logSha256": "c77023f07669d1d98782f877434351df99e823f146312b35766351120cd06cfe"
+  },
+  "repositoryDefaults": {
+    "equipment-release.catalog-version": "SCALING_V1",
+    "equipment-release.activate-on-startup": "false",
+    "player-combat.version": "LEGACY_SKILLS_V1",
+    "player-combat.tempo-version": "BASELINE_V1",
+    "init-game-data.type": "TEST",
+    "power-display.version": "LEGACY_V1 (Java default; property absent)"
+  },
+  "publicPropertiesSha256": "95d1a1baf4ba0f718739d88842c26b2800776fde2e5f3962718c9716c733876d",
+  "displaySourceSha256": "7af07cab732b2d65e9b71304ef8a4ea1b13c1efe1d67db88b1e458aa5fdce599",
+  "artifacts": [
+    {
+      "file": "game/target/project-seeker-1.2.jar",
+      "bytes": 36832066,
+      "sha256": "9db70730d773db9fd16c0506ca2a01bc3668e21539b5c09599cf3e640276ab2c"
+    },
+    {
+      "file": "website-backend/target/project-seeker-website-backend-1.0.jar",
+      "bytes": 23264499,
+      "sha256": "7e0d0fd38394bddcffae342e41b188267f8959802b147ae405967a5f9e25c1d0"
+    }
+  ],
+  "limits": [
+    "Database-conditional suites skipped without test DB settings",
+    "World-raid simulator remains disabled; generic mixed-version coverage is not a full V5/V3 world-command run",
+    "Repository defaults do not establish actual live environment overrides or active DB catalog"
+  ]
+}

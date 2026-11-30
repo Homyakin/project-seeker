@@ -1,0 +1,15 @@
+126228485352c99209778c847f3193968e115f0eeeae870c80b85a5c7ea7e96e  game/src/main/java/ru/homyakin/seeker/game/event/anomaly/generator/AnomalySafePveGenerator.java
+46a36a9b93af0edbed6b2eff988476776063901552a77b31da4d5c69afbbebdf  game/src/main/java/ru/homyakin/seeker/game/event/raid/generator/MaggeeseFlockGenerator.java
+f76c9b21ae1900d805390530d24d68e5acff49d90bdefc5269f97b0269b79d15  game/src/main/java/ru/homyakin/seeker/game/event/raid/generator/MyconidColonyGenerator.java
+479edbbe8c6d283ce1e10009dda527bda672211e3b93a0f258df2c7f1e7edc6b  game/src/main/java/ru/homyakin/seeker/game/event/raid/generator/WolfPackGenerator.java
+45fa20cdee762d2a21ad449195a528698fba7f1b960d93e0ea2e8395f3d1ab17  game/src/main/java/ru/homyakin/seeker/game/event/raid/generator/ZombieHordeGenerator.java
+0b00c83987038ca817b68d6ec8c65abca1582490bb98887dddafc4de50b5eefe  game/src/main/java/ru/homyakin/seeker/game/event/world_raid/action/ProcessWorldRaidBattleCommand.java
+88334a3e241d823609e38dc9593728ab5aa1de7d77cc9fe136aac0c0800eae85  game/src/main/java/ru/homyakin/seeker/game/item/ItemCatalogService.java
+995ddc7367253b640815b3418cacc0b46d06aea81c27a2eaa605b912cf2d5356  game/src/main/java/ru/homyakin/seeker/game/item/catalog/EquipmentCatalogRelease.java
+b89ab4ac8261c9be7c2ed3524c1d426901aad2e662e50d564fb428672f2abb2a  game/src/main/java/ru/homyakin/seeker/game/item/catalog/EquipmentReleaseCoordinator.java
+5b88570d621691faa895cf6e61d05797a23071c7b1e739569b15d31b894e78f4  game/src/main/java/ru/homyakin/seeker/game/item/database/ItemObjectDao.java
+7af07cab732b2d65e9b71304ef8a4ea1b13c1efe1d67db88b1e458aa5fdce599  game/src/main/java/ru/homyakin/seeker/game/personage/power/PowerDisplayService.java
+8fc2ebe2dfc6b51dcad9f9acf7956907aa1b983cd3e6c27592a51ddf63774fab  game/src/main/java/ru/homyakin/seeker/infrastructure/init/InitGameData.java
+effbc99b689093cf3c26e0d8cad2f53b7590558ad37ef4d1f3342fb11796f842  game/src/main/java/ru/homyakin/seeker/infrastructure/init/InitGameDataType.java
+95d1a1baf4ba0f718739d88842c26b2800776fde2e5f3962718c9716c733876d  game/src/main/resources/application.properties
+e01ff6aec3b72401ba53ade0d127253b07347ea9f5db5329a71cf876a44536aa  game/src/main/resources/game-data/prod/world_raids_v4.toml

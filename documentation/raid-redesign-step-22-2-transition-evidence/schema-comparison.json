@@ -1,0 +1,12 @@
+{
+  "outcome": "PASS",
+  "scope": "public schema definitions; no ownership or privileges",
+  "normalization": "remove only pg_dump random restrict/unrestrict tokens",
+  "baselineBytes": 67501,
+  "returnBytes": 67501,
+  "baselineSha256": "3e9b0635d37b73319f13e4c8d24e9263b8cb31467cff3a2afc407f3b20fed03c",
+  "returnSha256": "3e9b0635d37b73319f13e4c8d24e9263b8cb31467cff3a2afc407f3b20fed03c",
+  "byteIdenticalAfterNormalization": true,
+  "sequenceDefinitionsIncluded": true,
+  "sequenceCurrentStateCompared": false
+}

@@ -1,0 +1,20 @@
+{
+  "purpose": "STEP_19_5_EXACT_HISTORICAL_GENERATION_REGRESSION",
+  "passes": true,
+  "checks": 192,
+  "legalInputChecks": 120,
+  "normalizationChecks": 72,
+  "historicalSnapshotSha256": "9817c8d07e5e1d5d440eb48fc5017b4c24bc7d83e24e964564da70279cce5f50",
+  "currentSnapshotSha256": "9152bbd3c2a83b87f69f45aa01d3f5eefba149275ed613fb3c4b14c6c751c91b",
+  "baselineArchiveSha256": "231753ee41f1b1a355e733ab5cbde5d4a17d99a94b6fabe037e8b454fc688a29",
+  "historicalReferenceBaselineClassSha256ByPath": {
+    "ru/homyakin/seeker/game/event/anomaly/generator/AnomalySafePveGenerator$1.class": "76db3bd0530b274316a061733640c296465f19ad4c3f0991554a73b47866720e",
+    "ru/homyakin/seeker/game/event/anomaly/generator/AnomalySafePveGenerator.class": "dd143b80b698f333feecdb7135f0618c31c59a0cb6f1f0e6cfc70ba7cb5d1d36"
+  },
+  "actualBaselineClassSha256ByPath": {
+    "ru/homyakin/seeker/game/event/anomaly/generator/AnomalySafePveGenerator$1.class": "30952aff62ca91916671351a54e9d84051172e9531dd74efa686b36d3604ec56",
+    "ru/homyakin/seeker/game/event/anomaly/generator/AnomalySafePveGenerator.class": "5684e14f91f33696f84e3cc10b01ec38f7c877f20f02b1ecd363157e7dfc4d33"
+  },
+  "baselineDifference": "19.3 ratio-0.92 candidate versus independently extracted pre-formation 19.2 baseline; all 192 whole snapshots equal",
+  "caveat": "Exact saved generation snapshot reproduction, not battles or a service/DB check"
+}

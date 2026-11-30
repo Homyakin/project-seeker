@@ -1,0 +1,1629 @@
+{
+  "buyingPrices" : {
+    "COMMON" : 50,
+    "EPIC" : 350,
+    "LEGENDARY" : 500,
+    "RANDOM" : 100,
+    "RARE" : 200,
+    "UNCOMMON" : 100
+  },
+  "firstPassageExpectationsFromZero" : {
+    "BODY" : [ {
+      "target" : 3,
+      "attempts" : 3.503520575809732436238460334845877,
+      "stormShards" : 112.9987482397120951337818807698326
+    }, {
+      "target" : 6,
+      "attempts" : 9.400177110764139731071287082566243,
+      "stormShards" : 484.9136418567333717295265616208964
+    }, {
+      "target" : 8,
+      "attempts" : 18.62014335760608646103593418047202,
+      "stormShards" : 1416.249637106502417691181705806836
+    }, {
+      "target" : 10,
+      "attempts" : 54.60348666617735855814389754983355,
+      "stormShards" : 6420.295554495884852666321848120229
+    }, {
+      "target" : 20,
+      "attempts" : 834141706446986.8824710805801060270,
+      "stormShards" : 133914785187453323.7636398539078207
+    } ],
+    "GLOVES" : [ {
+      "target" : 3,
+      "attempts" : 3.503520575809732436238460334845877,
+      "stormShards" : 46.44187138163041777499608824910030
+    }, {
+      "target" : 6,
+      "attempts" : 9.400177110764139731071287082566243,
+      "stormShards" : 196.2898956977398402673973040545715
+    }, {
+      "target" : 8,
+      "attempts" : 18.62014335760608646103593418047202,
+      "stormShards" : 570.8835102689579949122036845832364
+    }, {
+      "target" : 10,
+      "attempts" : 54.60348666617735855814389754983355,
+      "stormShards" : 2586.716168806783705990194397832308
+    }, {
+      "target" : 20,
+      "attempts" : 834141706446986.8824710805801060270,
+      "stormShards" : 53829274785697083.82523252918929368
+    } ],
+    "HELMET" : [ {
+      "target" : 3,
+      "attempts" : 3.503520575809732436238460334845877,
+      "stormShards" : 46.44187138163041777499608824910030
+    }, {
+      "target" : 6,
+      "attempts" : 9.400177110764139731071287082566243,
+      "stormShards" : 196.2898956977398402673973040545715
+    }, {
+      "target" : 8,
+      "attempts" : 18.62014335760608646103593418047202,
+      "stormShards" : 570.8835102689579949122036845832364
+    }, {
+      "target" : 10,
+      "attempts" : 54.60348666617735855814389754983355,
+      "stormShards" : 2586.716168806783705990194397832308
+    }, {
+      "target" : 20,
+      "attempts" : 834141706446986.8824710805801060270,
+      "stormShards" : 53829274785697083.82523252918929368
+    } ],
+    "MAIN_HAND" : [ {
+      "target" : 3,
+      "attempts" : 3.503520575809732436238460334845877,
+      "stormShards" : 182.0591456736035049288061336254107
+    }, {
+      "target" : 6,
+      "attempts" : 9.400177110764139731071287082566243,
+      "stormShards" : 778.1685681660047207342772582454714
+    }, {
+      "target" : 8,
+      "attempts" : 18.62014335760608646103593418047202,
+      "stormShards" : 2275.240207874822481063795706464928
+    }, {
+      "target" : 10,
+      "attempts" : 54.60348666617735855814389754983355,
+      "stormShards" : 10289.68754057443481593448923977244
+    }, {
+      "target" : 20,
+      "attempts" : 834141706446986.8824710805801060270,
+      "stormShards" : 214461145659878265.2450696966735846
+    } ],
+    "OFF_HAND" : [ {
+      "target" : 3,
+      "attempts" : 3.503520575809732436238460334845877,
+      "stormShards" : 58.25113440776091378501017055233922
+    }, {
+      "target" : 6,
+      "attempts" : 9.400177110764139731071287082566243,
+      "stormShards" : 244.4517423104964760950405656891174
+    }, {
+      "target" : 8,
+      "attempts" : 18.62014335760608646103593418047202,
+      "stormShards" : 714.1217482626972771200297205774885
+    }, {
+      "target" : 10,
+      "attempts" : 54.60348666617735855814389754983355,
+      "stormShards" : 3229.964871020713652157681353973803
+    }, {
+      "target" : 20,
+      "attempts" : 834141706446986.8824710805801060270,
+      "stormShards" : 67160064044608986.87543860317373183
+    } ],
+    "PANTS" : [ {
+      "target" : 3,
+      "attempts" : 3.503520575809732436238460334845877,
+      "stormShards" : 79.57095916132060710373963386011578
+    }, {
+      "target" : 6,
+      "attempts" : 9.400177110764139731071287082566243,
+      "stormShards" : 339.6317494348768381067791475379273
+    }, {
+      "target" : 8,
+      "attempts" : 18.62014335760608646103593418047202,
+      "stormShards" : 992.4397686202756427665020603403475
+    }, {
+      "target" : 10,
+      "attempts" : 54.60348666617735855814389754983355,
+      "stormShards" : 4488.782748595474462950124675573905
+    }, {
+      "target" : 20,
+      "attempts" : 834141706446986.8824710805801060270,
+      "stormShards" : 93610143900360935.20688979909095051
+    } ],
+    "SHOES" : [ {
+      "target" : 3,
+      "attempts" : 3.503520575809732436238460334845877,
+      "stormShards" : 46.44187138163041777499608824910030
+    }, {
+      "target" : 6,
+      "attempts" : 9.400177110764139731071287082566243,
+      "stormShards" : 196.2898956977398402673973040545715
+    }, {
+      "target" : 8,
+      "attempts" : 18.62014335760608646103593418047202,
+      "stormShards" : 570.8835102689579949122036845832364
+    }, {
+      "target" : 10,
+      "attempts" : 54.60348666617735855814389754983355,
+      "stormShards" : 2586.716168806783705990194397832308
+    }, {
+      "target" : 20,
+      "attempts" : 834141706446986.8824710805801060270,
+      "stormShards" : 53829274785697083.82523252918929368
+    } ],
+    "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : [ {
+      "target" : 3,
+      "attempts" : 3.503520575809732436238460334845877,
+      "stormShards" : 566.1985604756689094038491628853074
+    }, {
+      "target" : 6,
+      "attempts" : 9.400177110764139731071287082566243,
+      "stormShards" : 2426.259350749225140406888676563119
+    }, {
+      "target" : 8,
+      "attempts" : 18.62014335760608646103593418047202,
+      "stormShards" : 7096.159085710550247308703305141465
+    }, {
+      "target" : 10,
+      "attempts" : 54.60348666617735855814389754983355,
+      "stormShards" : 32142.74843450354645671828657490709
+    }, {
+      "target" : 20,
+      "attempts" : 834141706446986.8824710805801060270,
+      "stormShards" : 670000770980717444.4412826525616194
+    } ],
+    "TWO_HANDED" : [ {
+      "target" : 3,
+      "attempts" : 3.503520575809732436238460334845877,
+      "stormShards" : 239.0115787826631200125176028790487
+    }, {
+      "target" : 6,
+      "attempts" : 9.400177110764139731071287082566243,
+      "stormShards" : 1020.835286989350050103703013213395
+    }, {
+      "target" : 8,
+      "attempts" : 18.62014335760608646103593418047202,
+      "stormShards" : 2979.572915995736055369887450730419
+    }, {
+      "target" : 10,
+      "attempts" : 54.60348666617735855814389754983355,
+      "stormShards" : 13495.79447189814302160664092152644
+    }, {
+      "target" : 20,
+      "attempts" : 834141706446986.8824710805801060270,
+      "stormShards" : 281350217437925188.6290955155213980
+    } ]
+  },
+  "limits" : [ "Expectations, not a guaranteed budget, percentile or calendar time", "Every paid attempt is rounded before the first-passage recurrence", "Whole sets are sums over real independently enhanced items", "No new prices, desired duration, economic cap or live population distribution chosen" ],
+  "maxPriceSupportedStateLevel" : 75,
+  "priceDomain" : [ {
+    "costs" : {
+      "BODY" : 25,
+      "GLOVES" : 10,
+      "HELMET" : 10,
+      "MAIN_HAND" : 40,
+      "OFF_HAND" : 13,
+      "PANTS" : 18,
+      "SHOES" : 10,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 125,
+      "TWO_HANDED" : 53
+    },
+    "currentLevel" : 0,
+    "probabilities" : {
+      "successPercent" : 100,
+      "failurePercent" : 0,
+      "rollbackPercent" : 0
+    }
+  }, {
+    "costs" : {
+      "BODY" : 31,
+      "GLOVES" : 13,
+      "HELMET" : 13,
+      "MAIN_HAND" : 50,
+      "OFF_HAND" : 16,
+      "PANTS" : 22,
+      "SHOES" : 13,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 156,
+      "TWO_HANDED" : 66
+    },
+    "currentLevel" : 1,
+    "probabilities" : {
+      "successPercent" : 83,
+      "failurePercent" : 17,
+      "rollbackPercent" : 0
+    }
+  }, {
+    "costs" : {
+      "BODY" : 39,
+      "GLOVES" : 16,
+      "HELMET" : 16,
+      "MAIN_HAND" : 63,
+      "OFF_HAND" : 20,
+      "PANTS" : 27,
+      "SHOES" : 16,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 195,
+      "TWO_HANDED" : 82
+    },
+    "currentLevel" : 2,
+    "probabilities" : {
+      "successPercent" : 77,
+      "failurePercent" : 23,
+      "rollbackPercent" : 0
+    }
+  }, {
+    "costs" : {
+      "BODY" : 49,
+      "GLOVES" : 20,
+      "HELMET" : 20,
+      "MAIN_HAND" : 78,
+      "OFF_HAND" : 24,
+      "PANTS" : 34,
+      "SHOES" : 20,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 244,
+      "TWO_HANDED" : 103
+    },
+    "currentLevel" : 3,
+    "probabilities" : {
+      "successPercent" : 70,
+      "failurePercent" : 30,
+      "rollbackPercent" : 0
+    }
+  }, {
+    "costs" : {
+      "BODY" : 61,
+      "GLOVES" : 24,
+      "HELMET" : 24,
+      "MAIN_HAND" : 98,
+      "OFF_HAND" : 31,
+      "PANTS" : 43,
+      "SHOES" : 24,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 305,
+      "TWO_HANDED" : 128
+    },
+    "currentLevel" : 4,
+    "probabilities" : {
+      "successPercent" : 57,
+      "failurePercent" : 36,
+      "rollbackPercent" : 7
+    }
+  }, {
+    "costs" : {
+      "BODY" : 76,
+      "GLOVES" : 31,
+      "HELMET" : 31,
+      "MAIN_HAND" : 122,
+      "OFF_HAND" : 38,
+      "PANTS" : 53,
+      "SHOES" : 31,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 381,
+      "TWO_HANDED" : 160
+    },
+    "currentLevel" : 5,
+    "probabilities" : {
+      "successPercent" : 47,
+      "failurePercent" : 43,
+      "rollbackPercent" : 10
+    }
+  }, {
+    "costs" : {
+      "BODY" : 95,
+      "GLOVES" : 38,
+      "HELMET" : 38,
+      "MAIN_HAND" : 153,
+      "OFF_HAND" : 48,
+      "PANTS" : 67,
+      "SHOES" : 38,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 477,
+      "TWO_HANDED" : 200
+    },
+    "currentLevel" : 6,
+    "probabilities" : {
+      "successPercent" : 37,
+      "failurePercent" : 50,
+      "rollbackPercent" : 13
+    }
+  }, {
+    "costs" : {
+      "BODY" : 119,
+      "GLOVES" : 48,
+      "HELMET" : 48,
+      "MAIN_HAND" : 191,
+      "OFF_HAND" : 60,
+      "PANTS" : 83,
+      "SHOES" : 48,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 596,
+      "TWO_HANDED" : 250
+    },
+    "currentLevel" : 7,
+    "probabilities" : {
+      "successPercent" : 28,
+      "failurePercent" : 56,
+      "rollbackPercent" : 16
+    }
+  }, {
+    "costs" : {
+      "BODY" : 149,
+      "GLOVES" : 60,
+      "HELMET" : 60,
+      "MAIN_HAND" : 238,
+      "OFF_HAND" : 75,
+      "PANTS" : 104,
+      "SHOES" : 60,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 745,
+      "TWO_HANDED" : 313
+    },
+    "currentLevel" : 8,
+    "probabilities" : {
+      "successPercent" : 20,
+      "failurePercent" : 60,
+      "rollbackPercent" : 20
+    }
+  }, {
+    "costs" : {
+      "BODY" : 186,
+      "GLOVES" : 75,
+      "HELMET" : 75,
+      "MAIN_HAND" : 298,
+      "OFF_HAND" : 93,
+      "PANTS" : 130,
+      "SHOES" : 75,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 931,
+      "TWO_HANDED" : 391
+    },
+    "currentLevel" : 9,
+    "probabilities" : {
+      "successPercent" : 14,
+      "failurePercent" : 62,
+      "rollbackPercent" : 24
+    }
+  }, {
+    "costs" : {
+      "BODY" : 233,
+      "GLOVES" : 93,
+      "HELMET" : 93,
+      "MAIN_HAND" : 373,
+      "OFF_HAND" : 116,
+      "PANTS" : 163,
+      "SHOES" : 93,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 1164,
+      "TWO_HANDED" : 489
+    },
+    "currentLevel" : 10,
+    "probabilities" : {
+      "successPercent" : 10,
+      "failurePercent" : 63,
+      "rollbackPercent" : 27
+    }
+  }, {
+    "costs" : {
+      "BODY" : 291,
+      "GLOVES" : 116,
+      "HELMET" : 116,
+      "MAIN_HAND" : 466,
+      "OFF_HAND" : 146,
+      "PANTS" : 204,
+      "SHOES" : 116,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 1455,
+      "TWO_HANDED" : 611
+    },
+    "currentLevel" : 11,
+    "probabilities" : {
+      "successPercent" : 9,
+      "failurePercent" : 50,
+      "rollbackPercent" : 41
+    }
+  }, {
+    "costs" : {
+      "BODY" : 364,
+      "GLOVES" : 146,
+      "HELMET" : 146,
+      "MAIN_HAND" : 582,
+      "OFF_HAND" : 182,
+      "PANTS" : 255,
+      "SHOES" : 146,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 1819,
+      "TWO_HANDED" : 764
+    },
+    "currentLevel" : 12,
+    "probabilities" : {
+      "successPercent" : 8,
+      "failurePercent" : 36,
+      "rollbackPercent" : 56
+    }
+  }, {
+    "costs" : {
+      "BODY" : 455,
+      "GLOVES" : 182,
+      "HELMET" : 182,
+      "MAIN_HAND" : 728,
+      "OFF_HAND" : 227,
+      "PANTS" : 318,
+      "SHOES" : 182,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 2274,
+      "TWO_HANDED" : 955
+    },
+    "currentLevel" : 13,
+    "probabilities" : {
+      "successPercent" : 6,
+      "failurePercent" : 23,
+      "rollbackPercent" : 71
+    }
+  }, {
+    "costs" : {
+      "BODY" : 568,
+      "GLOVES" : 227,
+      "HELMET" : 227,
+      "MAIN_HAND" : 909,
+      "OFF_HAND" : 284,
+      "PANTS" : 398,
+      "SHOES" : 227,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 2842,
+      "TWO_HANDED" : 1194
+    },
+    "currentLevel" : 14,
+    "probabilities" : {
+      "successPercent" : 4,
+      "failurePercent" : 14,
+      "rollbackPercent" : 82
+    }
+  }, {
+    "costs" : {
+      "BODY" : 711,
+      "GLOVES" : 284,
+      "HELMET" : 284,
+      "MAIN_HAND" : 1137,
+      "OFF_HAND" : 355,
+      "PANTS" : 497,
+      "SHOES" : 284,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 3553,
+      "TWO_HANDED" : 1492
+    },
+    "currentLevel" : 15,
+    "probabilities" : {
+      "successPercent" : 3,
+      "failurePercent" : 8,
+      "rollbackPercent" : 89
+    }
+  }, {
+    "costs" : {
+      "BODY" : 888,
+      "GLOVES" : 355,
+      "HELMET" : 355,
+      "MAIN_HAND" : 1421,
+      "OFF_HAND" : 444,
+      "PANTS" : 622,
+      "SHOES" : 355,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 4441,
+      "TWO_HANDED" : 1865
+    },
+    "currentLevel" : 16,
+    "probabilities" : {
+      "successPercent" : 2,
+      "failurePercent" : 4,
+      "rollbackPercent" : 94
+    }
+  }, {
+    "costs" : {
+      "BODY" : 1110,
+      "GLOVES" : 444,
+      "HELMET" : 444,
+      "MAIN_HAND" : 1776,
+      "OFF_HAND" : 555,
+      "PANTS" : 777,
+      "SHOES" : 444,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 5551,
+      "TWO_HANDED" : 2331
+    },
+    "currentLevel" : 17,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 2,
+      "rollbackPercent" : 97
+    }
+  }, {
+    "costs" : {
+      "BODY" : 1388,
+      "GLOVES" : 555,
+      "HELMET" : 555,
+      "MAIN_HAND" : 2220,
+      "OFF_HAND" : 694,
+      "PANTS" : 971,
+      "SHOES" : 555,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 6939,
+      "TWO_HANDED" : 2914
+    },
+    "currentLevel" : 18,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 1,
+      "rollbackPercent" : 98
+    }
+  }, {
+    "costs" : {
+      "BODY" : 1735,
+      "GLOVES" : 694,
+      "HELMET" : 694,
+      "MAIN_HAND" : 2776,
+      "OFF_HAND" : 867,
+      "PANTS" : 1214,
+      "SHOES" : 694,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 8674,
+      "TWO_HANDED" : 3643
+    },
+    "currentLevel" : 19,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 2168,
+      "GLOVES" : 867,
+      "HELMET" : 867,
+      "MAIN_HAND" : 3469,
+      "OFF_HAND" : 1084,
+      "PANTS" : 1518,
+      "SHOES" : 867,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 10842,
+      "TWO_HANDED" : 4554
+    },
+    "currentLevel" : 20,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 2711,
+      "GLOVES" : 1084,
+      "HELMET" : 1084,
+      "MAIN_HAND" : 4337,
+      "OFF_HAND" : 1355,
+      "PANTS" : 1897,
+      "SHOES" : 1084,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 13553,
+      "TWO_HANDED" : 5692
+    },
+    "currentLevel" : 21,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 3388,
+      "GLOVES" : 1355,
+      "HELMET" : 1355,
+      "MAIN_HAND" : 5421,
+      "OFF_HAND" : 1694,
+      "PANTS" : 2372,
+      "SHOES" : 1355,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 16941,
+      "TWO_HANDED" : 7115
+    },
+    "currentLevel" : 22,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 4235,
+      "GLOVES" : 1694,
+      "HELMET" : 1694,
+      "MAIN_HAND" : 6776,
+      "OFF_HAND" : 2118,
+      "PANTS" : 2965,
+      "SHOES" : 1694,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 21176,
+      "TWO_HANDED" : 8894
+    },
+    "currentLevel" : 23,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 5294,
+      "GLOVES" : 2118,
+      "HELMET" : 2118,
+      "MAIN_HAND" : 8470,
+      "OFF_HAND" : 2647,
+      "PANTS" : 3706,
+      "SHOES" : 2118,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 26470,
+      "TWO_HANDED" : 11117
+    },
+    "currentLevel" : 24,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 6617,
+      "GLOVES" : 2647,
+      "HELMET" : 2647,
+      "MAIN_HAND" : 10588,
+      "OFF_HAND" : 3309,
+      "PANTS" : 4632,
+      "SHOES" : 2647,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 33087,
+      "TWO_HANDED" : 13897
+    },
+    "currentLevel" : 25,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 8272,
+      "GLOVES" : 3309,
+      "HELMET" : 3309,
+      "MAIN_HAND" : 13235,
+      "OFF_HAND" : 4136,
+      "PANTS" : 5790,
+      "SHOES" : 3309,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 41359,
+      "TWO_HANDED" : 17371
+    },
+    "currentLevel" : 26,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 10340,
+      "GLOVES" : 4136,
+      "HELMET" : 4136,
+      "MAIN_HAND" : 16544,
+      "OFF_HAND" : 5170,
+      "PANTS" : 7238,
+      "SHOES" : 4136,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 51699,
+      "TWO_HANDED" : 21713
+    },
+    "currentLevel" : 27,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 12925,
+      "GLOVES" : 5170,
+      "HELMET" : 5170,
+      "MAIN_HAND" : 20680,
+      "OFF_HAND" : 6462,
+      "PANTS" : 9047,
+      "SHOES" : 5170,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 64623,
+      "TWO_HANDED" : 27142
+    },
+    "currentLevel" : 28,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 16156,
+      "GLOVES" : 6462,
+      "HELMET" : 6462,
+      "MAIN_HAND" : 25849,
+      "OFF_HAND" : 8078,
+      "PANTS" : 11309,
+      "SHOES" : 6462,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 80779,
+      "TWO_HANDED" : 33927
+    },
+    "currentLevel" : 29,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 20195,
+      "GLOVES" : 8078,
+      "HELMET" : 8078,
+      "MAIN_HAND" : 32312,
+      "OFF_HAND" : 10097,
+      "PANTS" : 14136,
+      "SHOES" : 8078,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 100974,
+      "TWO_HANDED" : 42409
+    },
+    "currentLevel" : 30,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 25244,
+      "GLOVES" : 10097,
+      "HELMET" : 10097,
+      "MAIN_HAND" : 40390,
+      "OFF_HAND" : 12622,
+      "PANTS" : 17670,
+      "SHOES" : 10097,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 126218,
+      "TWO_HANDED" : 53011
+    },
+    "currentLevel" : 31,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 31554,
+      "GLOVES" : 12622,
+      "HELMET" : 12622,
+      "MAIN_HAND" : 50487,
+      "OFF_HAND" : 15777,
+      "PANTS" : 22088,
+      "SHOES" : 12622,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 157772,
+      "TWO_HANDED" : 66264
+    },
+    "currentLevel" : 32,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 39443,
+      "GLOVES" : 15777,
+      "HELMET" : 15777,
+      "MAIN_HAND" : 63109,
+      "OFF_HAND" : 19722,
+      "PANTS" : 27610,
+      "SHOES" : 15777,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 197215,
+      "TWO_HANDED" : 82830
+    },
+    "currentLevel" : 33,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 49304,
+      "GLOVES" : 19722,
+      "HELMET" : 19722,
+      "MAIN_HAND" : 78886,
+      "OFF_HAND" : 24652,
+      "PANTS" : 34513,
+      "SHOES" : 19722,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 246519,
+      "TWO_HANDED" : 103538
+    },
+    "currentLevel" : 34,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 61630,
+      "GLOVES" : 24652,
+      "HELMET" : 24652,
+      "MAIN_HAND" : 98608,
+      "OFF_HAND" : 30815,
+      "PANTS" : 43141,
+      "SHOES" : 24652,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 308149,
+      "TWO_HANDED" : 129422
+    },
+    "currentLevel" : 35,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 77037,
+      "GLOVES" : 30815,
+      "HELMET" : 30815,
+      "MAIN_HAND" : 123260,
+      "OFF_HAND" : 38519,
+      "PANTS" : 53926,
+      "SHOES" : 30815,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 385186,
+      "TWO_HANDED" : 161778
+    },
+    "currentLevel" : 36,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 96296,
+      "GLOVES" : 38519,
+      "HELMET" : 38519,
+      "MAIN_HAND" : 154074,
+      "OFF_HAND" : 48148,
+      "PANTS" : 67408,
+      "SHOES" : 38519,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 481482,
+      "TWO_HANDED" : 202223
+    },
+    "currentLevel" : 37,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 120371,
+      "GLOVES" : 48148,
+      "HELMET" : 48148,
+      "MAIN_HAND" : 192593,
+      "OFF_HAND" : 60185,
+      "PANTS" : 84259,
+      "SHOES" : 48148,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 601853,
+      "TWO_HANDED" : 252778
+    },
+    "currentLevel" : 38,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 150463,
+      "GLOVES" : 60185,
+      "HELMET" : 60185,
+      "MAIN_HAND" : 240741,
+      "OFF_HAND" : 75232,
+      "PANTS" : 105324,
+      "SHOES" : 60185,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 752316,
+      "TWO_HANDED" : 315973
+    },
+    "currentLevel" : 39,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 188079,
+      "GLOVES" : 75232,
+      "HELMET" : 75232,
+      "MAIN_HAND" : 300927,
+      "OFF_HAND" : 94040,
+      "PANTS" : 131655,
+      "SHOES" : 75232,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 940395,
+      "TWO_HANDED" : 394966
+    },
+    "currentLevel" : 40,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 235099,
+      "GLOVES" : 94040,
+      "HELMET" : 94040,
+      "MAIN_HAND" : 376158,
+      "OFF_HAND" : 117549,
+      "PANTS" : 164569,
+      "SHOES" : 94040,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 1175494,
+      "TWO_HANDED" : 493708
+    },
+    "currentLevel" : 41,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 293874,
+      "GLOVES" : 117549,
+      "HELMET" : 117549,
+      "MAIN_HAND" : 470198,
+      "OFF_HAND" : 146937,
+      "PANTS" : 205712,
+      "SHOES" : 117549,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 1469368,
+      "TWO_HANDED" : 617135
+    },
+    "currentLevel" : 42,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 367342,
+      "GLOVES" : 146937,
+      "HELMET" : 146937,
+      "MAIN_HAND" : 587747,
+      "OFF_HAND" : 183671,
+      "PANTS" : 257139,
+      "SHOES" : 146937,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 1836710,
+      "TWO_HANDED" : 771418
+    },
+    "currentLevel" : 43,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 459177,
+      "GLOVES" : 183671,
+      "HELMET" : 183671,
+      "MAIN_HAND" : 734684,
+      "OFF_HAND" : 229589,
+      "PANTS" : 321424,
+      "SHOES" : 183671,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 2295887,
+      "TWO_HANDED" : 964273
+    },
+    "currentLevel" : 44,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 573972,
+      "GLOVES" : 229589,
+      "HELMET" : 229589,
+      "MAIN_HAND" : 918355,
+      "OFF_HAND" : 286986,
+      "PANTS" : 401780,
+      "SHOES" : 229589,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 2869859,
+      "TWO_HANDED" : 1205341
+    },
+    "currentLevel" : 45,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 717465,
+      "GLOVES" : 286986,
+      "HELMET" : 286986,
+      "MAIN_HAND" : 1147944,
+      "OFF_HAND" : 358732,
+      "PANTS" : 502225,
+      "SHOES" : 286986,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 3587324,
+      "TWO_HANDED" : 1506676
+    },
+    "currentLevel" : 46,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 896831,
+      "GLOVES" : 358732,
+      "HELMET" : 358732,
+      "MAIN_HAND" : 1434930,
+      "OFF_HAND" : 448416,
+      "PANTS" : 627782,
+      "SHOES" : 358732,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 4484155,
+      "TWO_HANDED" : 1883345
+    },
+    "currentLevel" : 47,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 1121039,
+      "GLOVES" : 448416,
+      "HELMET" : 448416,
+      "MAIN_HAND" : 1793662,
+      "OFF_HAND" : 560519,
+      "PANTS" : 784727,
+      "SHOES" : 448416,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 5605194,
+      "TWO_HANDED" : 2354181
+    },
+    "currentLevel" : 48,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 1401298,
+      "GLOVES" : 560519,
+      "HELMET" : 560519,
+      "MAIN_HAND" : 2242078,
+      "OFF_HAND" : 700649,
+      "PANTS" : 980909,
+      "SHOES" : 560519,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 7006492,
+      "TWO_HANDED" : 2942727
+    },
+    "currentLevel" : 49,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 1751623,
+      "GLOVES" : 700649,
+      "HELMET" : 700649,
+      "MAIN_HAND" : 2802597,
+      "OFF_HAND" : 875812,
+      "PANTS" : 1226136,
+      "SHOES" : 700649,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 8758115,
+      "TWO_HANDED" : 3678408
+    },
+    "currentLevel" : 50,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 2189529,
+      "GLOVES" : 875812,
+      "HELMET" : 875812,
+      "MAIN_HAND" : 3503246,
+      "OFF_HAND" : 1094764,
+      "PANTS" : 1532670,
+      "SHOES" : 875812,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 10947644,
+      "TWO_HANDED" : 4598011
+    },
+    "currentLevel" : 51,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 2736911,
+      "GLOVES" : 1094764,
+      "HELMET" : 1094764,
+      "MAIN_HAND" : 4379058,
+      "OFF_HAND" : 1368456,
+      "PANTS" : 1915838,
+      "SHOES" : 1094764,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 13684555,
+      "TWO_HANDED" : 5747513
+    },
+    "currentLevel" : 52,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 3421139,
+      "GLOVES" : 1368456,
+      "HELMET" : 1368456,
+      "MAIN_HAND" : 5473822,
+      "OFF_HAND" : 1710569,
+      "PANTS" : 2394797,
+      "SHOES" : 1368456,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 17105694,
+      "TWO_HANDED" : 7184392
+    },
+    "currentLevel" : 53,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 4276424,
+      "GLOVES" : 1710569,
+      "HELMET" : 1710569,
+      "MAIN_HAND" : 6842278,
+      "OFF_HAND" : 2138212,
+      "PANTS" : 2993496,
+      "SHOES" : 1710569,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 21382118,
+      "TWO_HANDED" : 8980489
+    },
+    "currentLevel" : 54,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 5345529,
+      "GLOVES" : 2138212,
+      "HELMET" : 2138212,
+      "MAIN_HAND" : 8552847,
+      "OFF_HAND" : 2672765,
+      "PANTS" : 3741871,
+      "SHOES" : 2138212,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 26727647,
+      "TWO_HANDED" : 11225612
+    },
+    "currentLevel" : 55,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 6681912,
+      "GLOVES" : 2672765,
+      "HELMET" : 2672765,
+      "MAIN_HAND" : 10691059,
+      "OFF_HAND" : 3340956,
+      "PANTS" : 4677338,
+      "SHOES" : 2672765,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 33409559,
+      "TWO_HANDED" : 14032015
+    },
+    "currentLevel" : 56,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 8352390,
+      "GLOVES" : 3340956,
+      "HELMET" : 3340956,
+      "MAIN_HAND" : 13363824,
+      "OFF_HAND" : 4176195,
+      "PANTS" : 5846673,
+      "SHOES" : 3340956,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 41761949,
+      "TWO_HANDED" : 17540018
+    },
+    "currentLevel" : 57,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 10440487,
+      "GLOVES" : 4176195,
+      "HELMET" : 4176195,
+      "MAIN_HAND" : 16704779,
+      "OFF_HAND" : 5220244,
+      "PANTS" : 7308341,
+      "SHOES" : 4176195,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 52202436,
+      "TWO_HANDED" : 21925023
+    },
+    "currentLevel" : 58,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 13050609,
+      "GLOVES" : 5220244,
+      "HELMET" : 5220244,
+      "MAIN_HAND" : 20880974,
+      "OFF_HAND" : 6525304,
+      "PANTS" : 9135426,
+      "SHOES" : 5220244,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 65253045,
+      "TWO_HANDED" : 27406279
+    },
+    "currentLevel" : 59,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 16313261,
+      "GLOVES" : 6525304,
+      "HELMET" : 6525304,
+      "MAIN_HAND" : 26101218,
+      "OFF_HAND" : 8156631,
+      "PANTS" : 11419283,
+      "SHOES" : 6525304,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 81566306,
+      "TWO_HANDED" : 34257848
+    },
+    "currentLevel" : 60,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 20391576,
+      "GLOVES" : 8156631,
+      "HELMET" : 8156631,
+      "MAIN_HAND" : 32626522,
+      "OFF_HAND" : 10195788,
+      "PANTS" : 14274104,
+      "SHOES" : 8156631,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 101957882,
+      "TWO_HANDED" : 42822311
+    },
+    "currentLevel" : 61,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 25489471,
+      "GLOVES" : 10195788,
+      "HELMET" : 10195788,
+      "MAIN_HAND" : 40783153,
+      "OFF_HAND" : 12744735,
+      "PANTS" : 17842629,
+      "SHOES" : 10195788,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 127447353,
+      "TWO_HANDED" : 53527888
+    },
+    "currentLevel" : 62,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 31861838,
+      "GLOVES" : 12744735,
+      "HELMET" : 12744735,
+      "MAIN_HAND" : 50978941,
+      "OFF_HAND" : 15930919,
+      "PANTS" : 22303287,
+      "SHOES" : 12744735,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 159309191,
+      "TWO_HANDED" : 66909860
+    },
+    "currentLevel" : 63,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 39827298,
+      "GLOVES" : 15930919,
+      "HELMET" : 15930919,
+      "MAIN_HAND" : 63723676,
+      "OFF_HAND" : 19913649,
+      "PANTS" : 27879108,
+      "SHOES" : 15930919,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 199136489,
+      "TWO_HANDED" : 83637325
+    },
+    "currentLevel" : 64,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 49784122,
+      "GLOVES" : 19913649,
+      "HELMET" : 19913649,
+      "MAIN_HAND" : 79654596,
+      "OFF_HAND" : 24892061,
+      "PANTS" : 34848886,
+      "SHOES" : 19913649,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 248920611,
+      "TWO_HANDED" : 104546657
+    },
+    "currentLevel" : 65,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 62230153,
+      "GLOVES" : 24892061,
+      "HELMET" : 24892061,
+      "MAIN_HAND" : 99568244,
+      "OFF_HAND" : 31115076,
+      "PANTS" : 43561107,
+      "SHOES" : 24892061,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 311150764,
+      "TWO_HANDED" : 130683321
+    },
+    "currentLevel" : 66,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 77787691,
+      "GLOVES" : 31115076,
+      "HELMET" : 31115076,
+      "MAIN_HAND" : 124460306,
+      "OFF_HAND" : 38893845,
+      "PANTS" : 54451384,
+      "SHOES" : 31115076,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 388938455,
+      "TWO_HANDED" : 163354151
+    },
+    "currentLevel" : 67,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 97234614,
+      "GLOVES" : 38893845,
+      "HELMET" : 38893845,
+      "MAIN_HAND" : 155575382,
+      "OFF_HAND" : 48617307,
+      "PANTS" : 68064230,
+      "SHOES" : 38893845,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 486173069,
+      "TWO_HANDED" : 204192689
+    },
+    "currentLevel" : 68,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 121543267,
+      "GLOVES" : 48617307,
+      "HELMET" : 48617307,
+      "MAIN_HAND" : 194469227,
+      "OFF_HAND" : 60771634,
+      "PANTS" : 85080287,
+      "SHOES" : 48617307,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 607716336,
+      "TWO_HANDED" : 255240861
+    },
+    "currentLevel" : 69,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 151929084,
+      "GLOVES" : 60771634,
+      "HELMET" : 60771634,
+      "MAIN_HAND" : 243086534,
+      "OFF_HAND" : 75964542,
+      "PANTS" : 106350359,
+      "SHOES" : 60771634,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 759645420,
+      "TWO_HANDED" : 319051076
+    },
+    "currentLevel" : 70,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 189911355,
+      "GLOVES" : 75964542,
+      "HELMET" : 75964542,
+      "MAIN_HAND" : 303858168,
+      "OFF_HAND" : 94955677,
+      "PANTS" : 132937948,
+      "SHOES" : 75964542,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 949556775,
+      "TWO_HANDED" : 398813845
+    },
+    "currentLevel" : 71,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 237389194,
+      "GLOVES" : 94955677,
+      "HELMET" : 94955677,
+      "MAIN_HAND" : 379822710,
+      "OFF_HAND" : 118694597,
+      "PANTS" : 166172436,
+      "SHOES" : 94955677,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 1186945968,
+      "TWO_HANDED" : 498517307
+    },
+    "currentLevel" : 72,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 296736492,
+      "GLOVES" : 118694597,
+      "HELMET" : 118694597,
+      "MAIN_HAND" : 474778387,
+      "OFF_HAND" : 148368246,
+      "PANTS" : 207715544,
+      "SHOES" : 118694597,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 1483682460,
+      "TWO_HANDED" : 623146633
+    },
+    "currentLevel" : 73,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  }, {
+    "costs" : {
+      "BODY" : 370920615,
+      "GLOVES" : 148368246,
+      "HELMET" : 148368246,
+      "MAIN_HAND" : 593472984,
+      "OFF_HAND" : 185460308,
+      "PANTS" : 259644431,
+      "SHOES" : 148368246,
+      "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY" : 1854603075,
+      "TWO_HANDED" : 778933292
+    },
+    "currentLevel" : 74,
+    "probabilities" : {
+      "successPercent" : 1,
+      "failurePercent" : 0,
+      "rollbackPercent" : 99
+    }
+  } ],
+  "purpose" : "STEP_20_UNCHANGED_PRICES_NOT_LIVE_ECONOMY_OR_CALENDAR_FORECAST",
+  "repositoryProperties" : {
+    "homyakin.seeker.event.anomaly.reward.gvg-fallback-lose.money" : "15",
+    "homyakin.seeker.event.anomaly.reward.gvg-fallback-lose.storm-shards" : "3",
+    "homyakin.seeker.event.anomaly.reward.gvg-fallback-win.money" : "20",
+    "homyakin.seeker.event.anomaly.reward.gvg-fallback-win.storm-shards" : "5",
+    "homyakin.seeker.event.anomaly.reward.gvg-lose.money" : "25",
+    "homyakin.seeker.event.anomaly.reward.gvg-lose.storm-shards" : "8",
+    "homyakin.seeker.event.anomaly.reward.gvg-win.money" : "30",
+    "homyakin.seeker.event.anomaly.reward.gvg-win.storm-shards" : "10",
+    "homyakin.seeker.event.anomaly.reward.pve-lose.money" : "5",
+    "homyakin.seeker.event.anomaly.reward.pve-lose.storm-shards" : "1",
+    "homyakin.seeker.event.anomaly.reward.pve-win.money" : "10",
+    "homyakin.seeker.event.anomaly.reward.pve-win.storm-shards" : "2",
+    "homyakin.seeker.item.storm-enhance.base-cost" : "10",
+    "homyakin.seeker.item.storm-enhance.base-success-percent" : "100",
+    "homyakin.seeker.item.storm-enhance.bonus-percent-per-level" : "5",
+    "homyakin.seeker.item.storm-enhance.cost-multiplier-denominator" : "4",
+    "homyakin.seeker.item.storm-enhance.cost-multiplier-numerator" : "5",
+    "homyakin.seeker.item.storm-enhance.failure-base-weight" : "15",
+    "homyakin.seeker.item.storm-enhance.failure-decay-multiplier" : "0.65",
+    "homyakin.seeker.item.storm-enhance.failure-grow-multiplier" : "1.1",
+    "homyakin.seeker.item.storm-enhance.failure-peak-level" : "10",
+    "homyakin.seeker.item.storm-enhance.rollback-base-weight" : "4",
+    "homyakin.seeker.item.storm-enhance.rollback-from-level" : "4",
+    "homyakin.seeker.item.storm-enhance.rollback-grow-multiplier" : "1.25",
+    "homyakin.seeker.item.storm-enhance.success-multiplier" : "0.75",
+    "homyakin.seeker.shop.brokenDiscountDivider" : "5",
+    "homyakin.seeker.shop.commonPrice" : "50",
+    "homyakin.seeker.shop.epicPrice" : "350",
+    "homyakin.seeker.shop.legendaryPrice" : "500",
+    "homyakin.seeker.shop.randomPrice" : "100",
+    "homyakin.seeker.shop.rarePrice" : "200",
+    "homyakin.seeker.shop.sellDiscountDivider" : "2",
+    "homyakin.seeker.shop.uncommonPrice" : "100"
+  },
+  "sellingPricesByConfiguredDivider" : {
+    "COMMON" : 25,
+    "EPIC" : 175,
+    "LEGENDARY" : 250,
+    "RARE" : 100,
+    "UNCOMMON" : 50
+  },
+  "specificObjectPrices" : {
+    "oneSlot" : 100,
+    "twoSlots" : 200
+  },
+  "stormObservableFingerprint" : "aba8878bfe21ed645268b224b84a658b28906de16b35e0939932c0bfc2a1c836",
+  "upgradePricesByCurrentServiceFormula" : {
+    "COMMON" : 150,
+    "EPIC" : 750,
+    "RARE" : 525,
+    "UNCOMMON" : 300
+  },
+  "wholeSetExpectationsNotSyntheticAllSlotItem" : [ {
+    "sevenIndependentItemsShards" : 572.2056016272883742763260835549992,
+    "sixIndependentItemsWithTwoHandedShards" : 570.9069003285870755750273822562980,
+    "target" : 3
+  }, {
+    "sevenIndependentItemsShards" : 2436.035388861330927467815445257128,
+    "sixIndependentItemsWithTwoHandedShards" : 2434.250365374179780742200634535934,
+    "target" : 6
+  }, {
+    "sevenIndependentItemsShards" : 7110.701892671171803378120246939308,
+    "sixIndependentItemsWithTwoHandedShards" : 7100.912852529388100564182270627310,
+    "target" : 8
+  }, {
+    "sevenIndependentItemsShards" : 32188.87922110685890167920031093731,
+    "sixIndependentItemsWithTwoHandedShards" : 32165.02128140985345519367063871751,
+    "target" : 10
+  }, {
+    "sevenIndependentItemsShards" : 670633963149392762.5667355404139687,
+    "sixIndependentItemsWithTwoHandedShards" : 670362970882830699.0753227560880503,
+    "target" : 20
+  } ]
+}

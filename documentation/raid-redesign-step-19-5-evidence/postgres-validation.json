@@ -1,0 +1,52 @@
+{
+  "status": "PASS",
+  "compatibility": {
+    "compatibility-v2.jsonl": {
+      "rows": 21,
+      "actualBattles": 18,
+      "wins": 15,
+      "losses": 3,
+      "maxRounds": 54,
+      "sha256": "6591ca435a6c67603f2d307d24d2fed13e3b4e440be17d10a78d510e6d07331a"
+    },
+    "compatibility-clean.jsonl": {
+      "rows": 21,
+      "actualBattles": 18,
+      "wins": 15,
+      "losses": 3,
+      "maxRounds": 54,
+      "sha256": "088f00f31fca8ff15d7475a816fa90719df69bdd77e722c00a3ab0014dd9a441"
+    }
+  },
+  "repeatedCompletion": {
+    "rows": 89,
+    "scenarios": {
+      "accepted-completion": 4,
+      "accepted-expiry-concurrency": 1,
+      "accepted-noop": 5,
+      "accepted-rollback": 1,
+      "concurrent": 2,
+      "database": 1,
+      "empty-filtered-fallback": 1,
+      "exact-payout": 20,
+      "fault-restart": 20,
+      "historical-final": 2,
+      "idempotence": 2,
+      "mid-transition-fault": 4,
+      "notification-failure": 2,
+      "phase-rollback": 2,
+      "ready-mid-transition-fault": 4,
+      "reduced-fallback-roster": 4,
+      "stale-deadline": 2,
+      "stale-final": 10,
+      "stale-phase": 2
+    },
+    "fullRollbackAndRestartCases": 20,
+    "sha256": "e147c936926a611771272f0205307fffd0a6d9608668dbd2a5d2ed739d575887"
+  },
+  "limits": [
+    "The 18 authentic service battles are functional checks, not a population win-rate sample.",
+    "Wallet and stored-JSON round-trip assertions run through real DAOs in JUnit; JSONL is supplementary.",
+    "Historical JSON is a representative old shape, not a production-database copy."
+  ]
+}

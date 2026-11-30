@@ -1,0 +1,7 @@
+{
+  "purpose": "STEP_19_5_HISTORICAL_GENERATOR_ARCHIVE_BINDING",
+  "archivePath": "documentation/raid-redesign-step-19-2-evidence/baseline-classes-v2.tar.gz",
+  "archiveSha256": "231753ee41f1b1a355e733ab5cbde5d4a17d99a94b6fabe037e8b454fc688a29",
+  "freshExtractionDirectory": "/tmp/seeker-anomaly-195-baseline.5BxyX9",
+  "scope": "Fresh temporary extraction of committed baseline classes; 192 exact generation comparisons, not battles or service-path checks"
+}

@@ -1,0 +1,72 @@
+{
+  "artifacts" : {
+    "battleActionLog" : {
+      "bytes" : 6096465,
+      "sha256" : "0020887758f382d7d131638bce99a0ee6c53b3507dc2ad95d9fa4a708f93a1e7"
+    },
+    "battleInit" : {
+      "bytes" : 345888,
+      "sha256" : "592d9ad1159d879b101829b75f0fb2a82fd03ef9907c85d73eeb488f61e92a96"
+    },
+    "remaining" : {
+      "bytes" : 93303,
+      "sha256" : "aa83afc50c399d7734f22bd2753c77d050221c14164776f2a099f457e94977a4"
+    }
+  },
+  "enemies" : {
+    "count" : 9,
+    "damageDealt" : 76093,
+    "initialHealth" : 730000,
+    "remainingHealth" : 0,
+    "survivors" : 0
+  },
+  "eventCounts" : {
+    "AttackDodged" : 269,
+    "AttackIntercepted" : 15,
+    "DamageReceived" : 2191,
+    "EffectDamage" : 42,
+    "InitiativeAfterTick" : 16976,
+    "MovedTowardEnemy" : 61,
+    "PersonageAttackBuffed" : 1,
+    "PersonageDefeated" : 12,
+    "PersonageForcedMove" : 3,
+    "PersonageHealed" : 4,
+    "RoundStarted" : 92,
+    "ScalingSkillDamage" : 757,
+    "SkillDamage" : 1472,
+    "SkillWindowUsed" : 19,
+    "TargetSelected" : 2460,
+    "ThreatChanged" : 3752
+  },
+  "events" : 28126,
+  "firstTeamDragonWin" : false,
+  "npcSkillFormulas" : [ "LEGACY_SKILLS_V1" ],
+  "outcome" : "PLAYERS_WIN",
+  "participantSource" : "6 fresh Step123ReferenceTeams.mainTeam(STRONG,30).personages() fixture groups",
+  "playerBuildCounts" : {
+    "BRUISER" : 54,
+    "GUARDIAN" : 6,
+    "RANGER_MAGICAL" : 60,
+    "RANGER_PHYSICAL" : 60
+  },
+  "playerCatalog" : "SCALING_V5",
+  "playerEnhanceLevel" : 6,
+  "playerProfilePoints" : 4,
+  "playerSkillFormula" : "SCALING_SKILLS_V3",
+  "players" : {
+    "count" : 180,
+    "damageDealt" : 730120,
+    "initialHealth" : 314028,
+    "remainingHealth" : 237127,
+    "survivors" : 177
+  },
+  "raidCode" : "dragon",
+  "raidResource" : "game-data/prod/world_raids_v4.toml",
+  "raidResourceSha256" : "e01ff6aec3b72401ba53ade0d127253b07347ea9f5db5329a71cf876a44536aa",
+  "rounds" : 92,
+  "scope" : "One fixed production-NPC/synthetic-player battle smoke; not ProcessWorldRaidBattleCommand or winrate",
+  "seed" : 2026113001,
+  "tempo" : "ACCELERATED_V1",
+  "tempoDenominator" : 4,
+  "tempoNumerator" : 7
+}

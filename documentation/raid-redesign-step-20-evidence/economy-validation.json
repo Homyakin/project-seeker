@@ -1,0 +1,138 @@
+{
+  "status": "PASS",
+  "purpose": "Independent read-only arithmetic validation; no prices, odds, rewards or live state changed",
+  "reportPath": "/home/user/projects/project-seeker/documentation/raid-redesign-step-20-evidence/economy.json",
+  "reportSha256": "27f1d138c7ab543be9818306288da3b973616595f7ab9a96177f42dfd02b11d0",
+  "repositoryPropertiesPath": "/home/user/projects/project-seeker/game/src/main/resources/application.properties",
+  "repositoryPropertiesSha256": "95d1a1baf4ba0f718739d88842c26b2800776fde2e5f3962718c9716c733876d",
+  "slotCoefficientsSourceSha256": "e72142d5c2801757e63b8ae47037c0b363926354dcb162259570985d489f6fea",
+  "slotEnumSourceSha256": "669f299082df2432abcfba51ab2b545f3b9776ad5f61d9120820d5c8fb33f87e",
+  "readerSha256": "dbfdf7af001398fbf7997fa17be98172f361edaf86f647ab6128127c807d09fc",
+  "priceLevels": 75,
+  "groups": [
+    "BODY",
+    "GLOVES",
+    "HELMET",
+    "MAIN_HAND",
+    "OFF_HAND",
+    "PANTS",
+    "SHOES",
+    "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY",
+    "TWO_HANDED"
+  ],
+  "pricesVerified": 675,
+  "allMaskPricesInIndependentFingerprint": 9525,
+  "independentObservableFingerprint": "aba8878bfe21ed645268b224b84a658b28906de16b35e0939932c0bfc2a1c836",
+  "targets": [
+    3,
+    6,
+    8,
+    10,
+    20
+  ],
+  "independentlyVerifiedGroupExpectations": 45,
+  "independentlyVerifiedActualWholeSetExpectations": 10,
+  "floatingComparisons": 100,
+  "permittedRelativeError": 1e-12,
+  "maximumRelativeError": 1.4861801560302036e-16,
+  "exactRationalAttemptsFromZero": {
+    "3": "22391/6391",
+    "6": "403371/42911",
+    "8": "11795769448/633495093",
+    "10": "80712428682/1478155217",
+    "20": "22193836471834131496593485/26606793906"
+  },
+  "exactRationalShardsFromZero": {
+    "BODY": {
+      "3": "722175/6391",
+      "6": "145656905/300377",
+      "8": "897187195570/633495093",
+      "10": "9490193368560/1478155217",
+      "20": "5344564635673248243560786774/39910190859"
+    },
+    "GLOVES": {
+      "3": "296810/6391",
+      "6": "58960970/300377",
+      "8": "51664557490/90499299",
+      "10": "3823567999820/1478155217",
+      "20": "2148336630498726938824752040/39910190859"
+    },
+    "HELMET": {
+      "3": "296810/6391",
+      "6": "58960970/300377",
+      "8": "51664557490/90499299",
+      "10": "3823567999820/1478155217",
+      "20": "2148336630498726938824752040/39910190859"
+    },
+    "MAIN_HAND": {
+      "3": "166220/913",
+      "6": "233743940/300377",
+      "8": "1441353507085/633495093",
+      "10": "15209755319400/1478155217",
+      "20": "951020583902837896070728667/4434465651"
+    },
+    "OFF_HAND": {
+      "3": "372283/6391",
+      "6": "73427681/300377",
+      "8": "452392623329/633495093",
+      "10": "97436518874/30166433",
+      "20": "127636713053476578867875272/1900485279"
+    },
+    "PANTS": {
+      "3": "508538/6391",
+      "6": "14573938/42911",
+      "8": "628705723519/633495093",
+      "10": "6635117637816/1478155217",
+      "20": "7471997418803719206189409067/79820381718"
+    },
+    "SHOES": {
+      "3": "296810/6391",
+      "6": "58960970/300377",
+      "8": "51664557490/90499299",
+      "10": "3823567999820/1478155217",
+      "20": "2148336630498726938824752040/39910190859"
+    },
+    "SYNTHETIC_ALL_SLOTS_FOR_NUMERIC_GUARD_ONLY": {
+      "3": "3618575/6391",
+      "6": "104113215/42911",
+      "8": "1498460653315/211165031",
+      "10": "47511971287180/1478155217",
+      "20": "17826572430345054544268212855/26606793906"
+    },
+    "TWO_HANDED": {
+      "3": "1527523/6391",
+      "6": "43805063/42911",
+      "8": "89883086739/30166433",
+      "10": "2849839858028/211165031",
+      "20": "1604105839452677751878682655/5701455837"
+    }
+  },
+  "buyingPrices": {
+    "COMMON": 50,
+    "UNCOMMON": 100,
+    "RARE": 200,
+    "EPIC": 350,
+    "LEGENDARY": 500,
+    "RANDOM": 100
+  },
+  "sellingPrices": {
+    "COMMON": 25,
+    "UNCOMMON": 50,
+    "RARE": 100,
+    "EPIC": 175,
+    "LEGENDARY": 250
+  },
+  "upgradePrices": {
+    "COMMON": 150,
+    "UNCOMMON": 300,
+    "RARE": 525,
+    "EPIC": 750
+  },
+  "limits": [
+    "First-passage expectations, not percentiles, guaranteed budgets or calendar times",
+    "Seven-item and six-item sets sum real item prices, not one synthetic all-slot item",
+    "The all-slot mask is only the conservative price-domain guard",
+    "No live database, active server overrides, player activity or desired growth horizon inspected",
+    "Shop arithmetic does not by itself validate every reward flow or notification delivery"
+  ]
+}

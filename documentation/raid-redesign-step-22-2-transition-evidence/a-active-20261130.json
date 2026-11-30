@@ -1,0 +1,644 @@
+{
+  "mode": "activate",
+  "scope": "isolated restored public schema, existing application mechanisms only",
+  "fingerprintMethod": "SHA-256 of sorted PostgreSQL SHA-256 canonical-JSON row hashes plus row count",
+  "targetVerified": true,
+  "before": {
+    "tables": {
+      "anomaly": {
+        "count": 1437,
+        "sha256": "ebf731b39a4496e2a0647dfe7091771f20f063b8a7e71ab110720df76f664aed"
+      },
+      "anomaly_rating": {
+        "count": 16,
+        "sha256": "8e7ba3553a5951c578ad6ca58067ddd936d842906f3983658c6a0a2dc1dbd43a"
+      },
+      "badge": {
+        "count": 16,
+        "sha256": "858ff5289667d6bf591eb67c713168b6bdb9b99da1d807562e511841d111b13d"
+      },
+      "contraband_chest": {
+        "count": 12415,
+        "sha256": "f39d91b8cea71b0382d674410e07755702b12a971311e86b52d60a62fe53e8ff"
+      },
+      "databasechangelog": {
+        "count": 124,
+        "sha256": "d281a7ff624a8b0f0994e5645a720c23a9f371a226119f6bb5017c4690a2fed9"
+      },
+      "databasechangeloglock": {
+        "count": 1,
+        "sha256": "367b58cb5182c38f8f272155e69aa027f00148602cc9b23ade32dbc08327924e"
+      },
+      "duel": {
+        "count": 4000,
+        "sha256": "cc932960d87d2cdd20ce0d51f2d0b29fcea8e7de833beae7cdd5ab56d54d3bd1"
+      },
+      "event": {
+        "count": 33,
+        "sha256": "8f868de1ae843ca4b6c88c30c1f7affbe840cc829ac61fb7979c64d4ea157f54"
+      },
+      "event_battle_log": {
+        "count": 12073,
+        "sha256": "fd5162c150426e7ba41050952e2022cd064b813e279d188a43b2a348b9e4db9f"
+      },
+      "event_status": {
+        "count": 6,
+        "sha256": "be617c0bed689c7e1e2b95435c85cbfdf40be32de9bb26d5abccef8dbed82f7a"
+      },
+      "event_type": {
+        "count": 5,
+        "sha256": "915387761b5cb3801d52c8465e74fddb6a4ae31a46a9828c7ddccea358c16a1f"
+      },
+      "everyday_spin": {
+        "count": 5995,
+        "sha256": "53613baf0f0d764891260dc27bbc7e8aec5fd1f5860bf2facc4b64037959dfbd"
+      },
+      "group_leaved_members": {
+        "count": 2,
+        "sha256": "877293fb45fa5eb0bf3091726969de3b592f462a9d56c048ee40772a06827feb"
+      },
+      "grouptg": {
+        "count": 135,
+        "sha256": "d03642c6f57e3b7037a25cae018948e8c34d20a4a7db3c436175d11957b12c68"
+      },
+      "grouptg_to_launched_event": {
+        "count": 34707,
+        "sha256": "028f5874e98afbd6a35ffd86356715119ba2fee936a7a671a1709420eeed8e9d"
+      },
+      "item": {
+        "count": 33855,
+        "sha256": "c7634938dc88d54c5457919a474ad17501c1bd0add2cd6f3f179fd2ab01d07a7"
+      },
+      "item_catalog_release": {
+        "count": 1,
+        "sha256": "4e2623eb54e76e01050f0e493bd7e3f4391b8654e53ad4e10bacb6d5891524f7"
+      },
+      "item_modifier": {
+        "count": 15,
+        "sha256": "dd0219db026692c3ee997d111440d1aadcbe0da053e3d352d12c8d659f66e613"
+      },
+      "item_modifier_catalog_lifecycle_backup": {
+        "count": 11,
+        "sha256": "a52a60202dd001d1dce335e5b5b1f52b1de838ccc0200a1c8f7c9d63baf0fce8"
+      },
+      "item_object": {
+        "count": 63,
+        "sha256": "e728af88eaa267d8744cdb6f82ca1211743b59eecfb653a5a147acf795c410af"
+      },
+      "item_object_catalog_lifecycle_backup": {
+        "count": 40,
+        "sha256": "0937e8f5c32ce46bda8ad95bbb25835da2471afaf7b98bdf60f25d679fa80524"
+      },
+      "language": {
+        "count": 4,
+        "sha256": "df84c8fd1a6e96e28efa218da9114b76ad2ced657dd03f2151920470eac8e8fc"
+      },
+      "launched_event": {
+        "count": 298110,
+        "sha256": "6811ed700b22cf0065e286fd3b9e13ebe36e3ff58f58eb1bc94eb0b9135f8022"
+      },
+      "launched_event_to_pgroup": {
+        "count": 73970,
+        "sha256": "4278d77f879dc9f0451576c1d2c2219fa30839275b845110c92027ec70957b09"
+      },
+      "menu_item": {
+        "count": 13,
+        "sha256": "9a0456a07aa129f3ab73ea9a3fe40950965c0c558fd0cf259a3bb64f683d2e5b"
+      },
+      "menu_item_category": {
+        "count": 2,
+        "sha256": "6239516458567753709846cdfdf8845ba92b3e6e9fee64b022ac2d9dd08e2661"
+      },
+      "menu_item_locale": {
+        "count": 32,
+        "sha256": "34586bb8ae90bf5d9b5881bf0860bfa14c8849410a9bd8481e45cd639e1c30ed"
+      },
+      "menu_item_order": {
+        "count": 80830,
+        "sha256": "c5d0e2967c4f2286ed5622ac34110907e3c250da8bfa3cf4f55e5509fd4a8769"
+      },
+      "menu_item_order_status": {
+        "count": 6,
+        "sha256": "70db458ec8c53e2544605e05df86358fb6d4b57fc3c1b6d073f38408a27e0339"
+      },
+      "menu_item_order_tg": {
+        "count": 80816,
+        "sha256": "524f1d03603dd13eb1b54c7c0e482dade3dc848777819cc10cc2760c2a7a1954"
+      },
+      "personage": {
+        "count": 1343,
+        "sha256": "22d7bb433eb9ab614c372ab97100641755d3709e173e700cb0329fc5ff252c69"
+      },
+      "personage_available_badge": {
+        "count": 2741,
+        "sha256": "bd5216d64789de54e8c484c4260355e39b23cb299a9f4da3e1a9d2a90378991e"
+      },
+      "personage_equipment_loadout": {
+        "count": 163,
+        "sha256": "200dd429bd8d9c09c5cde62f7feba7241f41f6742be550a6824f0999554c8ba9"
+      },
+      "personage_raid_result": {
+        "count": 84559,
+        "sha256": "ec1c6eeb9f99eca0f0bc5da50488af02aad2b27b9fca971f7d2374873ae957c3"
+      },
+      "personage_random": {
+        "count": 432,
+        "sha256": "17e8dbaecc9c04f182c7b1f5df47b62b5da6b924ea28ee5c8e076a4fd111c2de"
+      },
+      "personage_to_event": {
+        "count": 317711,
+        "sha256": "1c7b18f5709c0d0f52c1b981c0d48482a94f058b5ff5b142fd48a97d2d691ff4"
+      },
+      "personal_quest": {
+        "count": 24,
+        "sha256": "3e8aabc630625e1ebf2c5e2d3d842133aa1f4426be2fdde929e48d5c4122f7d6"
+      },
+      "pgroup": {
+        "count": 124,
+        "sha256": "c00bc7b368f4a447436e947c6b9747c811a03516734b9d9ef54449c0146dfb45"
+      },
+      "pgroup_battle_result": {
+        "count": 3827,
+        "sha256": "3fd4d939a21ab2e0155faba8fa202542ee2373bce0f7d45d18e54ec56f595903"
+      },
+      "pgroup_outpost": {
+        "count": 127,
+        "sha256": "c49830bafa05c616a9cd878706b81732d3a7305cf5ad4330e8681803467a4182"
+      },
+      "pgroup_outpost_building_contribution": {
+        "count": 62,
+        "sha256": "24cd29f0bdf8f45fc4f39a878a95b776e6ff997b8f34a65c65be50308528758b"
+      },
+      "pgroup_to_badge": {
+        "count": 282,
+        "sha256": "cd07d03b185d88f767aa91ab782dd4e9ab9684d1003799d3363b7d6cda67da85"
+      },
+      "pgroup_to_personage": {
+        "count": 1111,
+        "sha256": "cdaa6448dbd4dde5c2fd1e11832ca6976e16b4af9d8101a249da84d4d851ac17"
+      },
+      "raid": {
+        "count": 4,
+        "sha256": "da420ca7e6d57628cf412f2a14d209af33db74943326aa86bedcad5cacb058b6"
+      },
+      "rumor": {
+        "count": 17,
+        "sha256": "d473c3d6cfdc3cd47400d49df191f9389c6f8b7b8d9309f712771e80302120c3"
+      },
+      "rumor_locale": {
+        "count": 44,
+        "sha256": "de06e0f6ccfe0209e30ad1d597c877486aa1e78c74e2cf68ae5f04fd7f8fc5c0"
+      },
+      "season": {
+        "count": 4,
+        "sha256": "470c8acf8722bbf0148ecbafa0bc5db718ac99c9d3b6f293147acf0db264d725"
+      },
+      "season_personage_stats": {
+        "count": 1590,
+        "sha256": "091a7d31b25ee5ec5ce758d3a8584f34c908328253964a24b375dd2f8e94e747"
+      },
+      "season_pgroup_outpost_build_contribution": {
+        "count": 1059,
+        "sha256": "80e535858a827cf052ed2461189362bf5d2f3e0e03fb6b92e4471aa71d53532d"
+      },
+      "season_pgroup_personage_stats": {
+        "count": 2125,
+        "sha256": "d292a42b877431e5254f21746f50964ea984b0503603e9fe4ae58b6f1b2bf4f1"
+      },
+      "season_pgroup_stats": {
+        "count": 232,
+        "sha256": "0b4097af104991803f15591f2a3c6817334c1c0514a6e73f3ce68a4078926a14"
+      },
+      "usertg": {
+        "count": 1341,
+        "sha256": "95738a25879067d44380e07ea810111feaa28127ce89f70a95269d192a312a39"
+      },
+      "usertg_referer": {
+        "count": 91,
+        "sha256": "53022984f9dd7a73abd48f63a119cc017df20bbb6384e90a19971fedcb561890"
+      },
+      "usertg_state": {
+        "count": 2,
+        "sha256": "a6b8eca850b1b447d2e1a17a7bdc64659472947e433e412b9ba7edf08aa80297"
+      },
+      "valentine_stats": {
+        "count": 736,
+        "sha256": "3c21e25fa7586658c85337f4804c94756901653f0b4d6cf8dc3b1a708a64fa01"
+      },
+      "world_raid_launched": {
+        "count": 146,
+        "sha256": "6c22308d7145f7a97e79883f4048213ea0e0cd26bb77648b6e40131fcbcf76ba"
+      },
+      "world_raid_launched_pgroup": {
+        "count": 7404,
+        "sha256": "4a1ef94fdb0a4bb4448ba9bcc0e77729f6d3205913ead2e969697a0739b69966"
+      },
+      "world_raid_launched_tg": {
+        "count": 145,
+        "sha256": "8d15472ddb9ba9062db5e78c2c0656bbe6cf80552e6225cd75d65bf66732b60c"
+      },
+      "world_raid_research": {
+        "count": 17326,
+        "sha256": "e97a149ef65b96fdb98f238a838ceb86bd77fc73cc60567f7bfecbfd7472f892"
+      },
+      "world_raid_status": {
+        "count": 4,
+        "sha256": "aed975e7dce387ddf96d9714ae15e510f1485a15f010e0a5b3b7f599f2fe1bc6"
+      },
+      "world_raid_template": {
+        "count": 3,
+        "sha256": "d9dca89057fa79a8b1f2415c08f86a44de23afa441c991dce383ccd1fa08ea27"
+      }
+    },
+    "tableCount": 61,
+    "migrationCount": 124,
+    "protectedState": {
+      "itemIdentityRarityOwnershipEquipmentEnhanceLevel": {
+        "count": 33855,
+        "sha256": "725ba866450b53c3c08851bf00087b2fcc500aca21cf692f454874e6fa8da43e"
+      },
+      "itemRarity": {
+        "count": 33855,
+        "sha256": "9a576554d08dc663aaa863acdd66d58b3a3f59405482ceb8254ff444f187f343"
+      },
+      "itemEnhanceLevel": {
+        "count": 33855,
+        "sha256": "ae70944ed8a719375e0160a334bef0d876de6340670e260313533d62bd4cdc04"
+      },
+      "itemOwners": {
+        "count": 33855,
+        "sha256": "cd92d94a728bfbe7d4dcebd9dfd31eb2887cca552c0ff51ad0a3ce80fe828b40"
+      },
+      "equippedItems": {
+        "count": 33855,
+        "sha256": "025e38c35b0c7ba66de6ecbc9c7f35e5b9f97f06a8e3fe363a137a46fa44c7df"
+      },
+      "loadouts": {
+        "count": 163,
+        "sha256": "200dd429bd8d9c09c5cde62f7feba7241f41f6742be550a6824f0999554c8ba9"
+      },
+      "groups": {
+        "count": 124,
+        "sha256": "c00bc7b368f4a447436e947c6b9747c811a03516734b9d9ef54449c0146dfb45"
+      },
+      "groupMemberships": {
+        "count": 1111,
+        "sha256": "cdaa6448dbd4dde5c2fd1e11832ca6976e16b4af9d8101a249da84d4d851ac17"
+      },
+      "groupRaidLevels": {
+        "count": 124,
+        "sha256": "990b9927885ad4080f3819b89ccaafdec0b8a7f489403a792e51f210ff98fea2"
+      },
+      "events": {
+        "count": 298110,
+        "sha256": "6811ed700b22cf0065e286fd3b9e13ebe36e3ff58f58eb1bc94eb0b9135f8022"
+      },
+      "currencies": {
+        "count": 1343,
+        "sha256": "e577321c265d5dc89b6687dd50f34969179d861b4d08624ad4473ff589181910"
+      },
+      "moneyTotal": 1320741,
+      "stormShardsTotal": 16433
+    },
+    "ownedItems": 3416,
+    "equippedItems": 1507,
+    "enhanceRevision": {
+      "columnExists": true,
+      "fingerprint": {
+        "count": 33855,
+        "sha256": "68e78d5b5ec6bf7172c70477fcc65b5145b85b5afecd36c143f45a14294f5459"
+      },
+      "total": 33855,
+      "minimum": 1,
+      "maximum": 1
+    },
+    "releaseStatus": "STAGED",
+    "availableObjects": 40,
+    "availableModifiers": 11
+  },
+  "selectedRuntime": {
+    "homyakin.seeker.equipment-release.catalog-version": "SCALING_V5",
+    "homyakin.seeker.equipment-release.activate-on-startup": true,
+    "homyakin.seeker.player-combat.version": "SCALING_SKILLS_V3",
+    "homyakin.seeker.player-combat.tempo-version": "ACCELERATED_V1",
+    "homyakin.seeker.power-display.version": "REFERENCE_V1"
+  },
+  "transactionalCoordinatorProxy": true,
+  "storedV5CatalogMatchesValidatedResources": true,
+  "after": {
+    "tables": {
+      "anomaly": {
+        "count": 1437,
+        "sha256": "ebf731b39a4496e2a0647dfe7091771f20f063b8a7e71ab110720df76f664aed"
+      },
+      "anomaly_rating": {
+        "count": 16,
+        "sha256": "8e7ba3553a5951c578ad6ca58067ddd936d842906f3983658c6a0a2dc1dbd43a"
+      },
+      "badge": {
+        "count": 16,
+        "sha256": "858ff5289667d6bf591eb67c713168b6bdb9b99da1d807562e511841d111b13d"
+      },
+      "contraband_chest": {
+        "count": 12415,
+        "sha256": "f39d91b8cea71b0382d674410e07755702b12a971311e86b52d60a62fe53e8ff"
+      },
+      "databasechangelog": {
+        "count": 124,
+        "sha256": "d281a7ff624a8b0f0994e5645a720c23a9f371a226119f6bb5017c4690a2fed9"
+      },
+      "databasechangeloglock": {
+        "count": 1,
+        "sha256": "367b58cb5182c38f8f272155e69aa027f00148602cc9b23ade32dbc08327924e"
+      },
+      "duel": {
+        "count": 4000,
+        "sha256": "cc932960d87d2cdd20ce0d51f2d0b29fcea8e7de833beae7cdd5ab56d54d3bd1"
+      },
+      "event": {
+        "count": 33,
+        "sha256": "8f868de1ae843ca4b6c88c30c1f7affbe840cc829ac61fb7979c64d4ea157f54"
+      },
+      "event_battle_log": {
+        "count": 12073,
+        "sha256": "fd5162c150426e7ba41050952e2022cd064b813e279d188a43b2a348b9e4db9f"
+      },
+      "event_status": {
+        "count": 6,
+        "sha256": "be617c0bed689c7e1e2b95435c85cbfdf40be32de9bb26d5abccef8dbed82f7a"
+      },
+      "event_type": {
+        "count": 5,
+        "sha256": "915387761b5cb3801d52c8465e74fddb6a4ae31a46a9828c7ddccea358c16a1f"
+      },
+      "everyday_spin": {
+        "count": 5995,
+        "sha256": "53613baf0f0d764891260dc27bbc7e8aec5fd1f5860bf2facc4b64037959dfbd"
+      },
+      "group_leaved_members": {
+        "count": 2,
+        "sha256": "877293fb45fa5eb0bf3091726969de3b592f462a9d56c048ee40772a06827feb"
+      },
+      "grouptg": {
+        "count": 135,
+        "sha256": "d03642c6f57e3b7037a25cae018948e8c34d20a4a7db3c436175d11957b12c68"
+      },
+      "grouptg_to_launched_event": {
+        "count": 34707,
+        "sha256": "028f5874e98afbd6a35ffd86356715119ba2fee936a7a671a1709420eeed8e9d"
+      },
+      "item": {
+        "count": 33855,
+        "sha256": "c7634938dc88d54c5457919a474ad17501c1bd0add2cd6f3f179fd2ab01d07a7"
+      },
+      "item_catalog_release": {
+        "count": 1,
+        "sha256": "3f75544b02b9e7a1011de023ed5e3c3ea4d61f264f87a3d50bad237c8db85bc3"
+      },
+      "item_modifier": {
+        "count": 15,
+        "sha256": "61a3ef9bc729313e1b3ec481ea98199b185fc6b0852eea2bb9cf5fb6ccd8d49a"
+      },
+      "item_modifier_catalog_lifecycle_backup": {
+        "count": 11,
+        "sha256": "a52a60202dd001d1dce335e5b5b1f52b1de838ccc0200a1c8f7c9d63baf0fce8"
+      },
+      "item_object": {
+        "count": 63,
+        "sha256": "ce11af301ee4932d4f05c7edf7862b8947ae1810a916b80c070d7ecf126e4ea8"
+      },
+      "item_object_catalog_lifecycle_backup": {
+        "count": 40,
+        "sha256": "0937e8f5c32ce46bda8ad95bbb25835da2471afaf7b98bdf60f25d679fa80524"
+      },
+      "language": {
+        "count": 4,
+        "sha256": "df84c8fd1a6e96e28efa218da9114b76ad2ced657dd03f2151920470eac8e8fc"
+      },
+      "launched_event": {
+        "count": 298110,
+        "sha256": "6811ed700b22cf0065e286fd3b9e13ebe36e3ff58f58eb1bc94eb0b9135f8022"
+      },
+      "launched_event_to_pgroup": {
+        "count": 73970,
+        "sha256": "4278d77f879dc9f0451576c1d2c2219fa30839275b845110c92027ec70957b09"
+      },
+      "menu_item": {
+        "count": 13,
+        "sha256": "9a0456a07aa129f3ab73ea9a3fe40950965c0c558fd0cf259a3bb64f683d2e5b"
+      },
+      "menu_item_category": {
+        "count": 2,
+        "sha256": "6239516458567753709846cdfdf8845ba92b3e6e9fee64b022ac2d9dd08e2661"
+      },
+      "menu_item_locale": {
+        "count": 32,
+        "sha256": "34586bb8ae90bf5d9b5881bf0860bfa14c8849410a9bd8481e45cd639e1c30ed"
+      },
+      "menu_item_order": {
+        "count": 80830,
+        "sha256": "c5d0e2967c4f2286ed5622ac34110907e3c250da8bfa3cf4f55e5509fd4a8769"
+      },
+      "menu_item_order_status": {
+        "count": 6,
+        "sha256": "70db458ec8c53e2544605e05df86358fb6d4b57fc3c1b6d073f38408a27e0339"
+      },
+      "menu_item_order_tg": {
+        "count": 80816,
+        "sha256": "524f1d03603dd13eb1b54c7c0e482dade3dc848777819cc10cc2760c2a7a1954"
+      },
+      "personage": {
+        "count": 1343,
+        "sha256": "22d7bb433eb9ab614c372ab97100641755d3709e173e700cb0329fc5ff252c69"
+      },
+      "personage_available_badge": {
+        "count": 2741,
+        "sha256": "bd5216d64789de54e8c484c4260355e39b23cb299a9f4da3e1a9d2a90378991e"
+      },
+      "personage_equipment_loadout": {
+        "count": 163,
+        "sha256": "200dd429bd8d9c09c5cde62f7feba7241f41f6742be550a6824f0999554c8ba9"
+      },
+      "personage_raid_result": {
+        "count": 84559,
+        "sha256": "ec1c6eeb9f99eca0f0bc5da50488af02aad2b27b9fca971f7d2374873ae957c3"
+      },
+      "personage_random": {
+        "count": 432,
+        "sha256": "17e8dbaecc9c04f182c7b1f5df47b62b5da6b924ea28ee5c8e076a4fd111c2de"
+      },
+      "personage_to_event": {
+        "count": 317711,
+        "sha256": "1c7b18f5709c0d0f52c1b981c0d48482a94f058b5ff5b142fd48a97d2d691ff4"
+      },
+      "personal_quest": {
+        "count": 24,
+        "sha256": "3e8aabc630625e1ebf2c5e2d3d842133aa1f4426be2fdde929e48d5c4122f7d6"
+      },
+      "pgroup": {
+        "count": 124,
+        "sha256": "c00bc7b368f4a447436e947c6b9747c811a03516734b9d9ef54449c0146dfb45"
+      },
+      "pgroup_battle_result": {
+        "count": 3827,
+        "sha256": "3fd4d939a21ab2e0155faba8fa202542ee2373bce0f7d45d18e54ec56f595903"
+      },
+      "pgroup_outpost": {
+        "count": 127,
+        "sha256": "c49830bafa05c616a9cd878706b81732d3a7305cf5ad4330e8681803467a4182"
+      },
+      "pgroup_outpost_building_contribution": {
+        "count": 62,
+        "sha256": "24cd29f0bdf8f45fc4f39a878a95b776e6ff997b8f34a65c65be50308528758b"
+      },
+      "pgroup_to_badge": {
+        "count": 282,
+        "sha256": "cd07d03b185d88f767aa91ab782dd4e9ab9684d1003799d3363b7d6cda67da85"
+      },
+      "pgroup_to_personage": {
+        "count": 1111,
+        "sha256": "cdaa6448dbd4dde5c2fd1e11832ca6976e16b4af9d8101a249da84d4d851ac17"
+      },
+      "raid": {
+        "count": 4,
+        "sha256": "da420ca7e6d57628cf412f2a14d209af33db74943326aa86bedcad5cacb058b6"
+      },
+      "rumor": {
+        "count": 17,
+        "sha256": "d473c3d6cfdc3cd47400d49df191f9389c6f8b7b8d9309f712771e80302120c3"
+      },
+      "rumor_locale": {
+        "count": 44,
+        "sha256": "de06e0f6ccfe0209e30ad1d597c877486aa1e78c74e2cf68ae5f04fd7f8fc5c0"
+      },
+      "season": {
+        "count": 4,
+        "sha256": "470c8acf8722bbf0148ecbafa0bc5db718ac99c9d3b6f293147acf0db264d725"
+      },
+      "season_personage_stats": {
+        "count": 1590,
+        "sha256": "091a7d31b25ee5ec5ce758d3a8584f34c908328253964a24b375dd2f8e94e747"
+      },
+      "season_pgroup_outpost_build_contribution": {
+        "count": 1059,
+        "sha256": "80e535858a827cf052ed2461189362bf5d2f3e0e03fb6b92e4471aa71d53532d"
+      },
+      "season_pgroup_personage_stats": {
+        "count": 2125,
+        "sha256": "d292a42b877431e5254f21746f50964ea984b0503603e9fe4ae58b6f1b2bf4f1"
+      },
+      "season_pgroup_stats": {
+        "count": 232,
+        "sha256": "0b4097af104991803f15591f2a3c6817334c1c0514a6e73f3ce68a4078926a14"
+      },
+      "usertg": {
+        "count": 1341,
+        "sha256": "95738a25879067d44380e07ea810111feaa28127ce89f70a95269d192a312a39"
+      },
+      "usertg_referer": {
+        "count": 91,
+        "sha256": "53022984f9dd7a73abd48f63a119cc017df20bbb6384e90a19971fedcb561890"
+      },
+      "usertg_state": {
+        "count": 2,
+        "sha256": "a6b8eca850b1b447d2e1a17a7bdc64659472947e433e412b9ba7edf08aa80297"
+      },
+      "valentine_stats": {
+        "count": 736,
+        "sha256": "3c21e25fa7586658c85337f4804c94756901653f0b4d6cf8dc3b1a708a64fa01"
+      },
+      "world_raid_launched": {
+        "count": 146,
+        "sha256": "6c22308d7145f7a97e79883f4048213ea0e0cd26bb77648b6e40131fcbcf76ba"
+      },
+      "world_raid_launched_pgroup": {
+        "count": 7404,
+        "sha256": "4a1ef94fdb0a4bb4448ba9bcc0e77729f6d3205913ead2e969697a0739b69966"
+      },
+      "world_raid_launched_tg": {
+        "count": 145,
+        "sha256": "8d15472ddb9ba9062db5e78c2c0656bbe6cf80552e6225cd75d65bf66732b60c"
+      },
+      "world_raid_research": {
+        "count": 17326,
+        "sha256": "e97a149ef65b96fdb98f238a838ceb86bd77fc73cc60567f7bfecbfd7472f892"
+      },
+      "world_raid_status": {
+        "count": 4,
+        "sha256": "aed975e7dce387ddf96d9714ae15e510f1485a15f010e0a5b3b7f599f2fe1bc6"
+      },
+      "world_raid_template": {
+        "count": 3,
+        "sha256": "d9dca89057fa79a8b1f2415c08f86a44de23afa441c991dce383ccd1fa08ea27"
+      }
+    },
+    "tableCount": 61,
+    "migrationCount": 124,
+    "protectedState": {
+      "itemIdentityRarityOwnershipEquipmentEnhanceLevel": {
+        "count": 33855,
+        "sha256": "725ba866450b53c3c08851bf00087b2fcc500aca21cf692f454874e6fa8da43e"
+      },
+      "itemRarity": {
+        "count": 33855,
+        "sha256": "9a576554d08dc663aaa863acdd66d58b3a3f59405482ceb8254ff444f187f343"
+      },
+      "itemEnhanceLevel": {
+        "count": 33855,
+        "sha256": "ae70944ed8a719375e0160a334bef0d876de6340670e260313533d62bd4cdc04"
+      },
+      "itemOwners": {
+        "count": 33855,
+        "sha256": "cd92d94a728bfbe7d4dcebd9dfd31eb2887cca552c0ff51ad0a3ce80fe828b40"
+      },
+      "equippedItems": {
+        "count": 33855,
+        "sha256": "025e38c35b0c7ba66de6ecbc9c7f35e5b9f97f06a8e3fe363a137a46fa44c7df"
+      },
+      "loadouts": {
+        "count": 163,
+        "sha256": "200dd429bd8d9c09c5cde62f7feba7241f41f6742be550a6824f0999554c8ba9"
+      },
+      "groups": {
+        "count": 124,
+        "sha256": "c00bc7b368f4a447436e947c6b9747c811a03516734b9d9ef54449c0146dfb45"
+      },
+      "groupMemberships": {
+        "count": 1111,
+        "sha256": "cdaa6448dbd4dde5c2fd1e11832ca6976e16b4af9d8101a249da84d4d851ac17"
+      },
+      "groupRaidLevels": {
+        "count": 124,
+        "sha256": "990b9927885ad4080f3819b89ccaafdec0b8a7f489403a792e51f210ff98fea2"
+      },
+      "events": {
+        "count": 298110,
+        "sha256": "6811ed700b22cf0065e286fd3b9e13ebe36e3ff58f58eb1bc94eb0b9135f8022"
+      },
+      "currencies": {
+        "count": 1343,
+        "sha256": "e577321c265d5dc89b6687dd50f34969179d861b4d08624ad4473ff589181910"
+      },
+      "moneyTotal": 1320741,
+      "stormShardsTotal": 16433
+    },
+    "ownedItems": 3416,
+    "equippedItems": 1507,
+    "enhanceRevision": {
+      "columnExists": true,
+      "fingerprint": {
+        "count": 33855,
+        "sha256": "68e78d5b5ec6bf7172c70477fcc65b5145b85b5afecd36c143f45a14294f5459"
+      },
+      "total": 33855,
+      "minimum": 1,
+      "maximum": 1
+    },
+    "releaseStatus": "ACTIVE",
+    "availableObjects": 63,
+    "availableModifiers": 15
+  },
+  "protectedStatePreserved": true,
+  "rollbackBaselinePreserved": true,
+  "outcome": "PASS"
+}

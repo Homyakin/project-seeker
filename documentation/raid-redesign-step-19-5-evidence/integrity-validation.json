@@ -1,0 +1,109 @@
+{
+  "status": "PASS",
+  "interpretation": "Old artifact manifests bind old bytes; historical source manifests are not checked against current code.",
+  "previousArtifacts": {
+    "manifests": 17,
+    "uniqueFiles": 887,
+    "bytes": 1186337054,
+    "checked": [
+      {
+        "manifest": "documentation/raid-redesign-step-14-evidence/artifacts.sha256",
+        "files": 9,
+        "sha256": "516db391dde37b9316dfa92ae6879e1835818ff84198ebf836dbfbc86b0ed8dd"
+      },
+      {
+        "manifest": "documentation/raid-redesign-step-15-1-evidence/artifacts.sha256",
+        "files": 10,
+        "sha256": "010703e2ba251fae13f68086b3778e5c41a859370f3819356d4e7bfe45524a66"
+      },
+      {
+        "manifest": "documentation/raid-redesign-step-15-2-evidence/artifacts.sha256",
+        "files": 10,
+        "sha256": "00bc399f73eaaf16651127273d3a4b2a7830fed62ade370323d0f4dda58a0179"
+      },
+      {
+        "manifest": "documentation/raid-redesign-step-15-3-evidence/artifacts.sha256",
+        "files": 72,
+        "sha256": "1236e3f96017edceecd378d574786b3f01d9cb9ea6a1dd2bd429ee011fba5da7"
+      },
+      {
+        "manifest": "documentation/raid-redesign-step-15-4-1-evidence/artifacts.sha256",
+        "files": 72,
+        "sha256": "60d7ed07ccdd659086e9744694c434a043889cceed677df9b6e8842a84f79b2a"
+      },
+      {
+        "manifest": "documentation/raid-redesign-step-15-4-2-evidence/artifacts.sha256",
+        "files": 111,
+        "sha256": "5083c923d247ff5ed4cb3c90d5c53e3c7a915f7b6b988ddf33d9a08a912f79b3"
+      },
+      {
+        "manifest": "documentation/raid-redesign-step-15-4-3-evidence/artifacts.sha256",
+        "files": 109,
+        "sha256": "5a8962cd11f22bfc4b3dc1179d2d4c123f737817a102f55b7425f7a311484173"
+      },
+      {
+        "manifest": "documentation/raid-redesign-step-15-4-evidence/artifacts.sha256",
+        "files": 150,
+        "sha256": "e9205587b4628af4cd5621f83386188bd5521642f576759710ac16ba80274f35"
+      },
+      {
+        "manifest": "documentation/raid-redesign-step-15-6-evidence/artifacts.sha256",
+        "files": 8,
+        "sha256": "e28e7e99f86dae616b5afec458f0881f9d5183010a786c1101e7cca2727beddc"
+      },
+      {
+        "manifest": "documentation/raid-redesign-step-15-7-evidence/artifacts.sha256",
+        "files": 12,
+        "sha256": "bee7c4c2a1f5c8144a078970618908412efd93ffcb54f02d6b09539668974b3d"
+      },
+      {
+        "manifest": "documentation/raid-redesign-step-15-evidence/artifacts.sha256",
+        "files": 56,
+        "sha256": "a6c19422809ccff0c8fd4864ccb4f7d16269a485a116401cd58ddb26c4765f39"
+      },
+      {
+        "manifest": "documentation/raid-redesign-step-17-1-evidence/artifacts.sha256",
+        "files": 33,
+        "sha256": "50a965166555646b68f80274377e7f1a58d2c9085a6590a42008edd749741b17"
+      },
+      {
+        "manifest": "documentation/raid-redesign-step-17-2-evidence/artifacts.sha256",
+        "files": 66,
+        "sha256": "1e57cc3e52b53d8b9cafa35b10f96325f5af1cbac5cb0200efaaed931b8cd4a6"
+      },
+      {
+        "manifest": "documentation/raid-redesign-step-19-2-evidence/artifacts.sha256",
+        "files": 34,
+        "sha256": "6689f12f0f1a85c661c2f3fb536d2c472da86f9e3b75b7dd06b466776ca2c3c2"
+      },
+      {
+        "manifest": "documentation/raid-redesign-step-19-3-evidence/artifacts.sha256",
+        "files": 75,
+        "sha256": "142d0967a6bf937abeeeab14022a4d145fcff54916985171915a631ea3218e2d"
+      },
+      {
+        "manifest": "documentation/raid-redesign-steps-16-18-evidence/artifacts.sha256",
+        "files": 22,
+        "sha256": "2c448bb550ad5a2eb137469975a38dbd94e82cece540ed5ce82608c0de192498"
+      },
+      {
+        "manifest": "documentation/raid-redesign-step-19-4-evidence/artifacts.sha256",
+        "files": 38,
+        "sha256": "a9af215d7ab872da1da5e5f0d20872d746ee9a7f7512e273173cfb2f91a1fc68"
+      }
+    ]
+  },
+  "currentInputs": {
+    "files": 1569,
+    "manifestSha256": "49c46d765290a68d0c079c3e5a44f2c511ec15b3b06a426f05cabcc0c942de5a",
+    "archiveSha256": "3efe08be78cf01a247147d63661f7313436eab954c6d37ccbe68ee2e2fe18a78",
+    "exactArchiveMemberAndByteMatch": true,
+    "extraction": "/tmp/.private/user/seeker-anomaly-195-input-audit.8MbN9Q"
+  },
+  "productionChanges": false,
+  "unrelatedTest": {
+    "file": "game/src/test/java/ru/homyakin/seeker/infrastructure/lock/InMemoryLockServiceTest.java",
+    "sha256": "735bf00bd5488b9e6742201941f3802078512fd708a71b553b44e72d172f7d0a",
+    "unchanged": true
+  }
+}

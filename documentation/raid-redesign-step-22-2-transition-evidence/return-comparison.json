@@ -1,0 +1,16 @@
+{
+  "outcome": "PASS",
+  "restoreExitCode": 0,
+  "sameOriginalDump": true,
+  "allPublicTableCountsAndHashesEqual": true,
+  "allSnapshotFieldsEqual": true,
+  "tableCount": 58,
+  "migrationCount": 122,
+  "releaseStatus": "TABLE_ABSENT",
+  "enhanceRevisionColumnExists": false,
+  "unfinishedPersonalQuests": 2,
+  "worldResearch": 1,
+  "separateDatabaseSameIsolatedDockerCluster": true,
+  "transitionDatabasePreserved": true,
+  "productionDeploymentOrRuntimeRollbackTested": false
+}

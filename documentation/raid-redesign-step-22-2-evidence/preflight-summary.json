@@ -1,0 +1,88 @@
+{
+  "status": "RESTORED_PREFLIGHT_STOP_BEFORE_CATALOG_PREPARATION",
+  "snapshotDate": "2026-11-30T03:00:02+03:00",
+  "source": {
+    "file": "krezar_2026-11-30_03-00-01.dump",
+    "bytes": 117772050,
+    "sha256": "2a51310a9933bdf658cd19bb98bcb3bbb0a506b48541a1e946b09a55c7faf687",
+    "checksumVerified": true,
+    "serverVersion": "18.6",
+    "dumpToolVersion": "18.6",
+    "format": "CUSTOM 1.16"
+  },
+  "restore": {
+    "exitCode": 0,
+    "ownerAndPrivilegesRestored": false,
+    "rawLogsStoredOutsideRepository": true,
+    "database": "seeker_rehearsal_222",
+    "container": "seeker-rehearsal-222-20261130",
+    "containerId": "0783949b5eb758b1fb396ffae12404232544be35ac6ffd6174f9982894f47b19",
+    "volume": "seeker-rehearsal-222-20261130-data",
+    "network": "none",
+    "publishedPorts": false
+  },
+  "schema": {
+    "publicTables": 58,
+    "migrationCount": 122,
+    "releaseTablePresent": false,
+    "enhanceRevisionPresent": false
+  },
+  "baseline": {
+    "events": {
+      "count": 298110,
+      "state_sha256": "2837de724b914cb2655e92990093cdb7c93458236e7b5d4ddc2ca29633a0af4b"
+    },
+    "groups": {
+      "count": 124,
+      "levels_sha256": "5fd9490e48fc1b78f74a41ea8ac0b7a1ad13c8de122906d29542498464a1f5e7"
+    },
+    "catalog": {
+      "objects": 40,
+      "modifiers": 11,
+      "release_table_present": false
+    },
+    "inventory": {
+      "count": 33855,
+      "owned": 3416,
+      "equipped": 1507,
+      "identity_sha256": "61e548f5af009094e96d7852dddca8691b0487954fdeebbeee529c9b3df59023"
+    },
+    "migration_count": 122,
+    "unfinished_world_states": [
+      {
+        "count": 1,
+        "status_id": 1
+      }
+    ],
+    "unfinished_events_by_type": [
+      {
+        "count": 2,
+        "type_id": 2
+      }
+    ]
+  },
+  "gating": {
+    "unfinishedEvents": 2,
+    "unfinishedWorldStates": 1,
+    "catalogPreparationAllowed": false,
+    "action": "Stop and request direction; do not close/delete/reassign old events automatically"
+  },
+  "performed": {
+    "restoration": true,
+    "readOnlyInventory": true,
+    "migrations": false,
+    "stage": false,
+    "activation": false,
+    "oldEventMutation": false,
+    "worldBattle": false,
+    "rollbackRehearsal": false,
+    "sourceBackupModification": false,
+    "existingContainerModification": false,
+    "productionActivation": false
+  },
+  "limitations": [
+    "This is the backup snapshot, not a query of current production state",
+    "Full transition and return have not been rehearsed",
+    "Only aggregated counts and whole-table hashes are exported; no personage/chat/event rows"
+  ]
+}

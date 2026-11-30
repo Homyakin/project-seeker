@@ -1,9 +1,9 @@
 package ru.homyakin.seeker.infrastructure.lock;
 
-import java.util.ArrayList;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -60,14 +60,16 @@ public class InMemoryLockServiceTest {
         final var executorService = Executors.newFixedThreadPool(threadCount);
         final var latch = new CountDownLatch(threadCount);
         final var startSignal =  new CountDownLatch(1);
-        final var results = new ArrayList<Boolean>();
+        final var successfulLocks = new AtomicInteger();
 
         // when
         for (int i = 0; i < threadCount; i++) {
             executorService.execute(() -> {
                 try {
                     startSignal.await();
-                    results.add(service.tryLock(key));
+                    if (service.tryLock(key)) {
+                        successfulLocks.incrementAndGet();
+                    }
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                 } finally {
@@ -80,8 +82,7 @@ public class InMemoryLockServiceTest {
         executorService.shutdown();
 
         // then
-        final var trueCount = results.stream().filter(Boolean::booleanValue).count();
-        Assertions.assertEquals(1, trueCount);
+        Assertions.assertEquals(1, successfulLocks.get());
     }
 
     @Test
