@@ -9,19 +9,15 @@ import java.util.stream.Collectors;
 
 import ru.homyakin.seeker.game.battle.skill.active_impl.ActiveEnum;
 import ru.homyakin.seeker.game.item.catalog.EquipmentCatalogLoader;
-import ru.homyakin.seeker.game.item.catalog.EquipmentCatalogVersion;
-import ru.homyakin.seeker.game.item.catalog.ItemModifiersToml;
 import ru.homyakin.seeker.game.item.models.ModifierType;
 import ru.homyakin.seeker.game.item.models.Modifier;
 import ru.homyakin.seeker.game.personage.models.PersonageSlot;
-import ru.homyakin.seeker.utils.ResourceUtils;
 
 /**
  * Slot availability and modifier type for the currently assignable part of the staged catalog.
  */
 public final class ActiveSkillSlots {
-    private static final String CATALOG_PATH = "game-data/item_modifiers_catalog.toml";
-    private static final CatalogSnapshot CATALOG = load();
+    private static final CatalogSnapshot CATALOG = snapshot(EquipmentCatalogLoader.loadValidated().modifiers());
 
     private ActiveSkillSlots() {
     }
@@ -48,33 +44,8 @@ public final class ActiveSkillSlots {
         return CATALOG.sortedSkills(slotFilters);
     }
 
-    public static CatalogSnapshot legacySnapshot() {
+    public static CatalogSnapshot snapshot() {
         return CATALOG;
-    }
-
-    public static CatalogSnapshot snapshotForVersion(EquipmentCatalogVersion version) {
-        final var catalog = EquipmentCatalogLoader.loadValidated(version);
-        return snapshot(catalog.modifiers());
-    }
-
-    private static CatalogSnapshot load() {
-        final var slotsBySkill = new EnumMap<ActiveEnum, Set<PersonageSlot>>(ActiveEnum.class);
-        final var typesBySkill = new EnumMap<ActiveEnum, ModifierType>(ActiveEnum.class);
-        final var assignableCodes = ResourceUtils.calc(CATALOG_PATH, ItemModifiersToml::load)
-            .orElseThrow(() -> new IllegalStateException("Active modifier catalog is missing"))
-            .modifiers()
-            .stream()
-            .map(modifier -> modifier.code())
-            .collect(Collectors.toUnmodifiableSet());
-        final var stagedCatalog = EquipmentCatalogLoader.loadValidated(EquipmentCatalogVersion.SCALING_V1);
-        for (final var modifier : stagedCatalog.modifiers()) {
-            if (!assignableCodes.contains(modifier.code())) {
-                continue;
-            }
-            slotsBySkill.put(modifier.activeEnum(), Set.copyOf(modifier.availableOnSlots()));
-            typesBySkill.put(modifier.activeEnum(), modifier.type());
-        }
-        return new CatalogSnapshot(slotsBySkill, typesBySkill);
     }
 
     private static CatalogSnapshot snapshot(List<Modifier> modifiers) {

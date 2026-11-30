@@ -40,12 +40,9 @@ import ru.homyakin.seeker.game.badge.action.PersonageBadgeService;
 import ru.homyakin.seeker.game.battle.Battle;
 import ru.homyakin.seeker.game.battle.BattlePersonage;
 import ru.homyakin.seeker.game.battle.BattleResult;
-import ru.homyakin.seeker.game.battle.BattleTempoVersion;
 import ru.homyakin.seeker.game.battle.EventBattleLogService;
-import ru.homyakin.seeker.game.battle.PlayerCombatConfig;
 import ru.homyakin.seeker.game.battle.Position;
 import ru.homyakin.seeker.game.battle.infra.database.EventBattleLogDao;
-import ru.homyakin.seeker.game.battle.skill.scaling.SkillFormulaVersion;
 import ru.homyakin.seeker.game.battle.targeting.TargetingTactic;
 import ru.homyakin.seeker.game.event.config.EventConfig;
 import ru.homyakin.seeker.game.event.database.GroupEventServiceDao;
@@ -70,7 +67,6 @@ import ru.homyakin.seeker.game.group.entity.GroupSettings;
 import ru.homyakin.seeker.game.group.infra.database.GroupPostgresDao;
 import ru.homyakin.seeker.game.item.ItemService;
 import ru.homyakin.seeker.game.item.catalog.EquipmentCatalogLoader;
-import ru.homyakin.seeker.game.item.catalog.EquipmentCatalogVersion;
 import ru.homyakin.seeker.game.item.loadout.action.EquipmentLoadoutService;
 import ru.homyakin.seeker.game.item.loadout.entity.ResolvedCombatGear;
 import ru.homyakin.seeker.game.item.models.Item;
@@ -134,7 +130,7 @@ class RaidCompletionRiskPostgresTest {
             ON CONFLICT (type_id, code) DO UPDATE SET is_enabled = true RETURNING id
             """, Integer.class, EventType.RAID.id());
         jdbc.update("INSERT INTO raid (event_id, locale) VALUES (?, '{}') ON CONFLICT (event_id) DO NOTHING", eventId);
-        sword = EquipmentCatalogLoader.loadValidated(EquipmentCatalogVersion.SCALING_V5).itemObjects()
+        sword = EquipmentCatalogLoader.loadValidated().itemObjects()
             .stream().filter(object -> object.code().equals("sword")).findFirst().orElseThrow();
     }
 
@@ -265,15 +261,13 @@ class RaidCompletionRiskPostgresTest {
         final var rewards = Mockito.mock(RaidRewardGenerator.class);
         Mockito.when(rewards.calculateReward(Mockito.anyBoolean(), Mockito.any(), Mockito.anyBoolean(), Mockito.anyInt()))
             .thenReturn(CONTROLLED_REWARD);
-        final var combat = new PlayerCombatConfig();
-        combat.setVersion(SkillFormulaVersion.SCALING_SKILLS_V3);
-        combat.setTempoVersion(BattleTempoVersion.ACCELERATED_V1);
+
         context.registerBean(DataSource.class, () -> dataSource(true));
         context.registerBean(JsonUtils.class, () -> json);
         context.registerBean(PersonageConfig.class, RaidCompletionRiskPostgresTest::personageConfig);
         context.registerBean(EventConfig.class, () -> new EventConfig(Duration.ofHours(1), 1));
         context.registerBean(RaidConfig.class, () -> new RaidConfig(1));
-        context.registerBean(PlayerCombatConfig.class, () -> combat);
+
         context.registerBean(LockService.class, InMemoryLockService::new);
         context.registerBean(EquipmentLoadoutService.class, () -> loadouts);
         context.registerBean(RaidItemGenerator.class, () -> drops);
@@ -370,8 +364,8 @@ class RaidCompletionRiskPostgresTest {
         }
 
         @Override
-        public BattleResult process(List<BattlePersonage> first, List<BattlePersonage> second, BattleTempoVersion tempo) {
-            final var actual = super.process(first, second, 200, tempo);
+        public BattleResult process(List<BattlePersonage> first, List<BattlePersonage> second) {
+            final var actual = super.process(first, second, 200);
             return new BattleResult(actual.initState(), actual.actionLog(), actual.rounds(), false, actual.personageStats());
         }
     }

@@ -73,7 +73,6 @@ class ImpactStrengthTest {
             0,
             0,
             impact,
-            ItemProgressionVersion.V1,
             Map.of()
         );
     }

@@ -11,12 +11,11 @@ import ru.homyakin.seeker.game.item.models.DefenseType;
 import ru.homyakin.seeker.game.item.models.ItemAttack;
 import ru.homyakin.seeker.game.item.models.ItemDefense;
 import ru.homyakin.seeker.game.item.models.ItemObject;
-import ru.homyakin.seeker.game.item.models.ItemProgressionVersion;
 import ru.homyakin.seeker.game.personage.models.PersonageSlot;
 
 class ItemEnhancementDeltaTest {
     @Test
-    void v1ReportsExactIncreaseForEveryGrowingPart() {
+    void reportsExactIncreaseForEveryGrowingPart() {
         final var object = new ItemObject(
             "hybrid",
             Set.of(PersonageSlot.MAIN_HAND),
@@ -32,7 +31,6 @@ class ItemEnhancementDeltaTest {
             0,
             0,
             0,
-            ItemProgressionVersion.V1,
             Map.of()
         );
 
@@ -54,9 +52,9 @@ class ItemEnhancementDeltaTest {
     }
 
     @Test
-    void legacyItemUsesItsOwnConfiguredProgression() {
+    void singleAttackFormUsesTheSharedCumulativeProgression() {
         final var object = new ItemObject(
-            "legacy",
+            "single-part",
             Set.of(PersonageSlot.BODY),
             Optional.empty(),
             Optional.of(new ItemDefense(DefenseType.CLOTH, 20)),
@@ -71,16 +69,16 @@ class ItemEnhancementDeltaTest {
 
         final var delta = ItemEnhancementDelta.next(object, 0);
 
-        Assertions.assertEquals(Optional.of(5), delta.health());
+        Assertions.assertEquals(Optional.of(2), delta.health());
         Assertions.assertEquals(
-            Optional.of(new ItemEnhancementDelta.DefenseDelta(DefenseType.CLOTH, 1)),
+            Optional.of(new ItemEnhancementDelta.DefenseDelta(DefenseType.CLOTH, 0)),
             delta.defense()
         );
         Assertions.assertTrue(delta.hasChanges());
     }
 
     @Test
-    void unchangedLegacyTransitionIsReportedExplicitly() {
+    void unchangedRoundedTransitionIsReportedExplicitly() {
         final var object = new ItemObject(
             "tiny",
             Set.of(PersonageSlot.BODY),

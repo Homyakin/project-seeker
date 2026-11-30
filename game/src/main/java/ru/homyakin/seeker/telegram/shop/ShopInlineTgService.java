@@ -2,7 +2,6 @@ package ru.homyakin.seeker.telegram.shop;
 
 import java.util.Optional;
 import org.springframework.stereotype.Component;
-import ru.homyakin.seeker.game.battle.PlayerCombatConfig;
 import ru.homyakin.seeker.game.contraband.action.ContrabandService;
 import ru.homyakin.seeker.game.contraband.entity.Contraband;
 import ru.homyakin.seeker.game.personage.models.PersonageId;
@@ -26,22 +25,19 @@ public class ShopInlineTgService {
     private final ContrabandService contrabandService;
     private final GetPersonageSettingsCommand getPersonageSettingsCommand;
     private final TelegramSender telegramSender;
-    private final PlayerCombatConfig playerCombatConfig;
 
     public ShopInlineTgService(
         ShopService shopService,
         ItemService itemService,
         ContrabandService contrabandService,
         GetPersonageSettingsCommand getPersonageSettingsCommand,
-        TelegramSender telegramSender,
-        PlayerCombatConfig playerCombatConfig
+        TelegramSender telegramSender
     ) {
         this.shopService = shopService;
         this.itemService = itemService;
         this.contrabandService = contrabandService;
         this.getPersonageSettingsCommand = getPersonageSettingsCommand;
         this.telegramSender = telegramSender;
-        this.playerCombatConfig = playerCombatConfig;
     }
 
     public void showEnhanceTable(
@@ -81,7 +77,7 @@ public class ShopInlineTgService {
         sendEdit(
             userId,
             messageId,
-            ShopLocalization.menu(language, items, activeContraband(personageId), compactItems, safePage, playerCombatConfig.version()),
+            ShopLocalization.menu(language, items, activeContraband(personageId), compactItems, safePage),
             ShopKeyboards.navigationKeyboard(
                 language,
                 CommandType.SHOP_RANDOM_BOXES,
@@ -108,8 +104,7 @@ public class ShopInlineTgService {
                 slot,
                 objects,
                 shopService.specificObjectUnitPrice(),
-                compactItems,
-                playerCombatConfig.version()
+                compactItems
             ),
             ShopKeyboards.navigationKeyboard(language)
         );

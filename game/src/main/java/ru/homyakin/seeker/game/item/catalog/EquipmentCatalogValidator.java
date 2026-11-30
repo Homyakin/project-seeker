@@ -8,10 +8,8 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import ru.homyakin.seeker.game.battle.skill.active_impl.ActiveEnum;
-import ru.homyakin.seeker.game.battle.skill.scaling.SkillFormulaVersion;
 import ru.homyakin.seeker.game.item.models.DefenseType;
 import ru.homyakin.seeker.game.item.models.ItemObject;
-import ru.homyakin.seeker.game.item.models.ItemProgressionVersion;
 import ru.homyakin.seeker.game.item.models.Modifier;
 import ru.homyakin.seeker.game.item.models.ModifierType;
 import ru.homyakin.seeker.game.item.modifier.ModifierCompatibility;
@@ -27,7 +25,7 @@ public final class EquipmentCatalogValidator {
     private static final int MAX_VALIDATION_LEVEL = 21;
     private static final int GROWING_BASE_DIVISOR = 60;
 
-    private static final Set<String> SCALING_V1_ITEM_CODES = Set.of(
+    private static final Set<String> ITEM_CODES = Set.of(
         "sword", "rapier", "mace", "spear", "staff", "bow", "longbow", "crossbow",
         "two_handed_sword", "sledgehammer", "halberd", "shortsword", "club", "dagger", "dirk", "orb",
         "buckler", "shield", "tower_shield", "tome", "robe", "cuirass", "breastplate", "wizard_robe",
@@ -37,11 +35,7 @@ public final class EquipmentCatalogValidator {
         "ceremonial_trousers", "ceremonial_slippers", "ceremonial_veil", "ceremonial_gloves",
         "phantom_vestment", "phantom_chausses", "phantom_boots", "phantom_crown", "phantom_gloves",
         "hunter_jacket", "riding_breeches", "soft_boots", "wide_brim_hat", "fencing_gloves", "brigandine",
-        "mail_greaves", "light_sabatons", "open_helm", "mail_gauntlets"
-    );
-    private static final Set<String> SCALING_V2_ITEM_CODES = withAddedCode(
-        SCALING_V1_ITEM_CODES,
-        "command_staff"
+        "mail_greaves", "light_sabatons", "open_helm", "mail_gauntlets", "command_staff"
     );
     private static final Map<String, PersonageSlot> DEFAULT_ITEM_SLOTS = Map.of(
         "main-fists", PersonageSlot.MAIN_HAND,
@@ -82,50 +76,8 @@ public final class EquipmentCatalogValidator {
         modifier("disrupting", ActiveEnum.TEMPO_BREAK, ModifierType.ANY,
             PersonageSlot.MAIN_HAND, PersonageSlot.OFF_HAND)
     );
-    private static final CatalogContract SCALING_V1_CONTRACT = new CatalogContract(
-        "SCALING_V1",
-        SkillFormulaVersion.SCALING_SKILLS_V1,
-        SCALING_V1_ITEM_CODES,
-        62,
-        8,
-        18,
-        264
-    );
-    private static final CatalogContract SCALING_V2_CONTRACT = new CatalogContract(
-        "SCALING_V2",
-        SkillFormulaVersion.SCALING_SKILLS_V2,
-        SCALING_V2_ITEM_CODES,
-        63,
-        9,
-        19,
-        272
-    );
-    private static final CatalogContract SCALING_V3_CONTRACT = new CatalogContract(
-        "SCALING_V3",
-        SkillFormulaVersion.SCALING_SKILLS_V2,
-        SCALING_V2_ITEM_CODES,
-        63,
-        9,
-        19,
-        272
-    );
-    private static final CatalogContract SCALING_V4_CONTRACT = new CatalogContract(
-        "SCALING_V4",
-        SkillFormulaVersion.SCALING_SKILLS_V2,
-        SCALING_V2_ITEM_CODES,
-        63,
-        9,
-        19,
-        272
-    );
-    private static final CatalogContract SCALING_V5_CONTRACT = new CatalogContract(
-        "SCALING_V5",
-        SkillFormulaVersion.SCALING_SKILLS_V3,
-        SCALING_V2_ITEM_CODES,
-        63,
-        9,
-        19,
-        272
+    private static final CatalogContract CONTRACT = new CatalogContract(
+        "Equipment", ITEM_CODES, 63, 9, 19, 272
     );
 
     private EquipmentCatalogValidator() {
@@ -135,28 +87,10 @@ public final class EquipmentCatalogValidator {
         if (catalog == null) {
             throw new IllegalArgumentException("Loaded catalog must be specified");
         }
-        switch (catalog.release().catalogVersion()) {
-            case SCALING_V1 -> validate(catalog, SCALING_V1_CONTRACT);
-            case SCALING_V2 -> validate(catalog, SCALING_V2_CONTRACT);
-            case SCALING_V3 -> validate(catalog, SCALING_V3_CONTRACT);
-            case SCALING_V4 -> validate(catalog, SCALING_V4_CONTRACT);
-            case SCALING_V5 -> validate(catalog, SCALING_V5_CONTRACT);
-        }
+        validate(catalog, CONTRACT);
     }
 
     private static void validate(LoadedEquipmentCatalog catalog, CatalogContract contract) {
-        final var release = catalog.release();
-        require(
-            release.progressionVersion() == ItemProgressionVersion.V1,
-            contract.name() + " must use item progression V1"
-        );
-        require(
-            release.skillFormulaVersion() == contract.skillFormulaVersion(),
-            "%s must use scaling skill formulas %s".formatted(
-                contract.name(),
-                contract.skillFormulaVersion().name().replace("SCALING_SKILLS_", "")
-            )
-        );
         require(
             catalog.itemObjects().size() == contract.itemObjectCount(),
             "%s must contain %d item objects".formatted(contract.name(), contract.itemObjectCount())
@@ -182,8 +116,8 @@ public final class EquipmentCatalogValidator {
         require(codes(catalog.modifiers(), Modifier::code).equals(MODIFIER_SPECIFICATIONS.keySet()),
             contract.name() + " modifier codes differ from the approved release");
 
-        catalog.itemObjects().forEach(item -> validateItemObject(item, release));
-        catalog.defaultItems().forEach(item -> validateItemObject(item, release));
+        catalog.itemObjects().forEach(item -> validateItemObject(item));
+        catalog.defaultItems().forEach(item -> validateItemObject(item));
         catalog.modifiers().forEach(EquipmentCatalogValidator::validateModifier);
         validateDefaultItemSlots(catalog.defaultItems());
         validateItemDistribution(catalog.itemObjects(), contract);
@@ -191,11 +125,9 @@ public final class EquipmentCatalogValidator {
         validateCompatibility(catalog.itemObjects(), catalog.modifiers(), contract);
     }
 
-    private static void validateItemObject(ItemObject item, EquipmentCatalogRelease release) {
+    private static void validateItemObject(ItemObject item) {
         require(item.code() != null && !item.code().isBlank(), "Item object code must be specified");
         require(!item.slots().isEmpty(), "Item object must occupy a slot: " + item.code());
-        require(item.progressionVersion() == release.progressionVersion(),
-            "Unexpected progression version for item object: " + item.code());
         require(item.health() >= 0, "Health must be non-negative: " + item.code());
         validateGrowingBase(item.health(), "health", item.code());
         require(item.critChance() >= 0 && item.critChance() <= 100,
@@ -395,12 +327,6 @@ public final class EquipmentCatalogValidator {
         return values.stream().map(code).collect(Collectors.toUnmodifiableSet());
     }
 
-    private static Set<String> withAddedCode(Set<String> codes, String addedCode) {
-        final var result = new HashSet<>(codes);
-        require(result.add(addedCode), "Catalog code is already present: " + addedCode);
-        return Set.copyOf(result);
-    }
-
     private static Map.Entry<String, ModifierSpecification> modifier(
         String code,
         ActiveEnum activeEnum,
@@ -425,7 +351,6 @@ public final class EquipmentCatalogValidator {
 
     private record CatalogContract(
         String name,
-        SkillFormulaVersion skillFormulaVersion,
         Set<String> itemCodes,
         int itemObjectCount,
         int twoHandedItemCount,

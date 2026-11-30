@@ -2,48 +2,31 @@ package ru.homyakin.seeker.game.personage.power;
 
 import java.util.List;
 import java.util.Optional;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import ru.homyakin.seeker.game.battle.BattlePersonage;
-import ru.homyakin.seeker.game.battle.Position;
 import ru.homyakin.seeker.game.item.models.Item;
-import ru.homyakin.seeker.locale.LocaleUtils;
 
-/**
- * Explicitly gated display conversion. Nothing in combat, matchmaking or rewards consumes this service.
- */
+/** Converts permanent equipment power to the shared profile and report display scale. */
 @Service
 public class PowerDisplayService {
-    private final PowerDisplayVersion version;
-
-    public PowerDisplayService(
-        @Value("${homyakin.seeker.power-display.version:LEGACY_V1}") PowerDisplayVersion version
-    ) {
-        this.version = java.util.Objects.requireNonNull(version);
-    }
-
-    public PowerDisplayVersion version() {
-        return version;
-    }
-
-    public int value(List<Item> items, BattlePersonage legacyPersonage) {
-        return switch (version) {
-            case LEGACY_V1 -> LocaleUtils.legacyPowerForDisplay((int) legacyPersonage.legacyPower());
-            case REFERENCE_V1 -> version.referenceValue(items);
-        };
-    }
+    public static final double DISPLAY_SCALE = 1_271_759_375.0 / 383_571_429_696.0;
+    public static final List<String> REFERENCE_ITEM_CODES = List.of(
+        "sword", "shield", "breastplate", "leather_chausses", "boots", "leather_helm", "leather_gloves"
+    );
 
     public int value(List<Item> items) {
-        if (version == PowerDisplayVersion.REFERENCE_V1) {
-            return version.referenceValue(items);
+        return displayedValue(items);
+    }
+
+    public static int displayedValue(List<Item> items) {
+        final var value = ReferencePowerCalculator.calculate(items, DISPLAY_SCALE).displayed();
+        final var rounded = Math.round(value);
+        if (rounded < 0 || rounded > Integer.MAX_VALUE) {
+            throw new ArithmeticException("Displayed power is outside the supported integer range: " + value);
         }
-        return value(items, new BattlePersonage(items, Position.FRONT));
+        return (int) rounded;
     }
 
     public Optional<String> battleReportValue(Optional<PowerDisplaySnapshot> snapshot) {
-        if (version != PowerDisplayVersion.REFERENCE_V1) {
-            return Optional.empty();
-        }
-        return snapshot.filter(value -> value.version() == version).map(value -> Integer.toString(value.value()));
+        return snapshot.map(value -> Integer.toString(value.value()));
     }
 }

@@ -14,7 +14,6 @@ import ru.homyakin.seeker.game.battle.Battle;
 import ru.homyakin.seeker.game.battle.BattlePersonage;
 import ru.homyakin.seeker.game.battle.BattlePersonageStats;
 import ru.homyakin.seeker.game.battle.EventBattleLogService;
-import ru.homyakin.seeker.game.battle.PlayerCombatConfig;
 import ru.homyakin.seeker.game.event.models.EventResult;
 import ru.homyakin.seeker.game.event.models.EventType;
 import ru.homyakin.seeker.game.event.launched.LaunchedEvent;
@@ -42,7 +41,6 @@ import ru.homyakin.seeker.utils.TimeUtils;
 
 @Service
 public class RaidProcessing {
-    private final PlayerCombatConfig playerCombatConfig;
     private static final Logger logger = LoggerFactory.getLogger(RaidProcessing.class);
     private final PersonageService personageService;
     private final EquipmentLoadoutService loadoutService;
@@ -68,8 +66,7 @@ public class RaidProcessing {
         PersonageEventService personageEventService,
         GroupEventService groupEventService,
         GroupPassiveEffectsService groupPassiveEffectsService,
-        EventBattleLogService eventBattleLogService,
-        PlayerCombatConfig playerCombatConfig
+        EventBattleLogService eventBattleLogService
     ) {
         this.personageService = personageService;
         this.loadoutService = loadoutService;
@@ -82,7 +79,6 @@ public class RaidProcessing {
         this.groupEventService = groupEventService;
         this.groupPassiveEffectsService = groupPassiveEffectsService;
         this.eventBattleLogService = eventBattleLogService;
-        this.playerCombatConfig = playerCombatConfig;
     }
 
     public EventResult.RaidResult process(LaunchedEvent launchedEvent) {
@@ -102,9 +98,9 @@ public class RaidProcessing {
         final var groupPassiveEffectsCache = new HashMap<GroupId, List<GroupPassiveEffect>>();
         final var personages = toBattlePersonages(participants);
         final var enemies = raidGenerator.generate(
-            RaidType.fromCode(raid.code()), raidEvent, personages, playerCombatConfig.version()
+            RaidType.fromCode(raid.code()), raidEvent, personages
         );
-        final var result = battle.process(enemies, personages, playerCombatConfig.tempoVersion());
+        final var result = battle.process(enemies, personages);
         eventBattleLogService.save(launchedEvent.id(), result);
         boolean doesParticipantsWin = !result.firstWin();
 
@@ -198,8 +194,7 @@ public class RaidProcessing {
                     combatGear.items(),
                     combatGear.battlePosition(),
                     personage.effects(),
-                    Optional.of(LocaleUtils.personageNameWithBadge(personage)),
-                    playerCombatConfig.version()
+                    Optional.of(LocaleUtils.personageNameWithBadge(personage))
                 );
                 battlePersonage.setTargetingTactic(combatGear.targetingTactic());
                 return battlePersonage;

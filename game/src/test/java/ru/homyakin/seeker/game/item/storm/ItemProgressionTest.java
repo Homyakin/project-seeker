@@ -13,7 +13,6 @@ import ru.homyakin.seeker.game.item.models.Item;
 import ru.homyakin.seeker.game.item.models.ItemAttack;
 import ru.homyakin.seeker.game.item.models.ItemDefense;
 import ru.homyakin.seeker.game.item.models.ItemObject;
-import ru.homyakin.seeker.game.item.models.ItemProgressionVersion;
 import ru.homyakin.seeker.game.item.models.ItemRarity;
 import ru.homyakin.seeker.game.item.models.Modifier;
 import ru.homyakin.seeker.game.personage.models.PersonageSlot;
@@ -154,7 +153,6 @@ class ItemProgressionTest {
             321,
             42,
             9,
-            ItemProgressionVersion.V1,
             Map.of()
         );
         final var base = new Item(object, Optional.of(modifier), ItemRarity.LEGENDARY, 0);
@@ -242,7 +240,6 @@ class ItemProgressionTest {
             0,
             0,
             0,
-            ItemProgressionVersion.V1,
             Map.of()
         );
     }

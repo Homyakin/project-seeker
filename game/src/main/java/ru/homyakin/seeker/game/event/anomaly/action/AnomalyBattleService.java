@@ -9,7 +9,6 @@ import ru.homyakin.seeker.game.battle.Battle;
 import ru.homyakin.seeker.game.battle.BattlePersonage;
 import ru.homyakin.seeker.game.battle.BattleResult;
 import ru.homyakin.seeker.game.battle.EventBattleLogService;
-import ru.homyakin.seeker.game.battle.PlayerCombatConfig;
 import ru.homyakin.seeker.game.event.anomaly.entity.Anomaly;
 import ru.homyakin.seeker.game.event.anomaly.entity.AnomalyConfig;
 import ru.homyakin.seeker.game.event.anomaly.entity.AnomalyGvgStorage;
@@ -32,7 +31,6 @@ import ru.homyakin.seeker.locale.LocaleUtils;
 
 @Service
 public class AnomalyBattleService {
-    private final PlayerCombatConfig playerCombatConfig;
     private final PersonageEventService personageEventService;
     private final PersonageService personageService;
     private final EquipmentLoadoutService loadoutService;
@@ -51,8 +49,7 @@ public class AnomalyBattleService {
         LaunchedEventService launchedEventService,
         AnomalyConfig config,
         AnomalyGvgStorage gvgStorage,
-        AnomalyStorage anomalyStorage,
-        PlayerCombatConfig playerCombatConfig
+        AnomalyStorage anomalyStorage
     ) {
         this.personageEventService = personageEventService;
         this.personageService = personageService;
@@ -62,7 +59,6 @@ public class AnomalyBattleService {
         this.config = config;
         this.gvgStorage = gvgStorage;
         this.anomalyStorage = anomalyStorage;
-        this.playerCombatConfig = playerCombatConfig;
     }
 
     public EventResult.AnomalyResult.PveBattleFinished fightPve(LaunchedEvent event, Anomaly.Safe safe) {
@@ -100,8 +96,8 @@ public class AnomalyBattleService {
         boolean safePve
     ) {
         final var players = toBattlePersonages(participants);
-        final var enemies = new AnomalySafePveGenerator().generate(template, players, playerCombatConfig.version());
-        final var battleResult = battle.process(enemies, players, playerCombatConfig.tempoVersion());
+        final var enemies = new AnomalySafePveGenerator().generate(template, players);
+        final var battleResult = battle.process(enemies, players);
         eventBattleLogService.save(event.id(), battleResult);
 
         final boolean victory = !battleResult.firstWin();
@@ -159,7 +155,7 @@ public class AnomalyBattleService {
 
         final var initiatorTeam = toBattlePersonages(initiatorParticipants);
         final var opponentTeam = toBattlePersonages(opponentParticipants);
-        final var battleResult = battle.process(initiatorTeam, opponentTeam, playerCombatConfig.tempoVersion());
+        final var battleResult = battle.process(initiatorTeam, opponentTeam);
         eventBattleLogService.save(event.id(), battleResult);
 
         final boolean initiatorWins = battleResult.firstWin();
@@ -288,8 +284,7 @@ public class AnomalyBattleService {
                     items,
                     gear.battlePosition(),
                     PersonageEffects.EMPTY,
-                    Optional.of(LocaleUtils.personageNameWithBadge(personage)),
-                    playerCombatConfig.version()
+                    Optional.of(LocaleUtils.personageNameWithBadge(personage))
                 );
                 battlePersonage.setTargetingTactic(gear.targetingTactic());
                 return battlePersonage;

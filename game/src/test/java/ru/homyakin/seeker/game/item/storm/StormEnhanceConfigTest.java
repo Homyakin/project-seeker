@@ -158,21 +158,6 @@ public class StormEnhanceConfigTest {
         );
     }
 
-    @Test
-    void Given_EnhanceLevel_When_ApplyBonus_Then_UsesBonusPercentPerLevel() {
-        final var config = new StormEnhanceConfig();
-        try {
-            Assertions.assertEquals(5, config.bonusPercentPerLevel());
-            Assertions.assertEquals(110, config.applyBonus(100, 2));
-
-            config.setBonusPercentPerLevel(10);
-            Assertions.assertEquals(120, config.applyBonus(100, 2));
-            Assertions.assertEquals(120, StormEnhanceConfig.applyConfiguredBonus(100, 2));
-        } finally {
-            config.setBonusPercentPerLevel(5);
-        }
-    }
-
     private static double expectedAttempts(StormEnhanceConfig config, int targetLevel) {
         var previousStep = 0.0;
         var result = 0.0;

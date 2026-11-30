@@ -3,7 +3,6 @@ package ru.homyakin.seeker.game.event.raid.generator;
 import ru.homyakin.seeker.game.battle.BattlePersonage;
 import ru.homyakin.seeker.game.battle.Position;
 import ru.homyakin.seeker.game.battle.skill.active_impl.ActiveEnum;
-import ru.homyakin.seeker.game.battle.skill.scaling.SkillFormulaVersion;
 import ru.homyakin.seeker.game.event.pve.GeneratedPveEnemies;
 import ru.homyakin.seeker.game.event.pve.PveCharacteristicScaling;
 import ru.homyakin.seeker.game.event.pve.PveEquipmentPowerSum;
@@ -67,60 +66,15 @@ public class MyconidColonyGenerator implements RaidBattlePersonageGenerator {
 
     private static final double GROUP_SCALE_COEF = 0.05;
 
-    // Historical formulas retain their original generation until the explicit V3 release.
-    private static final double LEGACY_POWER_CALIBRATION_CORRECTION = 0.77;
-    // Step 17.2 keeps the encounter correction separate from historical formula versions.
     private static final double EQUIPMENT_POWER_CALIBRATION_CORRECTION = 0.82;
 
     @Override
     public GeneratedPveEnemies generateCalibrated(
         List<BattlePersonage> personages,
-        double powerBonus,
-        SkillFormulaVersion formulaVersion
+        double powerBonus
     ) {
-        RaidBattlePersonageGenerator.validateInputs(personages, powerBonus, formulaVersion);
-        final int myconidCount = Math.max(2, personages.size());
-        if (formulaVersion == SkillFormulaVersion.SCALING_SKILLS_V3) {
-            return generateEquipmentCalibrated(personages, powerBonus, myconidCount, formulaVersion);
-        }
-        final double groupSizeScaling;
-        if (myconidCount <= 7) {
-            groupSizeScaling = 1.0 + MathUtils.log(2.2, myconidCount) * GROUP_SCALE_COEF;
-        } else {
-            groupSizeScaling = 1.0 + MathUtils.log(4, myconidCount) * GROUP_SCALE_COEF;
-        }
-        final var targetPower = personages.stream()
-            .mapToDouble(BattlePersonage::legacyPower)
-            .sum() * powerBonus * groupSizeScaling * LEGACY_POWER_CALIBRATION_CORRECTION;
-        final var calibration = PveCharacteristicScaling.search(
-            targetPower,
-            PveCharacteristicScaling.maxMultiplier(
-                BASE_GUARDIAN_ATTACK, BASE_GUARDIAN_DEFENSE, BASE_GUARDIAN_HEALTH,
-                BASE_SLINGER_ATTACK, BASE_SLINGER_DEFENSE, BASE_SLINGER_HEALTH
-            ),
-            multiplier -> totalRaidPower(myconidCount, multiplier, formulaVersion)
-        );
-        final var multiplier = calibration.multiplier();
-
-        final int frontCount = myconidCount / 2;
-        final int backCount = myconidCount - frontCount;
-
-        final var colony = new ArrayList<BattlePersonage>();
-        for (int i = 0; i < frontCount; i++) {
-            colony.add(guardian(multiplier, formulaVersion));
-        }
-        for (int i = 0; i < backCount; i++) {
-            colony.add(slinger(multiplier, formulaVersion));
-        }
-        return new GeneratedPveEnemies(colony, calibration);
-    }
-
-    private GeneratedPveEnemies generateEquipmentCalibrated(
-        List<BattlePersonage> personages,
-        double powerBonus,
-        int count,
-        SkillFormulaVersion formulaVersion
-    ) {
+        RaidBattlePersonageGenerator.validateInputs(personages, powerBonus);
+        final int count = Math.max(2, personages.size());
         final var formation = new Formation(count);
         final var groupSizeScaling = 1.0 + MathUtils.log(4, count) * GROUP_SCALE_COEF;
         final var participantAssessment = PveEquipmentPowerSum.sum(personages);
@@ -134,9 +88,9 @@ public class MyconidColonyGenerator implements RaidBattlePersonageGenerator {
             ),
             // UUIDs and initial initiative are irrelevant to power. Preserve the final random stream.
             multiplier -> RandomUtils.withSeed(0, () -> PveEquipmentPowerSum.sum(
-                equipmentColony(formation, multiplier, formulaVersion)))
+                equipmentColony(formation, multiplier)))
         );
-        final var diagnostics = new PveScalingDiagnostics(PveEquipmentPowerSum.VERSION, participantAssessment, Map.of(
+        final var diagnostics = new PveScalingDiagnostics(participantAssessment, Map.of(
             "enemyCount", (double) formation.count(),
             "frontCount", (double) formation.frontCount(),
             "backCount", (double) formation.backCount(),
@@ -145,17 +99,17 @@ public class MyconidColonyGenerator implements RaidBattlePersonageGenerator {
             "encounterCorrection", EQUIPMENT_POWER_CALIBRATION_CORRECTION
         ));
         return new GeneratedPveEnemies(
-            equipmentColony(formation, calibration.multiplier(), formulaVersion), calibration, Optional.of(diagnostics)
+            equipmentColony(formation, calibration.multiplier()), calibration, Optional.of(diagnostics)
         );
     }
 
-    private List<BattlePersonage> equipmentColony(Formation formation, double multiplier, SkillFormulaVersion version) {
+    private List<BattlePersonage> equipmentColony(Formation formation, double multiplier) {
         final var colony = new ArrayList<BattlePersonage>(formation.count());
         for (int i = 0; i < formation.frontCount(); i++) {
-            colony.add(guardian(multiplier, version));
+            colony.add(guardian(multiplier));
         }
         for (int i = 0; i < formation.backCount(); i++) {
-            colony.add(slinger(multiplier, version));
+            colony.add(slinger(multiplier));
         }
         return colony;
     }
@@ -164,7 +118,7 @@ public class MyconidColonyGenerator implements RaidBattlePersonageGenerator {
     // Unit factories
     // -------------------------------------------------------------------------
 
-    private BattlePersonage guardian(double m, SkillFormulaVersion formulaVersion) {
+    private BattlePersonage guardian(double m) {
         return BattlePersonage.forCombat(
             List.of(
                 new Item(
@@ -184,12 +138,11 @@ public class MyconidColonyGenerator implements RaidBattlePersonageGenerator {
             ),
             Position.FRONT,
             PersonageEffects.EMPTY,
-            Optional.empty(),
-            formulaVersion
+            Optional.empty()
         );
     }
 
-    private BattlePersonage slinger(double m, SkillFormulaVersion formulaVersion) {
+    private BattlePersonage slinger(double m) {
         return BattlePersonage.forCombat(
             List.of(
                 new Item(
@@ -198,7 +151,7 @@ public class MyconidColonyGenerator implements RaidBattlePersonageGenerator {
                         Set.of(PersonageSlot.MAIN_HAND),
                         Optional.of(new ItemAttack(
                             AttackType.MAGICAL, 1,
-                            formulaVersion == SkillFormulaVersion.SCALING_SKILLS_V3 ? 3 : 1,
+                            3,
                             multiply(BASE_SLINGER_ATTACK, m)
                         )),
                         Optional.of(new ItemDefense(DefenseType.ARCANE, multiply(BASE_SLINGER_DEFENSE, m))),
@@ -212,20 +165,8 @@ public class MyconidColonyGenerator implements RaidBattlePersonageGenerator {
             ),
             Position.BACK,
             PersonageEffects.EMPTY,
-            Optional.empty(),
-            formulaVersion
+            Optional.empty()
         );
-    }
-
-    // -------------------------------------------------------------------------
-    // The trial factories use the same skill formulas as the final enemies.
-    // -------------------------------------------------------------------------
-
-    private double totalRaidPower(int myconidCount, double m, SkillFormulaVersion formulaVersion) {
-        final int frontCount = myconidCount / 2;
-        final int backCount = myconidCount - frontCount;
-        return guardian(m, formulaVersion).legacyPower() * frontCount
-            + slinger(m, formulaVersion).legacyPower() * backCount;
     }
 
     private int multiply(int value, double multiplier) {

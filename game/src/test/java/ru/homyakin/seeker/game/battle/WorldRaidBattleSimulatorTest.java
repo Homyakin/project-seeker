@@ -40,7 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 @Disabled
 class WorldRaidBattleSimulatorTest {
     private static final String WORLD_RAIDS_TOML_PATH = "game-data/prod/world_raids_v4.toml";
-    private static final String ITEM_OBJECTS_TOML_PATH = "game-data/item_objects_catalog.toml";
+    private static final String ITEM_OBJECTS_TOML_PATH = "game-data/catalog/item_objects.toml";
     private static final int GROUP_SIZE = 180;
 
     private static final ObjectMapper TOML_MAPPER = TomlMapper.builder()
@@ -58,7 +58,7 @@ class WorldRaidBattleSimulatorTest {
         final var enemies = battleGenerator.generate(launchedInfo);
         final var objectsBySlot = groupBySlot(loadObjects());
         final var participants = randomTeam(objectsBySlot, GROUP_SIZE);
-        final var avgPower = participants.stream().mapToDouble(BattlePersonage::legacyPower).average().orElse(0);
+        final var avgPower = participants.stream().mapToDouble(BattlePersonage::combatAssessment).average().orElse(0);
 
         System.out.printf("%n=== World raid '%s' — single battle ===%n", raid.code());
         System.out.printf(
@@ -232,7 +232,7 @@ class WorldRaidBattleSimulatorTest {
                 personageStats.initialHealth(),
                 personage.startPosition(),
                 personage.range(),
-                personage.legacyPower(),
+                personage.combatAssessment(),
                 personageStats.damageDealt()
             );
         }

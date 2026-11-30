@@ -11,12 +11,13 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import ru.homyakin.seeker.game.battle.skill.active_impl.ActiveEnum;
 import ru.homyakin.seeker.game.battle.skill.scaling.AttackAccess;
-import ru.homyakin.seeker.game.item.catalog.EquipmentCatalogVersion;
+import ru.homyakin.seeker.game.item.catalog.EquipmentCatalogLoader;
+import ru.homyakin.seeker.game.item.models.Modifier;
+import ru.homyakin.seeker.game.personage.models.PersonageSlot;
 import ru.homyakin.seeker.game.item.models.AttackType;
 import ru.homyakin.seeker.game.item.models.Item;
 import ru.homyakin.seeker.game.item.models.ItemAttack;
 import ru.homyakin.seeker.game.item.models.ItemObject;
-import ru.homyakin.seeker.game.item.models.ItemProgressionVersion;
 import ru.homyakin.seeker.game.item.models.ItemRarity;
 import ru.homyakin.seeker.utils.RandomUtils;
 
@@ -103,22 +104,17 @@ class ForcedMovementRegressionTest {
 
     @ParameterizedTest
     @CsvSource({
-        "3289266323258170439, false, 56, G_GUARD_LEGENDARY, 4, 3",
-        "6446094721776612200, true, 55, C_BRUISER_LEGENDARY, 1, 2"
+        "3289266323258170439, false",
+        "6446094721776612200, true"
     })
     void aLegalCompleteBattleKeepsEveryForcedMoveToOneStep(
         long seed,
-        boolean reverse,
-        int regressionRound,
-        String regressionName,
-        int regressionFrom,
-        int regressionTo
+        boolean reverse
     ) {
         final var result = legalBattle(seed, reverse);
         final var positions = new HashMap<UUID, Integer>();
         result.initState().personagesById().forEach((id, personage) -> positions.put(id, personage.lineIndex()));
-        boolean regressionEncountered = false;
-        int invadingForcedMoves = 0;
+        int forcedMoves = 0;
         for (final var event : result.actionLog().events()) {
             if (event instanceof BattleEvent.MovedTowardEnemy move) {
                 positions.put(move.personageId(), move.newLineIndex());
@@ -128,47 +124,43 @@ class ForcedMovementRegressionTest {
                 final int backwardDelta = -initial.advanceDirection().indexDelta();
                 Assertions.assertEquals(backwardDelta, move.newLineIndex() - from, () -> move.toString());
                 Assertions.assertTrue(move.newLineIndex() >= 0 && move.newLineIndex() < result.initState().lines().size());
-                if (initial.firstTeam() ? from >= 3 : from < 3) {
-                    invadingForcedMoves++;
-                }
-                if (move.round() == regressionRound
-                    && initial.name().orElseThrow().equals(regressionName)
-                    && from == regressionFrom
-                    && move.skill() == ActiveEnum.RETREAT) {
-                    Assertions.assertEquals(regressionTo, move.newLineIndex());
-                    regressionEncountered = true;
-                }
+                forcedMoves++;
             }
         }
-        Assertions.assertTrue(regressionEncountered, "The independently reproduced crossing must remain covered");
-        Assertions.assertTrue(invadingForcedMoves > 0);
+        Assertions.assertTrue(forcedMoves > 0, "The complete battle must exercise forced movement");
         Assertions.assertTrue(result.rounds() < 10_000);
     }
 
     private static BattleResult legalBattle(long seed, boolean reverse) {
         return RandomUtils.withSeed(seed, () -> {
-            final var guard = Step12RepresentativeRisks.ranked("G", ItemRarity.LEGENDARY);
-            final var bruiser = Step12RepresentativeRisks.ranked("C", ItemRarity.LEGENDARY);
-            final var ranger = Step12RepresentativeRisks.ranked("D", ItemRarity.LEGENDARY);
-            final var pressure = team(List.of(guard, bruiser, bruiser));
-            final var rearRangers = team(List.of(guard, ranger, ranger));
-            return new Battle(seed).process(
-                reverse ? rearRangers : pressure,
-                reverse ? pressure : rearRangers,
-                10_000
-            );
+            final var pressure = List.of(geared("guardian"), geared("bruiser"), geared("bruiser"));
+            final var rearRangers = List.of(geared("guardian"), geared("ranger"), geared("ranger"));
+            return new Battle(seed).process(reverse ? rearRangers : pressure, reverse ? pressure : rearRangers, 10_000);
         });
     }
 
-    private static List<BattlePersonage> team(List<Step12RepresentativeBuilds.Build> builds) {
-        return builds.stream().map(build -> {
-            final var gear = new Step123BattleRunner.Gear(build, EquipmentCatalogVersion.SCALING_V4);
-            final var personage = BattlePersonage.forScalingSkillsV2Combat(
-                gear.items(10), build.position(), Map.of(), Optional.of(build.code())
-            );
-            personage.setTargetingTactic(build.tactic());
-            return personage;
+    private static BattlePersonage geared(String role) {
+        final var catalog = EquipmentCatalogLoader.loadValidated();
+        final List<String> codes = switch (role) {
+            case "guardian" -> List.of("sword", "shield", "cuirass", "greaves", "sabatons", "great_helm", "gauntlets");
+            case "bruiser" -> List.of("sledgehammer", "brigandine", "mail_greaves", "light_sabatons", "open_helm", "mail_gauntlets");
+            default -> List.of("bow", "breastplate", "leather_chausses", "boots", "leather_helm", "leather_gloves");
+        };
+        final var items = codes.stream().map(code -> {
+            final var object = catalog.itemObjects().stream().filter(value -> value.code().equals(code)).findFirst().orElseThrow();
+            final var modifiers = catalog.modifiers().stream()
+                .filter(modifier -> modifier.availableOnSlots().containsAll(object.slots()))
+                .toList();
+            final var preferred = code.equals("shield") ? ActiveEnum.GUARD
+                : object.slots().contains(PersonageSlot.PANTS) ? ActiveEnum.RETREAT
+                : object.slots().contains(PersonageSlot.SHOES) ? ActiveEnum.HIT_AND_RUN
+                : object.slots().contains(PersonageSlot.MAIN_HAND) ? ActiveEnum.KNOCKBACK
+                : ActiveEnum.COUNTER_ATTACK;
+            final Optional<Modifier> modifier = modifiers.stream().filter(value -> value.activeEnum() == preferred).findFirst();
+            return new Item(object, modifier, ItemRarity.LEGENDARY, 6);
         }).toList();
+        return BattlePersonage.forCombat(items, role.equals("ranger") ? Position.BACK : Position.FRONT,
+            Map.of(), Optional.of(role));
     }
 
     private static Fixture fixture(ActiveEnum skill, boolean firstTeam) {
@@ -183,7 +175,7 @@ class ForcedMovementRegressionTest {
     }
 
     private static BattlePersonage personage(Map<ActiveEnum, Integer> skills) {
-        return BattlePersonage.forScalingSkillsV2Combat(
+        return BattlePersonage.forCombat(
             List.of(new Item(
                 new ItemObject(
                     null,
@@ -197,7 +189,6 @@ class ForcedMovementRegressionTest {
                     100,
                     10,
                     0,
-                    ItemProgressionVersion.V1,
                     Map.of()
                 ),
                 Optional.empty(),

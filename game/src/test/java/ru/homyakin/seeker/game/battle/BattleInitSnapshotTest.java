@@ -10,7 +10,6 @@ import ru.homyakin.seeker.game.item.models.Item;
 import ru.homyakin.seeker.game.item.models.ItemAttack;
 import ru.homyakin.seeker.game.item.models.ItemDefense;
 import ru.homyakin.seeker.game.item.models.ItemObject;
-import ru.homyakin.seeker.game.item.models.ItemProgressionVersion;
 import ru.homyakin.seeker.game.item.models.ItemRarity;
 import ru.homyakin.seeker.game.item.models.Modifier;
 import ru.homyakin.seeker.game.personage.models.PersonageSlot;
@@ -81,7 +80,6 @@ public class BattleInitSnapshotTest {
                 0,
                 0,
                 7,
-                ItemProgressionVersion.LEGACY,
                 Map.of()
             ),
             Optional.of(new Modifier(ActiveEnum.KNOCKBACK)),

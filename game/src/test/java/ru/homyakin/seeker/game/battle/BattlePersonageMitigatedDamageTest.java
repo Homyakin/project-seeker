@@ -7,16 +7,12 @@ import java.util.stream.Stream;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.mockito.Mockito;
-
 import ru.homyakin.seeker.game.battle.skill.active_impl.ActiveEnum;
 import ru.homyakin.seeker.game.item.models.AttackType;
 import ru.homyakin.seeker.game.item.models.DefenseType;
 import ru.homyakin.seeker.game.item.models.Item;
 import ru.homyakin.seeker.game.item.models.ItemRarity;
 import ru.homyakin.seeker.game.item.models.Modifier;
-import ru.homyakin.seeker.utils.RandomUtils;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
@@ -53,31 +49,25 @@ class BattlePersonageMitigatedDamageTest {
         DefenseType defenseType,
         int expectedDamage
     ) {
-        try (final var random = Mockito.mockStatic(RandomUtils.class)) {
-            random.when(() -> RandomUtils.getInPercentRange(Mockito.anyInt(), Mockito.anyDouble()))
-                .thenAnswer(invocation -> invocation.getArgument(0));
+        final var attackerItems = List.of(
+            Item.weapon(attackType, 1, ATTACK, new Modifier(ActiveEnum.KNOCKBACK), ItemRarity.COMMON)
+        );
+        final var defenderItems = List.of(
+            Item.armor(defenseType, DEFENSE, 50_000, new Modifier(ActiveEnum.THORNS), ItemRarity.COMMON)
+        );
 
-            final var attackerItems = List.of(
-                Item.weapon(attackType, 1, ATTACK, new Modifier(ActiveEnum.KNOCKBACK), ItemRarity.COMMON)
-            );
-            final var defenderItems = List.of(
-                Item.armor(defenseType, DEFENSE, 50_000, new Modifier(ActiveEnum.THORNS), ItemRarity.COMMON)
-            );
+        final var attacker = new BattlePersonage(attackerItems, Position.FRONT);
+        final var defender = new BattlePersonage(defenderItems, Position.FRONT);
+        final int healthBefore = defender.health();
+        defender.applyNormalDamage(
+            attacker,
+            Map.of(attackType, ATTACK),
+            false,
+            (sequence, minimum, maximum) -> minimum + (maximum - minimum) / 2,
+            new BattleActionLog(),
+            1
+        );
 
-            final var attacker = new BattlePersonage(attackerItems, Position.FRONT);
-            final var defender = new BattlePersonage(defenderItems, Position.FRONT);
-            final var context = new BattleContext(List.of(attacker), List.of(defender));
-
-            final int healthBefore = defender.health();
-            defender.receiveDamageFrom(
-                attacker,
-                new DamageRoll(Map.of(attackType, ATTACK), false),
-                new BattleActionLog(),
-                1,
-                context
-            );
-
-            assertEquals(healthBefore - expectedDamage, defender.health());
-        }
+        assertEquals(healthBefore - ((expectedDamage * 7 + 2) / 4), defender.health());
     }
 }

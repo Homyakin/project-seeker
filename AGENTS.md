@@ -4,6 +4,8 @@
 
 This repo is a Maven monorepo for **Krezar Tavern**, a Telegram MMORPG. There is no parent aggregator POM — each module builds independently. Toolchain (Temurin JDK 24, Maven, PostgreSQL 16) is preinstalled in the VM snapshot; the startup update script only refreshes Maven dependencies.
 
+Generated build, test and simulation logs stay local. Do not commit new or changed log files, and do not force-add them to bypass `.gitignore`. Record concise validation results in the task report; artifact manifests must not require local logs to be committed.
+
 ### Modules / services
 
 | Path | What it is | Standard commands |

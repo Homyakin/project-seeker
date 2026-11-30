@@ -9,12 +9,10 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import ru.homyakin.seeker.game.battle.skill.active_impl.ActiveEnum;
 import ru.homyakin.seeker.game.battle.skill.scaling.AttackAccess;
-import ru.homyakin.seeker.game.battle.skill.scaling.SkillFormulaVersion;
 import ru.homyakin.seeker.game.item.models.AttackType;
 import ru.homyakin.seeker.game.item.models.Item;
 import ru.homyakin.seeker.game.item.models.ItemAttack;
 import ru.homyakin.seeker.game.item.models.ItemObject;
-import ru.homyakin.seeker.game.item.models.ItemProgressionVersion;
 import ru.homyakin.seeker.game.item.models.ItemRarity;
 
 class NewScalingSkillsBattleIntegrationTest {
@@ -25,9 +23,9 @@ class NewScalingSkillsBattleIntegrationTest {
 
     @Test
     void guardInterceptsAndAlternatesSharedAttemptCooldown() {
-        final var attacker = personage(Position.FRONT, NORMAL_ATTACK, 1);
-        final var originalTarget = personage(Position.FRONT, 1, 1);
-        final var guard = scalingPersonage(Position.FRONT, 1, 1, ActiveEnum.GUARD, 3);
+        final var attacker = personage(Position.FRONT, NORMAL_ATTACK, 2);
+        final var originalTarget = personage(Position.BACK, 1, 3);
+        final var guard = scalingPersonage(Position.MID, 1, 1, ActiveEnum.GUARD, 3);
         final var context = new BattleContext(
             List.of(attacker),
             List.of(originalTarget, guard),
@@ -48,8 +46,8 @@ class NewScalingSkillsBattleIntegrationTest {
             Assertions.assertEquals(guard.id(), interception.interceptorId());
         }
         Assertions.assertEquals(6, context.teamSkillState(originalTarget).guardAttemptsRemaining());
-        Assertions.assertEquals(LARGE_HEALTH - 2 * NORMAL_ATTACK, guard.health());
-        Assertions.assertEquals(LARGE_HEALTH - 5 * NORMAL_ATTACK, originalTarget.health());
+        Assertions.assertEquals(LARGE_HEALTH - 2 * 175, guard.health());
+        Assertions.assertEquals(LARGE_HEALTH - 5 * 175, originalTarget.health());
 
         final var guardWindows = events(log, BattleEvent.SkillWindowUsed.class).stream()
             .filter(event -> event.skill() == ActiveEnum.GUARD)
@@ -75,16 +73,16 @@ class NewScalingSkillsBattleIntegrationTest {
             () -> Assertions.assertEquals(attacker.id(), firstAttempt.attackerId()),
             () -> Assertions.assertEquals(originalTarget.id(), firstAttempt.originalTargetId()),
             () -> Assertions.assertEquals(guard.id(), firstAttempt.finalTargetId()),
-            () -> Assertions.assertEquals(NORMAL_ATTACK, firstAttempt.normalDamage())
+            () -> Assertions.assertEquals(175, firstAttempt.normalDamage())
         );
     }
 
     @Test
     void guardOwnerCannotBeInterceptedButOwnerDirectedAttemptsAdvanceRecovery() {
-        final var attacker = personage(Position.FRONT, NORMAL_ATTACK, 1);
-        final var ward = personage(Position.FRONT, 1, 1);
-        final var firstGuard = scalingPersonage(Position.FRONT, 1, 1, ActiveEnum.GUARD, 8);
-        final var secondGuard = scalingPersonage(Position.FRONT, 1, 1, ActiveEnum.GUARD, 8);
+        final var attacker = personage(Position.FRONT, NORMAL_ATTACK, 2);
+        final var ward = personage(Position.BACK, 1, 3);
+        final var firstGuard = scalingPersonage(Position.MID, 1, 1, ActiveEnum.GUARD, 8);
+        final var secondGuard = scalingPersonage(Position.MID, 1, 1, ActiveEnum.GUARD, 8);
         final var targetSelections = new AtomicInteger();
         final BattleRandom wardThenFirstGuard = (sequence, minimum, maximum) -> {
             if (sequence.startsWith("target-selection:")) {
@@ -151,13 +149,13 @@ class NewScalingSkillsBattleIntegrationTest {
             .toList();
         Assertions.assertEquals(List.of(1, 7), penetrationWindows.stream().map(BattleEvent::round).toList());
         Assertions.assertEquals(6, attacker.scalingSkills().cooldown(ActiveEnum.PENETRATION));
-        Assertions.assertEquals(LARGE_HEALTH - 2 * NORMAL_ATTACK, farTarget.health());
-        Assertions.assertEquals(LARGE_HEALTH - 5 * NORMAL_ATTACK, frontTarget.health());
+        Assertions.assertEquals(LARGE_HEALTH - 1_138, farTarget.health());
+        Assertions.assertEquals(LARGE_HEALTH - 3 * 175, frontTarget.health());
 
         final var farSelections = events(log, BattleEvent.TargetSelected.class).stream()
             .filter(event -> event.finalTargetId().equals(farTarget.id()))
             .toList();
-        Assertions.assertEquals(List.of(1, 7), farSelections.stream().map(BattleEvent::round).toList());
+        Assertions.assertEquals(List.of(1, 2, 3, 7), farSelections.stream().map(BattleEvent::round).toList());
         Assertions.assertTrue(farSelections.stream().allMatch(event -> event.distance() == 3));
 
         final var firstHit = events(log, BattleEvent.DamageReceived.class).stream()
@@ -166,8 +164,8 @@ class NewScalingSkillsBattleIntegrationTest {
             .orElseThrow();
         Assertions.assertEquals(farTarget.id(), firstHit.targetId());
         Assertions.assertEquals(Map.of(AttackType.SLASH, NORMAL_ATTACK), firstHit.roll().attack());
-        Assertions.assertTrue(events(log, BattleEvent.ScalingSkillDamage.class).stream()
-            .noneMatch(event -> event.skill() == ActiveEnum.PENETRATION));
+        Assertions.assertEquals(List.of(1, 7), events(log, BattleEvent.ScalingSkillDamage.class).stream()
+            .filter(event -> event.skill() == ActiveEnum.PENETRATION).map(BattleEvent::round).toList());
         final var firstAttempt = traceEvents(log, BattleTraceEvent.NormalAttackAttempt.class).getFirst();
         Assertions.assertAll(
             () -> Assertions.assertEquals(
@@ -184,7 +182,7 @@ class NewScalingSkillsBattleIntegrationTest {
 
     @Test
     void penetrationDoesNotConsumeOrAddDamageWhenEveryLivingTargetIsInOrdinaryRange() {
-        final var attacker = scalingPersonageV2(
+        final var attacker = currentPersonage(
             Position.FRONT,
             NORMAL_ATTACK,
             1,
@@ -201,7 +199,7 @@ class NewScalingSkillsBattleIntegrationTest {
 
         attacker.move(context, log, 1);
 
-        Assertions.assertEquals(LARGE_HEALTH - NORMAL_ATTACK, closeTarget.health());
+        Assertions.assertEquals(LARGE_HEALTH - 175, closeTarget.health());
         Assertions.assertEquals(0, attacker.scalingSkills().cooldown(ActiveEnum.PENETRATION));
         Assertions.assertTrue(events(log, BattleEvent.SkillWindowUsed.class).stream()
             .noneMatch(event -> event.skill() == ActiveEnum.PENETRATION));
@@ -252,11 +250,11 @@ class NewScalingSkillsBattleIntegrationTest {
         Assertions.assertEquals(ActiveEnum.ACCUMULATION, discharge.skill());
         Assertions.assertEquals(Map.of(AttackType.SLASH, NORMAL_ATTACK), discharge.basis());
         Assertions.assertEquals(21, discharge.coefficientNumerator());
-        Assertions.assertEquals(25, discharge.coefficientDenominator());
-        Assertions.assertEquals(84, discharge.damageTaken());
+        Assertions.assertEquals(28, discharge.coefficientDenominator());
+        Assertions.assertEquals(131, discharge.damageTaken());
         Assertions.assertFalse(discharge.periodic());
         Assertions.assertEquals(4, discharge.round());
-        Assertions.assertEquals(LARGE_HEALTH - 4 * NORMAL_ATTACK - 84, target.health());
+        Assertions.assertEquals(LARGE_HEALTH - 4 * 175 - 131, target.health());
         Assertions.assertEquals(0, attacker.scalingSkills().accumulationCharges());
 
         final var attempts = traceEvents(log, BattleTraceEvent.NormalAttackAttempt.class);
@@ -269,8 +267,8 @@ class NewScalingSkillsBattleIntegrationTest {
             () -> Assertions.assertTrue(tracedDischarge.discharge()),
             () -> Assertions.assertEquals(Map.of(AttackType.SLASH, NORMAL_ATTACK), tracedDischarge.dischargeBasis()),
             () -> Assertions.assertEquals(21, tracedDischarge.dischargeCoefficientNumerator()),
-            () -> Assertions.assertEquals(25, tracedDischarge.dischargeCoefficientDenominator()),
-            () -> Assertions.assertEquals(84, tracedDischarge.dischargeDamage()),
+            () -> Assertions.assertEquals(28, tracedDischarge.dischargeCoefficientDenominator()),
+            () -> Assertions.assertEquals(131, tracedDischarge.dischargeDamage()),
             () -> Assertions.assertEquals(3, tracedDischarge.accumulationChargesBefore()),
             () -> Assertions.assertEquals(0, tracedDischarge.accumulationChargesAfter()),
             () -> Assertions.assertThrows(
@@ -324,53 +322,6 @@ class NewScalingSkillsBattleIntegrationTest {
         );
     }
 
-    @Test
-    void accumulationKeepsEquipmentPrimaryTypeAfterLegacyBerserkRounding() {
-        final var attacker = BattlePersonage.withSkillVersions(
-            List.of(item(
-                List.of(
-                    new ItemAttack(AttackType.SLASH, 1, 1, 1),
-                    new ItemAttack(AttackType.SLASH, 1, 1, 1),
-                    new ItemAttack(AttackType.BLUNT, 1, 1, 2)
-                ),
-                0,
-                0
-            )),
-            Position.FRONT,
-            Map.of(ActiveEnum.BERSERK, 8, ActiveEnum.ACCUMULATION, 5),
-            Map.of(
-                ActiveEnum.BERSERK, SkillFormulaVersion.LEGACY_SKILLS_V1,
-                ActiveEnum.ACCUMULATION, SkillFormulaVersion.SCALING_SKILLS_V1
-            )
-        );
-        final var target = personage(Position.FRONT, 1, 1);
-        Assertions.assertEquals(
-            4_000,
-            attacker.applyVersionedSkillDamage(4_000, 4_000, target)
-        );
-        final var context = new BattleContext(
-            List.of(attacker),
-            List.of(target),
-            NewScalingSkillsBattleIntegrationTest::centeredRoll
-        );
-        final var log = new BattleActionLog();
-
-        for (int round = 1; round <= 4; round++) {
-            attacker.move(context, log, round);
-        }
-
-        final var berserk = events(log, BattleEvent.PersonageAttackBuffed.class).getFirst();
-        Assertions.assertEquals(ActiveEnum.BERSERK, berserk.skill());
-        Assertions.assertEquals(30, berserk.attackBonusPercent());
-        Assertions.assertTrue(events(log, BattleEvent.DamageReceived.class).stream().allMatch(event ->
-            event.roll().attack().equals(Map.of(AttackType.SLASH, 3, AttackType.BLUNT, 3))
-        ));
-        final var discharge = events(log, BattleEvent.ScalingSkillDamage.class).getFirst();
-        Assertions.assertEquals(ActiveEnum.ACCUMULATION, discharge.skill());
-        Assertions.assertEquals(Map.of(AttackType.SLASH, 3), discharge.basis());
-        Assertions.assertEquals(21, discharge.coefficientNumerator());
-        Assertions.assertEquals(25, discharge.coefficientDenominator());
-    }
 
     @Test
     void tempoBreakUsesImpactFormulaCooldownAndTargetActionImmunity() {
@@ -384,7 +335,7 @@ class NewScalingSkillsBattleIntegrationTest {
             5
         );
         final var target = personage(Position.FRONT, 1, 1);
-        target.setInitiativeGaugeForTest(300);
+        target.setInitiativeGaugeForTest(900);
         final var context = new BattleContext(
             List.of(attacker),
             List.of(target),
@@ -393,35 +344,35 @@ class NewScalingSkillsBattleIntegrationTest {
         final var log = new BattleActionLog();
 
         attacker.move(context, log, 1);
-        Assertions.assertEquals(195, target.initiativeGauge());
-        Assertions.assertEquals(2, attacker.scalingSkills().cooldown(ActiveEnum.TEMPO_BREAK));
+        Assertions.assertEquals(480, target.initiativeGauge());
+        Assertions.assertEquals(1, attacker.scalingSkills().cooldown(ActiveEnum.TEMPO_BREAK));
         Assertions.assertTrue(target.scalingSkills().tempoBreakImmune());
 
         attacker.move(context, log, 2);
-        Assertions.assertEquals(1, attacker.scalingSkills().cooldown(ActiveEnum.TEMPO_BREAK));
+        Assertions.assertEquals(0, attacker.scalingSkills().cooldown(ActiveEnum.TEMPO_BREAK));
         Assertions.assertEquals(1, events(log, BattleEvent.InitiativeDelayed.class).size());
 
         target.move(context, log, 2);
         Assertions.assertFalse(target.scalingSkills().tempoBreakImmune());
         attacker.move(context, log, 3);
-        Assertions.assertEquals(0, attacker.scalingSkills().cooldown(ActiveEnum.TEMPO_BREAK));
-        Assertions.assertEquals(1, events(log, BattleEvent.InitiativeDelayed.class).size());
+        Assertions.assertEquals(1, attacker.scalingSkills().cooldown(ActiveEnum.TEMPO_BREAK));
+        Assertions.assertEquals(2, events(log, BattleEvent.InitiativeDelayed.class).size());
 
         attacker.move(context, log, 4);
 
         final var delays = events(log, BattleEvent.InitiativeDelayed.class);
-        Assertions.assertEquals(List.of(1, 4), delays.stream().map(BattleEvent::round).toList());
-        Assertions.assertEquals(List.of(105, 105), delays.stream()
+        Assertions.assertEquals(List.of(1, 3), delays.stream().map(BattleEvent::round).toList());
+        Assertions.assertEquals(List.of(420, 420), delays.stream()
             .map(BattleEvent.InitiativeDelayed::amount)
             .toList());
-        Assertions.assertEquals(List.of(195, 90), delays.stream()
+        Assertions.assertEquals(List.of(480, 60), delays.stream()
             .map(BattleEvent.InitiativeDelayed::gaugeAfter)
             .toList());
         Assertions.assertTrue(delays.stream().allMatch(event -> event.skill() == ActiveEnum.TEMPO_BREAK));
         Assertions.assertEquals(2, events(log, BattleEvent.SkillWindowUsed.class).stream()
             .filter(event -> event.skill() == ActiveEnum.TEMPO_BREAK)
             .count());
-        Assertions.assertEquals(2, attacker.scalingSkills().cooldown(ActiveEnum.TEMPO_BREAK));
+        Assertions.assertEquals(0, attacker.scalingSkills().cooldown(ActiveEnum.TEMPO_BREAK));
         Assertions.assertTrue(target.scalingSkills().tempoBreakImmune());
     }
 
@@ -461,25 +412,24 @@ class NewScalingSkillsBattleIntegrationTest {
         ActiveEnum skill,
         int points
     ) {
-        return BattlePersonage.forScalingSkills(
+        return BattlePersonage.forCombat(
             List.of(item(attack, maxRange, dodgeChance, impact)),
             position,
             Map.of(skill, points)
         );
     }
 
-    private static BattlePersonage scalingPersonageV2(
+    private static BattlePersonage currentPersonage(
         Position position,
         int attack,
         int maxRange,
         ActiveEnum skill,
         int points
     ) {
-        return BattlePersonage.forScalingSkills(
+        return BattlePersonage.forCombat(
             List.of(item(attack, maxRange, 0, 0)),
             position,
-            Map.of(skill, points),
-            SkillFormulaVersion.SCALING_SKILLS_V2
+            Map.of(skill, points)
         );
     }
 
@@ -505,7 +455,6 @@ class NewScalingSkillsBattleIntegrationTest {
                 DEFAULT_SPEED,
                 DEFAULT_THREAT,
                 impact,
-                ItemProgressionVersion.V1,
                 Map.of()
             ),
             Optional.empty(),

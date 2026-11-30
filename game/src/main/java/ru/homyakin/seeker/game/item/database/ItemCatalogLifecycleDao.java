@@ -4,10 +4,11 @@ import java.util.List;
 import javax.sql.DataSource;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
-import ru.homyakin.seeker.game.item.catalog.EquipmentCatalogVersion;
 
 @Component
 public class ItemCatalogLifecycleDao {
+    /** Existing database release key, retained as data identity rather than a formula selector. */
+    public static final String CURRENT_RELEASE_CODE = "SCALING_V5";
     private static final String STAGED = "STAGED";
     private static final String ACTIVE = "ACTIVE";
 
@@ -17,45 +18,42 @@ public class ItemCatalogLifecycleDao {
         this.jdbcClient = JdbcClient.create(dataSource);
     }
 
-    public boolean registerStagedIfMissing(EquipmentCatalogVersion version) {
+    public boolean registerStagedIfMissing() {
         return jdbcClient.sql(REGISTER_STAGED_SQL)
-            .param("code", version.name())
+            .param("code", CURRENT_RELEASE_CODE)
             .param("status", STAGED)
             .update() == 1;
     }
 
-    public List<EquipmentCatalogVersion> getActiveVersions() {
-        return jdbcClient.sql(GET_ACTIVE_VERSIONS_SQL)
+    public List<String> getActiveReleaseCodes() {
+        return jdbcClient.sql(GET_ACTIVE_RELEASE_CODES_SQL)
             .param("active", ACTIVE)
             .query(String.class)
-            .list()
-            .stream()
-            .map(EquipmentCatalogVersion::valueOf)
-            .toList();
+            .list();
     }
 
-    public boolean isActive(EquipmentCatalogVersion version) {
+    public boolean isActive() {
         return jdbcClient.sql(GET_STATUS_SQL)
-            .param("code", version.name())
+            .param("code", CURRENT_RELEASE_CODE)
             .query(String.class)
             .optional()
             .map(ACTIVE::equals)
-            .orElseThrow(() -> new IllegalStateException("Catalog release is not registered: " + version));
+            .orElseThrow(() -> new IllegalStateException("Catalog release is not registered"));
     }
 
-    public boolean activateIfStaged(EquipmentCatalogVersion version) {
+    public boolean activateIfStaged() {
         final int changed = jdbcClient.sql(ACTIVATE_IF_STAGED_SQL)
-            .param("code", version.name())
+            .param("code", CURRENT_RELEASE_CODE)
             .param("staged", STAGED)
             .param("active", ACTIVE)
             .update();
         if (changed == 1) {
             return true;
         }
-        if (isActive(version)) {
+        if (isActive()) {
             return false;
         }
-        throw new IllegalStateException("Unsupported catalog release state: " + version);
+        throw new IllegalStateException("Unsupported catalog release state");
     }
 
     public CatalogBackupState getCatalogBackupState() {
@@ -89,7 +87,7 @@ public class ItemCatalogLifecycleDao {
         WHERE code = :code
         """;
 
-    private static final String GET_ACTIVE_VERSIONS_SQL = """
+    private static final String GET_ACTIVE_RELEASE_CODES_SQL = """
         SELECT code
         FROM item_catalog_release
         WHERE status = :active

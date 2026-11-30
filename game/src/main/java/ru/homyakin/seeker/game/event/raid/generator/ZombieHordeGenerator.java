@@ -3,7 +3,6 @@ package ru.homyakin.seeker.game.event.raid.generator;
 import ru.homyakin.seeker.game.battle.BattlePersonage;
 import ru.homyakin.seeker.game.battle.Position;
 import ru.homyakin.seeker.game.battle.skill.active_impl.ActiveEnum;
-import ru.homyakin.seeker.game.battle.skill.scaling.SkillFormulaVersion;
 import ru.homyakin.seeker.game.event.pve.GeneratedPveEnemies;
 import ru.homyakin.seeker.game.event.pve.PveCharacteristicScaling;
 import ru.homyakin.seeker.game.event.pve.PveEquipmentPowerSum;
@@ -30,7 +29,7 @@ import java.util.Set;
 /**
  * Zombie Horde raid: slow, heavily PLATE-armoured undead.
  * Each zombie carries a single randomly chosen BLUNT or SLASH attack —
- * each attack remains fixed throughout matching and the final V3 encounter.
+ * each attack remains fixed throughout matching and the final encounter.
  * The personal equipment assessment is neutral to the attacker's own type;
  * this is not a prediction of the resulting encounter's difficulty.
  * Regular zombies carry {@link ActiveEnum#THORNS}; the boss carries
@@ -66,49 +65,10 @@ public class ZombieHordeGenerator implements RaidBattlePersonageGenerator {
     @Override
     public GeneratedPveEnemies generateCalibrated(
         List<BattlePersonage> personages,
-        double powerBonus,
-        SkillFormulaVersion formulaVersion
+        double powerBonus
     ) {
-        RaidBattlePersonageGenerator.validateInputs(personages, powerBonus, formulaVersion);
-        final int zombieCount = personages.size();
-        if (formulaVersion == SkillFormulaVersion.SCALING_SKILLS_V3) {
-            return generateEquipmentCalibrated(personages, powerBonus, zombieCount, formulaVersion);
-        }
-        final double groupSizeScaling;
-        if (personages.size() <= 10) {
-            groupSizeScaling = 1.0 + MathUtils.log(2.2, zombieCount) * GROUP_SCALE_COEF;
-        } else if (personages.size() <= 13) {
-            groupSizeScaling = 1.0 + MathUtils.log(4, zombieCount) * GROUP_SCALE_COEF;
-        } else {
-            groupSizeScaling = 1.0 + MathUtils.log(8, zombieCount) * GROUP_SCALE_COEF;
-        }
-        final var targetPower = personages.stream()
-            .mapToDouble(BattlePersonage::legacyPower)
-            .sum() * powerBonus * groupSizeScaling;
-        final var calibration = PveCharacteristicScaling.search(
-            targetPower,
-            PveCharacteristicScaling.maxMultiplier(
-                BASE_ATTACK, BASE_DEFENSE, BASE_HEALTH,
-                BASE_BOSS_ATTACK, BASE_BOSS_DEFENSE, BASE_BOSS_HEALTH
-            ),
-            multiplier -> totalRaidPower(zombieCount, multiplier, formulaVersion)
-        );
-        final var multiplier = calibration.multiplier();
-
-        final var horde = new ArrayList<BattlePersonage>();
-        horde.add(boss(multiplier, randomAttack(), formulaVersion));
-        for (int i = 0; i < zombieCount; i++) {
-            horde.add(zombie(multiplier, randomAttack(), formulaVersion));
-        }
-        return new GeneratedPveEnemies(horde, calibration);
-    }
-
-    private GeneratedPveEnemies generateEquipmentCalibrated(
-        List<BattlePersonage> personages,
-        double powerBonus,
-        int count,
-        SkillFormulaVersion version
-    ) {
+        RaidBattlePersonageGenerator.validateInputs(personages, powerBonus);
+        final int count = personages.size();
         final var participantAssessment = PveEquipmentPowerSum.sum(personages);
         final var groupScaling = equipmentGroupScaling(count);
         final var target = participantAssessment * powerBonus * groupScaling
@@ -125,10 +85,10 @@ public class ZombieHordeGenerator implements RaidBattlePersonageGenerator {
                 BASE_BOSS_ATTACK, BASE_BOSS_DEFENSE, BASE_BOSS_HEALTH
             ),
             multiplier -> RandomUtils.withSeed(0, () -> PveEquipmentPowerSum.sum(
-                equipmentHorde(attackTypes, multiplier, version)))
+                equipmentHorde(attackTypes, multiplier)))
         );
         final var bluntCount = attackTypes.stream().filter(type -> type == AttackType.BLUNT).count();
-        final var diagnostics = new PveScalingDiagnostics(PveEquipmentPowerSum.VERSION, participantAssessment, Map.of(
+        final var diagnostics = new PveScalingDiagnostics(participantAssessment, Map.of(
             "enemyCount", (double) attackTypes.size(),
             "zombieCount", (double) count,
             "bossCount", 1.0,
@@ -139,7 +99,7 @@ public class ZombieHordeGenerator implements RaidBattlePersonageGenerator {
             "encounterCorrection", EQUIPMENT_POWER_CALIBRATION_CORRECTION
         ));
         return new GeneratedPveEnemies(
-            equipmentHorde(attackTypes, calibration.multiplier(), version), calibration, Optional.of(diagnostics)
+            equipmentHorde(attackTypes, calibration.multiplier()), calibration, Optional.of(diagnostics)
         );
     }
 
@@ -155,11 +115,11 @@ public class ZombieHordeGenerator implements RaidBattlePersonageGenerator {
         return atThirteen + MathUtils.log(8, count / 13.0) * GROUP_SCALE_COEF;
     }
 
-    private List<BattlePersonage> equipmentHorde(List<AttackType> attacks, double multiplier, SkillFormulaVersion version) {
+    private List<BattlePersonage> equipmentHorde(List<AttackType> attacks, double multiplier) {
         final var horde = new ArrayList<BattlePersonage>(attacks.size());
-        horde.add(boss(multiplier, attacks.getFirst(), version));
+        horde.add(boss(multiplier, attacks.getFirst()));
         for (int index = 1; index < attacks.size(); ++index) {
-            horde.add(zombie(multiplier, attacks.get(index), version));
+            horde.add(zombie(multiplier, attacks.get(index)));
         }
         return horde;
     }
@@ -168,7 +128,7 @@ public class ZombieHordeGenerator implements RaidBattlePersonageGenerator {
     // Unit factories
     // -------------------------------------------------------------------------
 
-    private BattlePersonage zombie(double m, AttackType attackType, SkillFormulaVersion formulaVersion) {
+    private BattlePersonage zombie(double m, AttackType attackType) {
         return BattlePersonage.forCombat(
             List.of(
                 new Item(
@@ -187,12 +147,11 @@ public class ZombieHordeGenerator implements RaidBattlePersonageGenerator {
             ),
             Position.FRONT,
             PersonageEffects.EMPTY,
-            Optional.empty(),
-            formulaVersion
+            Optional.empty()
         );
     }
 
-    private BattlePersonage boss(double m, AttackType attackType, SkillFormulaVersion formulaVersion) {
+    private BattlePersonage boss(double m, AttackType attackType) {
         return BattlePersonage.forCombat(
             List.of(
                 new Item(
@@ -211,8 +170,7 @@ public class ZombieHordeGenerator implements RaidBattlePersonageGenerator {
             ),
             Position.FRONT,
             PersonageEffects.EMPTY,
-            Optional.empty(),
-            formulaVersion
+            Optional.empty()
         );
     }
 
@@ -223,16 +181,6 @@ public class ZombieHordeGenerator implements RaidBattlePersonageGenerator {
     /** Returns BLUNT or SLASH with equal probability. */
     private static AttackType randomAttack() {
         return RandomUtils.processChance(50) ? AttackType.BLUNT : AttackType.SLASH;
-    }
-
-    // -------------------------------------------------------------------------
-    // Power calibration (binary search — attack type fixed to SLASH for
-    // determinism; power() is independent of the unit's own attack type)
-    // -------------------------------------------------------------------------
-
-    private double totalRaidPower(int zombieCount, double m, SkillFormulaVersion formulaVersion) {
-        return boss(m, AttackType.SLASH, formulaVersion).legacyPower()
-            + zombie(m, AttackType.SLASH, formulaVersion).legacyPower() * zombieCount;
     }
 
     private int multiply(int value, double multiplier) {

@@ -36,7 +36,8 @@ class ItemServiceGenerateItemTest {
         itemModifierService,
         itemDao,
         groupPersonageStorage,
-        groupPassiveEffectsService
+        groupPassiveEffectsService,
+        new DefaultItemProvider()
     );
 
     @Test

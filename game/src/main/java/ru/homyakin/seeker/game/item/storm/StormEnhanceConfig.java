@@ -9,9 +9,6 @@ import ru.homyakin.seeker.game.personage.models.PersonageSlot;
 
 @ConfigurationProperties(prefix = "homyakin.seeker.item.storm-enhance")
 public class StormEnhanceConfig {
-    private static volatile int activeBonusPercentPerLevel = 5;
-
-    private int bonusPercentPerLevel = 5;
     private int baseCost = 10;
     private int costMultiplierNumerator = 5;
     private int costMultiplierDenominator = 4;
@@ -31,32 +28,6 @@ public class StormEnhanceConfig {
     @PostConstruct
     void activate() {
         validateCostConfiguration();
-        activeBonusPercentPerLevel = bonusPercentPerLevel;
-    }
-
-    public int bonusPercentPerLevel() {
-        return bonusPercentPerLevel;
-    }
-
-    /**
-     * Applies configured storm-enhance bonus to a base item stat.
-     */
-    public int applyBonus(int base, int enhanceLevel) {
-        return applyBonus(base, enhanceLevel, bonusPercentPerLevel());
-    }
-
-    /**
-     * Applies the active Spring-bound bonus percent. Safe for domain models without DI.
-     */
-    public static int applyConfiguredBonus(int base, int enhanceLevel) {
-        return applyBonus(base, enhanceLevel, activeBonusPercentPerLevel);
-    }
-
-    private static int applyBonus(int base, int enhanceLevel, int percentPerLevel) {
-        if (enhanceLevel <= 0 || base == 0) {
-            return base;
-        }
-        return (int) Math.round(base * (1 + enhanceLevel * percentPerLevel / 100.0));
     }
 
     public int failurePeakLevel() {
@@ -200,14 +171,6 @@ public class StormEnhanceConfig {
             return 0;
         }
         return rollbackBaseWeight * Math.pow(rollbackGrowMultiplier, level - rollbackFromLevel);
-    }
-
-    public void setBonusPercentPerLevel(int bonusPercentPerLevel) {
-        if (bonusPercentPerLevel < 0) {
-            throw new IllegalStateException("bonusPercentPerLevel must be >= 0");
-        }
-        this.bonusPercentPerLevel = bonusPercentPerLevel;
-        activeBonusPercentPerLevel = bonusPercentPerLevel;
     }
 
     public void setBaseCost(int baseCost) {

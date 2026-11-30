@@ -4,13 +4,9 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.Mockito;
-import ru.homyakin.seeker.game.item.catalog.EquipmentCatalogVersion;
 import ru.homyakin.seeker.game.item.catalog.EquipmentReleaseConfig;
 import ru.homyakin.seeker.game.item.catalog.EquipmentReleaseCoordinator;
 import ru.homyakin.seeker.game.item.database.ItemCatalogLifecycleDao;
-import ru.homyakin.seeker.game.battle.PlayerCombatConfig;
-import ru.homyakin.seeker.game.personage.power.PowerDisplayService;
-import ru.homyakin.seeker.game.personage.power.PowerDisplayVersion;
 import ru.homyakin.seeker.game.event.service.EventService;
 import ru.homyakin.seeker.game.item.ItemCatalogService;
 import ru.homyakin.seeker.game.badge.action.BadgeService;
@@ -29,8 +25,6 @@ public class InitGameDataTest {
         mock(BadgeService.class),
         new EquipmentReleaseCoordinator(
             new EquipmentReleaseConfig(),
-            new PlayerCombatConfig(),
-            new PowerDisplayService(PowerDisplayVersion.LEGACY_V1),
             itemCatalogService,
             mock(ItemCatalogLifecycleDao.class)
         ),
@@ -71,16 +65,10 @@ public class InitGameDataTest {
         config.setType(type);
         Assertions.assertDoesNotThrow(initGameData::loadItemsCatalog);
         Mockito.verify(itemCatalogService).stageRelease(
-            Mockito.eq(EquipmentCatalogVersion.SCALING_V1),
             Mockito.argThat(codes -> codes.size() == 40),
             Mockito.argThat(codes -> codes.size() == 11)
         );
-        Mockito.verify(itemCatalogService, Mockito.never()).stageRelease(
-            Mockito.eq(EquipmentCatalogVersion.SCALING_V2),
-            Mockito.anyList(),
-            Mockito.anyList()
-        );
-        Mockito.verify(itemCatalogService, Mockito.never()).activateRelease(Mockito.any());
+        Mockito.verify(itemCatalogService, Mockito.never()).activateRelease();
     }
 
     @ParameterizedTest

@@ -72,10 +72,21 @@ public class ItemObjectDao {
 
     @Transactional
     public void save(ItemObject itemObject, boolean acquisitionEnabledWhenInserted) {
+        persist(itemObject, acquisitionEnabledWhenInserted, "V1");
+    }
+
+    /** Writes only the original empty-database rollback baseline, never a playable catalog choice. */
+    @Transactional
+    public void saveBootstrap(ItemObject itemObject) {
+        persist(itemObject, true, "LEGACY");
+    }
+
+    private void persist(ItemObject itemObject, boolean acquisitionEnabledWhenInserted, String storedMarker) {
         getByCodeForUpdate(itemObject.code())
-            .filter(existing -> ItemObjectRevisionPolicy.invalidatesEnhancement(existing.object(), itemObject))
-            .ifPresent(existing -> bumpEnhanceRevision(existing.id()));
-        final var legacyAttack = itemObject.attacks().stream().findFirst();
+            .filter(existing -> !storedMarker.equals(existing.storageMarker())
+                || ItemObjectRevisionPolicy.invalidatesEnhancement(existing.item().object(), itemObject))
+            .ifPresent(existing -> bumpEnhanceRevision(existing.item().id()));
+        final var firstAttack = itemObject.attacks().stream().findFirst();
         jdbcClient.sql(SAVE_SQL)
             .param("code", itemObject.code())
             .param("health", itemObject.health())
@@ -85,11 +96,11 @@ public class ItemObjectDao {
             .param("speed", itemObject.speed())
             .param("base_threat", itemObject.baseThreat())
             .param("impact", itemObject.impact())
-            .param("progression_version", itemObject.progressionVersion().name())
+            .param("progression_version", storedMarker)
             .param("attack_parts", jsonUtils.mapToPostgresJson(itemObject.attacks()))
-            .param("attack_type", legacyAttack.map(a -> a.attackType().name()).orElse(null))
-            .param("attack_range", legacyAttack.map(ItemAttack::maxRange).orElse(null))
-            .param("attack", legacyAttack.map(ItemAttack::attack).orElse(null))
+            .param("attack_type", firstAttack.map(a -> a.attackType().name()).orElse(null))
+            .param("attack_range", firstAttack.map(ItemAttack::maxRange).orElse(null))
+            .param("attack", firstAttack.map(ItemAttack::attack).orElse(null))
             .param("defense_type", itemObject.defense().map(d -> d.defenseType().name()).orElse(null))
             .param("defense", itemObject.defense().map(ItemDefense::defense).orElse(null))
             .param("locale", jsonUtils.mapToPostgresJson(itemObject.locales()))
@@ -107,11 +118,15 @@ public class ItemObjectDao {
             .update();
     }
 
-    private Optional<CatalogItemObject> getByCodeForUpdate(String code) {
+    private Optional<StoredItemObject> getByCodeForUpdate(String code) {
         return jdbcClient.sql(GET_BY_CODE_FOR_UPDATE_SQL)
             .param("code", code)
-            .query(this::mapRow)
+            .query((rs, row) -> new StoredItemObject(mapRow(rs, row), rs.getString("progression_version")))
             .optional();
+    }
+
+    /** The stored marker only invalidates stale actions during a data transition; it never chooses a formula. */
+    private record StoredItemObject(CatalogItemObject item, String storageMarker) {
     }
 
     private void bumpEnhanceRevision(int itemObjectId) {
@@ -171,9 +186,6 @@ public class ItemObjectDao {
                 rs.getInt("speed"),
                 rs.getInt("base_threat"),
                 rs.getInt("impact"),
-                ru.homyakin.seeker.game.item.models.ItemProgressionVersion.valueOf(
-                    rs.getString("progression_version")
-                ),
                 jsonUtils.fromString(rs.getString("locale"), JsonUtils.ITEM_OBJECT_LOCALE)
             ),
             rs.getBoolean("acquisition_enabled")

@@ -1,5 +1,6 @@
 package ru.homyakin.seeker.game.item.catalog;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.dataformat.toml.TomlMapper;
 import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import ru.homyakin.seeker.game.item.models.AttackType;
@@ -8,7 +9,6 @@ import ru.homyakin.seeker.game.item.models.ItemAttack;
 import ru.homyakin.seeker.game.item.models.ItemDefense;
 import ru.homyakin.seeker.game.item.models.ItemObject;
 import ru.homyakin.seeker.game.item.models.ItemObjectLocale;
-import ru.homyakin.seeker.game.item.models.ItemProgressionVersion;
 import ru.homyakin.seeker.game.personage.models.PersonageSlot;
 import ru.homyakin.seeker.locale.Language;
 import ru.homyakin.seeker.locale.Localized;
@@ -36,6 +36,7 @@ public record ItemObjectsToml(List<SavingItemObject> item) {
         return item.stream().map(SavingItemObject::toItemObject).toList();
     }
 
+    @JsonIgnoreProperties("progressionVersion")
     public record SavingItemObject(
         String code,
         Set<PersonageSlot> slots,
@@ -49,7 +50,6 @@ public record ItemObjectsToml(List<SavingItemObject> item) {
         int speed,
         int baseThreat,
         int impact,
-        ItemProgressionVersion progressionVersion,
         Map<Language, ItemObjectLocale> locales
     ) implements Localized<ItemObjectLocale> {
         public ItemObject toItemObject() {
@@ -65,7 +65,6 @@ public record ItemObjectsToml(List<SavingItemObject> item) {
                 speed,
                 baseThreat,
                 impact,
-                progressionVersion == null ? ItemProgressionVersion.LEGACY : progressionVersion,
                 locales
             );
         }
@@ -92,7 +91,7 @@ public record ItemObjectsToml(List<SavingItemObject> item) {
         ItemAttack toItemAttack() {
             if (range != null) {
                 if (minRange != null || maxRange != null) {
-                    throw new IllegalArgumentException("Legacy range cannot be combined with minRange/maxRange");
+                    throw new IllegalArgumentException("Single range cannot be combined with minRange/maxRange");
                 }
                 return new ItemAttack(attackType, range, attack);
             }

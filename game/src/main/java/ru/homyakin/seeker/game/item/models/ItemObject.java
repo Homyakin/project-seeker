@@ -1,5 +1,7 @@
 package ru.homyakin.seeker.game.item.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 import ru.homyakin.seeker.game.personage.models.PersonageSlot;
 import ru.homyakin.seeker.locale.Language;
 import ru.homyakin.seeker.locale.Localized;
@@ -9,6 +11,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
+@JsonIgnoreProperties("progressionVersion")
 public record ItemObject(
     String code,
     Set<PersonageSlot> slots,
@@ -21,7 +24,6 @@ public record ItemObject(
     int speed,
     int baseThreat,
     int impact,
-    ItemProgressionVersion progressionVersion,
     Map<Language, ItemObjectLocale> locales
 ) implements Localized<ItemObjectLocale> {
     public ItemObject(
@@ -49,7 +51,6 @@ public record ItemObject(
             speed,
             baseThreat,
             0,
-            ItemProgressionVersion.LEGACY,
             locales
         );
     }
@@ -60,7 +61,6 @@ public record ItemObject(
         if (impact < 0) {
             throw new IllegalArgumentException("Impact contribution must be non-negative: " + impact);
         }
-        progressionVersion = progressionVersion == null ? ItemProgressionVersion.LEGACY : progressionVersion;
     }
 
 }

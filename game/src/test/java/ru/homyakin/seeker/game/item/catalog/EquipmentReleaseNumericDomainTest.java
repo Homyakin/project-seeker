@@ -9,11 +9,11 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
-import ru.homyakin.seeker.game.battle.BattleTempoVersion;
 import ru.homyakin.seeker.game.battle.CombatRules;
 import ru.homyakin.seeker.game.battle.skill.scaling.NonNegativeRational;
 import ru.homyakin.seeker.game.battle.skill.scaling.ScalingSkillMath;
 import ru.homyakin.seeker.game.item.models.ImpactStrength;
+import ru.homyakin.seeker.game.personage.power.PowerDisplayService;
 import ru.homyakin.seeker.game.item.models.AttackType;
 import ru.homyakin.seeker.game.item.models.DefenseType;
 import ru.homyakin.seeker.game.item.models.Item;
@@ -23,21 +23,19 @@ import ru.homyakin.seeker.game.item.storm.ItemProgression;
 import ru.homyakin.seeker.game.item.storm.StormEnhanceConfig;
 import ru.homyakin.seeker.game.item.storm.StormEnhanceTechnicalLimit;
 import ru.homyakin.seeker.game.personage.models.PersonageSlot;
-import ru.homyakin.seeker.game.personage.power.PowerDisplayVersion;
 
 /** Bounds only the selected equipment release, not arbitrary NPCs, effects or persisted out-of-range levels. */
 class EquipmentReleaseNumericDomainTest {
-    private static final List<ItemObject> OBJECTS = Stream.of(
-        EquipmentCatalogVersion.SCALING_V4, EquipmentCatalogVersion.SCALING_V5
-    ).map(EquipmentCatalogLoader::loadValidated)
-        .flatMap(catalog -> Stream.concat(catalog.itemObjects().stream(), catalog.defaultItems().stream()))
-        .toList();
+    private static final LoadedEquipmentCatalog CATALOG = EquipmentCatalogLoader.loadValidated();
+    private static final List<ItemObject> OBJECTS = Stream.concat(
+        CATALOG.itemObjects().stream(), CATALOG.defaultItems().stream()
+    ).toList();
     private static final int MAX_LEVEL = 75;
 
-    @ParameterizedTest(name = "All 70 objects of each V4/V5 release are readable and monotone at +{0}")
+    @ParameterizedTest(name = "All 70 equipment objects are readable and monotone at +{0}")
     @MethodSource("levels")
     void everyObjectHasReadableMonotoneStatesThroughoutTheSupportedRange(int level) {
-        Assertions.assertEquals(140, OBJECTS.size());
+        Assertions.assertEquals(70, OBJECTS.size());
         for (final var object : OBJECTS) {
             final var item = item(object, level);
             final var previous = item(object, Math.max(0, level - 1));
@@ -124,11 +122,11 @@ class EquipmentReleaseNumericDomainTest {
         final double maximumDamagePerTime = CombatRules.cappedTurnFrequency(Math.toIntExact(envelope.speed()))
             * (1 + envelope.critChance() / 100.0 * (envelope.critMultiplier() - 1)) * envelope.attack();
         final double maximumDisplayedPower = maximumLivingHealth * maximumDamagePerTime
-            * PowerDisplayVersion.REFERENCE_V1_SCALE;
+            * PowerDisplayService.DISPLAY_SCALE;
         Assertions.assertTrue(Double.isFinite(maximumDisplayedPower));
         Assertions.assertTrue(maximumDisplayedPower >= 0 && maximumDisplayedPower < Integer.MAX_VALUE);
 
-        // These are equipment-only intermediate bounds, including the V2 Berserk bonus but no external effects.
+        // These are equipment-only intermediate bounds, including the Berserk bonus but no external effects.
         final long berserkAttack = envelope.attack() + (envelope.attack() * 30 + 79) / 80 + AttackType.values().length;
         final long maximumCritical = (long) Math.ceil(berserkAttack * envelope.critMultiplier());
         final long maximumSkillRaw = (berserkAttack * 30 + 11) / 12;
@@ -138,10 +136,10 @@ class EquipmentReleaseNumericDomainTest {
         final long maximumHeal = (envelope.health() * 30 + 200) / 400;
         Assertions.assertTrue(maximumCritical + maximumCritical / 10 < Integer.MAX_VALUE);
         Assertions.assertTrue(maximumPacketWithSpread < Integer.MAX_VALUE);
-        final int pacedNormal = Assertions.assertDoesNotThrow(() -> BattleTempoVersion.ACCELERATED_V1.scaleDamage(
+        final int pacedNormal = Assertions.assertDoesNotThrow(() -> CombatRules.scaleDamage(
             Math.toIntExact(maximumCritical + maximumCritical / 10)
         ));
-        final int pacedSkill = Assertions.assertDoesNotThrow(() -> BattleTempoVersion.ACCELERATED_V1.scaleDamage(
+        final int pacedSkill = Assertions.assertDoesNotThrow(() -> CombatRules.scaleDamage(
             Math.toIntExact(maximumPacketWithSpread)
         ));
         Assertions.assertTrue(pacedNormal >= maximumCritical && pacedNormal < Integer.MAX_VALUE);
@@ -174,7 +172,7 @@ class EquipmentReleaseNumericDomainTest {
             );
             Assertions.assertTrue(maximumDelay >= 0 && maximumDelay <= 600);
         }
-        System.out.println("SCALING_V4/V5 equipment numeric domain +0..+75: " + upper
+        System.out.println("Equipment numeric domain +0..+75: " + upper
             + "; skill points 0..28; THORNS health basis <=18225; equipment-only maximum SELF_HEAL <=456");
     }
 

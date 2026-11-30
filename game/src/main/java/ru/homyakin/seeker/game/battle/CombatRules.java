@@ -12,6 +12,7 @@ public final class CombatRules {
     public static final double BASE_CRIT_MULTIPLIER = 1.2;
     public static final int INITIATIVE_THRESHOLD = 1000;
     public static final double DEFENSE_SCALE = 500;
+    public static final double DAMAGE_MULTIPLIER = 7.0 / 4;
     private static final NonNegativeRational EXACT_DEFENSE_SCALE = NonNegativeRational.of(500);
 
     private static final Map<DefenseType, Map<AttackType, NonNegativeRational>> DAMAGE_MATRIX = Map.of(
@@ -42,6 +43,14 @@ public final class CombatRules {
     );
 
     private CombatRules() {
+    }
+
+    /** Applies the battle-wide multiplier after variance, before the remaining-health cap. */
+    public static int scaleDamage(int damage) {
+        if (damage < 0) {
+            throw new IllegalArgumentException("Damage must be non-negative");
+        }
+        return Math.toIntExact((Math.multiplyExact((long) damage, 7) + 2) / 4);
     }
 
     public static double defenseWeight(DefenseType defenseType, AttackType attackType) {

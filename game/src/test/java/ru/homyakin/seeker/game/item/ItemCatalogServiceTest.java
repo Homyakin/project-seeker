@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
-import ru.homyakin.seeker.game.item.catalog.EquipmentCatalogVersion;
 import ru.homyakin.seeker.game.item.catalog.ItemModifiersToml;
 import ru.homyakin.seeker.game.item.catalog.ItemObjectsToml;
 import ru.homyakin.seeker.game.item.database.ItemCatalogLifecycleDao;
@@ -32,20 +31,19 @@ class ItemCatalogServiceTest {
     void stageReleaseKeepsPreviousCatalogAvailableAndStagesNewRows() {
         final var previousItemCodes = previousItemCodes();
         final var previousModifierCodes = previousModifierCodes();
-        Mockito.when(lifecycleDao.registerStagedIfMissing(EquipmentCatalogVersion.SCALING_V1)).thenReturn(true);
+        Mockito.when(lifecycleDao.registerStagedIfMissing()).thenReturn(true);
         Mockito.when(lifecycleDao.getCatalogBackupState()).thenReturn(new CatalogBackupState(40, 11, 40, 11));
 
         service.stageRelease(
-            EquipmentCatalogVersion.SCALING_V1,
             previousItemObjects(),
             previousModifiers()
         );
 
         final var itemAvailability = capturedItemAvailability();
         final var modifierAvailability = capturedModifierAvailability();
-        Assertions.assertEquals(62, itemAvailability.size());
+        Assertions.assertEquals(63, itemAvailability.size());
         Assertions.assertEquals(40, itemAvailability.values().stream().filter(Boolean::booleanValue).count());
-        Assertions.assertEquals(22, itemAvailability.values().stream().filter(value -> !value).count());
+        Assertions.assertEquals(23, itemAvailability.values().stream().filter(value -> !value).count());
         Assertions.assertTrue(previousItemCodes.stream().allMatch(itemAvailability::get));
         Assertions.assertEquals(15, modifierAvailability.size());
         Assertions.assertEquals(11, modifierAvailability.values().stream().filter(Boolean::booleanValue).count());
@@ -57,24 +55,23 @@ class ItemCatalogServiceTest {
 
     @Test
     void activateReleaseEnablesOnlyCompleteRelease() {
-        Mockito.when(lifecycleDao.activateIfStaged(EquipmentCatalogVersion.SCALING_V1)).thenReturn(true);
+        Mockito.when(lifecycleDao.activateIfStaged()).thenReturn(true);
 
-        service.activateRelease(EquipmentCatalogVersion.SCALING_V1);
+        service.activateRelease();
 
         final var itemCodes = captureEnabledItemCodes();
         final var modifierCodes = captureEnabledModifierCodes();
-        Assertions.assertEquals(62, itemCodes.size());
+        Assertions.assertEquals(63, itemCodes.size());
         Assertions.assertEquals(15, modifierCodes.size());
         Assertions.assertTrue(itemCodes.containsAll(previousItemCodes()));
         Assertions.assertTrue(modifierCodes.containsAll(previousModifierCodes()));
-        Mockito.verify(lifecycleDao).activateIfStaged(EquipmentCatalogVersion.SCALING_V1);
+        Mockito.verify(lifecycleDao).activateIfStaged();
         Mockito.verifyNoMoreInteractions(itemObjectDao, itemModifierDao, lifecycleDao);
     }
 
     @Test
     void repeatedStagePreservesPersistedAvailability() {
         service.stageRelease(
-            EquipmentCatalogVersion.SCALING_V1,
             previousItemObjects(),
             previousModifiers()
         );
@@ -85,10 +82,9 @@ class ItemCatalogServiceTest {
 
     @Test
     void activeReleaseStaysActiveWhenApplicationRestarts() {
-        Mockito.when(lifecycleDao.isActive(EquipmentCatalogVersion.SCALING_V1)).thenReturn(true);
+        Mockito.when(lifecycleDao.isActive()).thenReturn(true);
 
         service.stageRelease(
-            EquipmentCatalogVersion.SCALING_V1,
             previousItemObjects(),
             previousModifiers()
         );
@@ -101,10 +97,10 @@ class ItemCatalogServiceTest {
 
     @Test
     void repeatedActivationPreservesLaterRetirements() {
-        service.activateRelease(EquipmentCatalogVersion.SCALING_V1);
+        service.activateRelease();
 
         Mockito.verifyNoInteractions(itemObjectDao, itemModifierDao);
-        Mockito.verify(lifecycleDao).activateIfStaged(EquipmentCatalogVersion.SCALING_V1);
+        Mockito.verify(lifecycleDao).activateIfStaged();
     }
 
     @Test
@@ -115,7 +111,6 @@ class ItemCatalogServiceTest {
         Assertions.assertThrows(
             IllegalArgumentException.class,
             () -> service.stageRelease(
-                EquipmentCatalogVersion.SCALING_V1,
                 List.of(unknownObject),
                 previousModifiers()
             )
@@ -126,20 +121,19 @@ class ItemCatalogServiceTest {
 
     @Test
     void firstStageSnapshotsPreviousCatalogWhenMigrationRanOnEmptyDatabase() {
-        Mockito.when(lifecycleDao.registerStagedIfMissing(EquipmentCatalogVersion.SCALING_V1)).thenReturn(true);
+        Mockito.when(lifecycleDao.registerStagedIfMissing()).thenReturn(true);
         Mockito.when(lifecycleDao.getCatalogBackupState()).thenReturn(new CatalogBackupState(0, 0, 0, 0));
         Mockito.when(lifecycleDao.snapshotItemObjects()).thenReturn(40);
         Mockito.when(lifecycleDao.snapshotItemModifiers()).thenReturn(11);
 
         service.stageRelease(
-            EquipmentCatalogVersion.SCALING_V1,
             previousItemObjects(),
             previousModifiers()
         );
 
         final var itemCaptor = ArgumentCaptor.forClass(ItemObject.class);
-        Mockito.verify(itemObjectDao, Mockito.times(102)).save(itemCaptor.capture(), Mockito.anyBoolean());
-        Assertions.assertEquals(previousItemCodes(), itemCaptor.getAllValues().subList(0, 40).stream()
+        Mockito.verify(itemObjectDao, Mockito.times(40)).saveBootstrap(itemCaptor.capture());
+        Assertions.assertEquals(previousItemCodes(), itemCaptor.getAllValues().stream()
             .map(ItemObject::code)
             .collect(Collectors.toUnmodifiableSet()));
         final var modifierCaptor = ArgumentCaptor.forClass(Modifier.class);
@@ -153,13 +147,12 @@ class ItemCatalogServiceTest {
 
     @Test
     void firstStageRejectsPartialRollbackBaseline() {
-        Mockito.when(lifecycleDao.registerStagedIfMissing(EquipmentCatalogVersion.SCALING_V1)).thenReturn(true);
+        Mockito.when(lifecycleDao.registerStagedIfMissing()).thenReturn(true);
         Mockito.when(lifecycleDao.getCatalogBackupState()).thenReturn(new CatalogBackupState(0, 11, 0, 11));
 
         Assertions.assertThrows(
             IllegalStateException.class,
             () -> service.stageRelease(
-                EquipmentCatalogVersion.SCALING_V1,
                 previousItemObjects(),
                 previousModifiers()
             )
@@ -171,7 +164,7 @@ class ItemCatalogServiceTest {
     private Map<String, Boolean> capturedItemAvailability() {
         final var itemCaptor = ArgumentCaptor.forClass(ItemObject.class);
         final var availabilityCaptor = ArgumentCaptor.forClass(Boolean.class);
-        Mockito.verify(itemObjectDao, Mockito.times(62)).save(itemCaptor.capture(), availabilityCaptor.capture());
+        Mockito.verify(itemObjectDao, Mockito.times(63)).save(itemCaptor.capture(), availabilityCaptor.capture());
         return zip(
             itemCaptor.getAllValues().stream().map(ItemObject::code).toList(),
             availabilityCaptor.getAllValues()
@@ -224,11 +217,11 @@ class ItemCatalogServiceTest {
     }
 
     private static List<ItemObject> previousItemObjects() {
-        return load("game-data/item_objects_catalog.toml", ItemObjectsToml::load).itemObjects();
+        return load("game-data/bootstrap/item_objects.toml", ItemObjectsToml::load).itemObjects();
     }
 
     private static List<Modifier> previousModifiers() {
-        return load("game-data/item_modifiers_catalog.toml", ItemModifiersToml::load).modifiers();
+        return load("game-data/bootstrap/item_modifiers.toml", ItemModifiersToml::load).modifiers();
     }
 
     private static <T> T load(String path, Function<InputStream, T> loader) {

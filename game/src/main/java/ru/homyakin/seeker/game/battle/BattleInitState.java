@@ -1,21 +1,13 @@
 package ru.homyakin.seeker.game.battle;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+@JsonIgnoreProperties("tempoVersion")
 public record BattleInitState(
     List<BattleLineInitSnapshot> lines,
-    Map<UUID, BattlePersonageInitSnapshot> personagesById,
-    BattleTempoVersion tempoVersion
+    Map<UUID, BattlePersonageInitSnapshot> personagesById
 ) {
-    public BattleInitState {
-        if (tempoVersion == null) {
-            tempoVersion = BattleTempoVersion.BASELINE_V1;
-        }
-    }
-
-    public BattleInitState(List<BattleLineInitSnapshot> lines, Map<UUID, BattlePersonageInitSnapshot> personagesById) {
-        this(lines, personagesById, BattleTempoVersion.BASELINE_V1);
-    }
 }

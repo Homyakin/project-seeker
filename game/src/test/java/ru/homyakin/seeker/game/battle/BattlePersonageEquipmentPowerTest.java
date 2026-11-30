@@ -10,7 +10,6 @@ import java.util.Set;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import ru.homyakin.seeker.game.battle.skill.active_impl.ActiveEnum;
-import ru.homyakin.seeker.game.battle.skill.scaling.SkillFormulaVersion;
 import ru.homyakin.seeker.game.battle.targeting.TargetingTactic;
 import ru.homyakin.seeker.game.effect.Effect;
 import ru.homyakin.seeker.game.effect.EffectCharacteristic;
@@ -20,7 +19,6 @@ import ru.homyakin.seeker.game.item.models.Item;
 import ru.homyakin.seeker.game.item.models.ItemAttack;
 import ru.homyakin.seeker.game.item.models.ItemDefense;
 import ru.homyakin.seeker.game.item.models.ItemObject;
-import ru.homyakin.seeker.game.item.models.ItemProgressionVersion;
 import ru.homyakin.seeker.game.item.models.ItemRarity;
 import ru.homyakin.seeker.game.personage.models.PersonageSlot;
 import ru.homyakin.seeker.game.personage.models.effect.PersonageEffect;
@@ -53,10 +51,10 @@ class BattlePersonageEquipmentPowerTest {
     void permanentEnhancementIsIncludedButSkillsPositionAndTacticAreNot() {
         final var base = item(20, 5);
         final var enhanced = new Item(base.object(), base.modifier(), base.rarity(), 60);
-        final var front = BattlePersonage.forScalingSkillsV3Combat(
+        final var front = BattlePersonage.forCombat(
             List.of(enhanced), Position.FRONT, Map.of(), Optional.empty()
         );
-        final var backWithSkill = BattlePersonage.forScalingSkillsV3Combat(
+        final var backWithSkill = BattlePersonage.forCombat(
             List.of(enhanced), Position.BACK, Map.of(ActiveEnum.BERSERK, 4), Optional.empty()
         );
         backWithSkill.setTargetingTactic(TargetingTactic.EXECUTIONER);
@@ -81,7 +79,7 @@ class BattlePersonageEquipmentPowerTest {
         ));
         final var plain = new BattlePersonage(items, Position.FRONT);
         final var changed = new BattlePersonage(
-            items, Position.BACK, Map.of(), effects, NOW, Optional.empty(), SkillFormulaVersion.SCALING_SKILLS_V3
+            items, Position.BACK, Map.of(), effects, NOW, Optional.empty()
         );
         Assertions.assertEquals(1_500, changed.maxHealth());
         Assertions.assertEquals(120, changed.slotOneAttackSum());
@@ -104,11 +102,11 @@ class BattlePersonageEquipmentPowerTest {
             final var historical = Assertions.assertDoesNotThrow(
                 () -> new BattlePersonage(List.of(outsideDomain), Position.FRONT)
             );
-            Assertions.assertDoesNotThrow(historical::legacyPower);
+            Assertions.assertDoesNotThrow(historical::combatAssessment);
             Assertions.assertThrows(IllegalArgumentException.class, historical::equipmentPowerUnscaled);
             final var current = Assertions.assertDoesNotThrow(() -> BattlePersonage.forCombat(
                 List.of(outsideDomain), Position.FRONT, PersonageEffects.EMPTY,
-                Optional.empty(), SkillFormulaVersion.SCALING_SKILLS_V3
+                Optional.empty()
             ));
             Assertions.assertThrows(IllegalArgumentException.class, current::equipmentPowerUnscaled);
         }
@@ -134,7 +132,7 @@ class BattlePersonageEquipmentPowerTest {
         return new Item(new ItemObject(
             null, Set.of(PersonageSlot.MAIN_HAND), List.of(new ItemAttack(AttackType.SLASH, 1, 1, 100)),
             Optional.of(new ItemDefense(DefenseType.PLATE, 100)),
-            1_000, critChance, dodgeChance, 0.3, 500, 10, 0, ItemProgressionVersion.V1, Map.of()
+            1_000, critChance, dodgeChance, 0.3, 500, 10, 0, Map.of()
         ), Optional.empty(), ItemRarity.COMMON, 0);
     }
 }

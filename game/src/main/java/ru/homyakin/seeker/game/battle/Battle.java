@@ -1,7 +1,5 @@
 package ru.homyakin.seeker.game.battle;
 
-import ru.homyakin.seeker.utils.RandomUtils;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -29,15 +27,7 @@ public class Battle {
     }
 
     public BattleResult process(List<BattlePersonage> firstTeam, List<BattlePersonage> secondTeam) {
-        return process(firstTeam, secondTeam, Integer.MAX_VALUE, BattleTempoVersion.BASELINE_V1);
-    }
-
-    public BattleResult process(
-        List<BattlePersonage> firstTeam,
-        List<BattlePersonage> secondTeam,
-        BattleTempoVersion tempoVersion
-    ) {
-        return process(firstTeam, secondTeam, Integer.MAX_VALUE, tempoVersion);
+        return process(firstTeam, secondTeam, Integer.MAX_VALUE);
     }
 
     public BattleResult process(
@@ -45,19 +35,10 @@ public class Battle {
         List<BattlePersonage> secondTeam,
         int maxRounds
     ) {
-        return process(firstTeam, secondTeam, maxRounds, BattleTempoVersion.BASELINE_V1);
-    }
-
-    public BattleResult process(
-        List<BattlePersonage> firstTeam,
-        List<BattlePersonage> secondTeam,
-        int maxRounds,
-        BattleTempoVersion tempoVersion
-    ) {
         if (maxRounds <= 0) {
             throw new IllegalArgumentException("maxRounds must be positive");
         }
-        final var battleMap = new BattleContext(firstTeam, secondTeam, random, tempoVersion);
+        final var battleMap = new BattleContext(firstTeam, secondTeam, random);
         final var initState = captureInitState(battleMap, firstTeam, secondTeam);
         final var actionLog = new BattleActionLog();
 
@@ -84,9 +65,7 @@ public class Battle {
                 }
             }
 
-            final var orderedMovers = battleMap.usesScalingSkillOrder()
-                ? random.shuffle("turn-order:" + rounds, movers)
-                : RandomUtils.shuffle(movers);
+            final var orderedMovers = random.shuffle("turn-order:" + rounds, movers);
             for (final var mover : orderedMovers) {
                 if (mover.enemyAliveTeam().isEmpty()) {
                     break;
@@ -151,6 +130,6 @@ public class Battle {
                 )
             )
         );
-        return new BattleInitState(List.copyOf(lineSnapshots), Map.copyOf(personagesById), battleContext.tempoVersion());
+        return new BattleInitState(List.copyOf(lineSnapshots), Map.copyOf(personagesById));
     }
 }

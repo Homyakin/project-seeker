@@ -9,12 +9,11 @@ import java.util.Set;
 import java.util.UUID;
 import ru.homyakin.seeker.game.battle.skill.active_impl.ActiveEnum;
 
-/** Runtime state for the explicitly versioned scalable skills of one combatant. */
+/** Runtime state for the proportional skills of one combatant. */
 public final class ScalingSkillBook {
     private static final int MAX_POINTS = 8;
 
     private final Map<ActiveEnum, Integer> points = new EnumMap<>(ActiveEnum.class);
-    private final Map<ActiveEnum, SkillFormulaVersion> versions = new EnumMap<>(ActiveEnum.class);
     private final Map<ActiveEnum, Integer> cooldowns = new EnumMap<>(ActiveEnum.class);
     private final Set<ActiveEnum> highCooldownNext = EnumSet.noneOf(ActiveEnum.class);
     private boolean berserkActivated;
@@ -24,13 +23,6 @@ public final class ScalingSkillBook {
     private int penetrationFollowUpsRemaining;
 
     public ScalingSkillBook(Map<ActiveEnum, Integer> skillPoints) {
-        this(skillPoints, defaultVersions(skillPoints));
-    }
-
-    public ScalingSkillBook(
-        Map<ActiveEnum, Integer> skillPoints,
-        Map<ActiveEnum, SkillFormulaVersion> skillVersions
-    ) {
         for (final var entry : skillPoints.entrySet()) {
             if (entry.getKey() == null) {
                 throw new IllegalArgumentException("skill must be specified");
@@ -40,23 +32,8 @@ public final class ScalingSkillBook {
             }
             if (entry.getValue() > 0) {
                 points.put(entry.getKey(), Math.min(MAX_POINTS, entry.getValue()));
-                final var version = skillVersions.get(entry.getKey());
-                if (version == null || !version.isScaling()) {
-                    throw new IllegalArgumentException(
-                        "Scaling formula version must be specified for " + entry.getKey()
-                    );
-                }
-                versions.put(entry.getKey(), version);
             }
         }
-    }
-
-    private static Map<ActiveEnum, SkillFormulaVersion> defaultVersions(Map<ActiveEnum, Integer> skillPoints) {
-        final var result = new EnumMap<ActiveEnum, SkillFormulaVersion>(ActiveEnum.class);
-        for (final var skill : skillPoints.keySet()) {
-            result.put(skill, SkillFormulaVersion.SCALING_SKILLS_V1);
-        }
-        return result;
     }
 
     public boolean has(ActiveEnum skill) {
@@ -65,14 +42,6 @@ public final class ScalingSkillBook {
 
     public int points(ActiveEnum skill) {
         return points.getOrDefault(skill, 0);
-    }
-
-    public SkillFormulaVersion version(ActiveEnum skill) {
-        final var version = versions.get(skill);
-        if (version == null) {
-            throw new IllegalArgumentException("skill is not present: " + skill);
-        }
-        return version;
     }
 
     public boolean ready(ActiveEnum skill) {

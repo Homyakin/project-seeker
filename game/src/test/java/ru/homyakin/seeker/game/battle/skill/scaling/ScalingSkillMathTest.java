@@ -31,8 +31,8 @@ class ScalingSkillMathTest {
         "5, 7000", "6, 8000", "7, 9000", "8, 10000",
         "9, 10000", "2147483647, 10000",
     })
-    void mapsV3HitAndRunPointsToExactChanceAndClampsTheEffectiveRange(int points, int expected) {
-        final int threshold = ScalingSkillMath.hitAndRunV3Chance(points);
+    void mapsHitAndRunPointsToExactChanceAndClampsTheEffectiveRange(int points, int expected) {
+        final int threshold = ScalingSkillMath.hitAndRunChance(points);
 
         Assertions.assertEquals(expected, threshold);
         if (threshold > 0) {

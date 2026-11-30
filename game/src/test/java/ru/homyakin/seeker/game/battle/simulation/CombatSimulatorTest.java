@@ -232,7 +232,7 @@ class CombatSimulatorTest {
     }
 
     private static BattlePersonage scalingPersonage() {
-        return BattlePersonage.forScalingSkills(
+        return BattlePersonage.forCombat(
             List.of(
                 DefaultItems.MAIN_FIST,
                 DefaultItems.OFF_FIST,

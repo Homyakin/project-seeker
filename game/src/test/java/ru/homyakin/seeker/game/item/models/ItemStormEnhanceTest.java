@@ -9,12 +9,12 @@ import ru.homyakin.seeker.game.battle.skill.active_impl.ActiveEnum;
 public class ItemStormEnhanceTest {
 
     @Test
-    void Given_EnhanceLevel_When_VisibleCharacteristics_Then_AppliesFivePercentPerLevel() {
+    void Given_EnhanceLevel_When_VisibleCharacteristics_Then_AppliesCumulativeBaseSixtieths() {
         final var item = baseItem(100, 50, 20, 2);
 
-        Assertions.assertEquals(110, item.health());
-        Assertions.assertEquals(55, item.itemAttacks().getFirst().attack());
-        Assertions.assertEquals(22, item.itemDefense().orElseThrow().defense());
+        Assertions.assertEquals(103, item.health());
+        Assertions.assertEquals(52, item.itemAttacks().getFirst().attack());
+        Assertions.assertEquals(21, item.itemDefense().orElseThrow().defense());
     }
 
     @Test

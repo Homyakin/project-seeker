@@ -9,7 +9,7 @@ import ru.homyakin.seeker.locale.Language;
 import ru.homyakin.seeker.locale.WordForm;
 
 class ItemObjectRevisionPolicyTest {
-    private final ItemObject sword = EquipmentCatalogLoader.loadValidated(EquipmentCatalogVersion.SCALING_V1)
+    private final ItemObject sword = EquipmentCatalogLoader.loadValidated()
         .itemObjects()
         .stream()
         .filter(item -> item.code().equals("sword"))
@@ -47,7 +47,7 @@ class ItemObjectRevisionPolicyTest {
             sword.speed(),
             sword.baseThreat(),
             sword.impact(),
-            sword.progressionVersion(),
+
             sword.locales()
         );
 
@@ -74,7 +74,7 @@ class ItemObjectRevisionPolicyTest {
             source.speed(),
             source.baseThreat(),
             source.impact(),
-            source.progressionVersion(),
+
             locales
         );
     }

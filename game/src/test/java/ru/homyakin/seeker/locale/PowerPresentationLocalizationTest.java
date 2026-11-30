@@ -1,6 +1,5 @@
 package ru.homyakin.seeker.locale;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -45,11 +44,6 @@ class PowerPresentationLocalizationTest {
     }
 
     @Test
-    void legacyPowerFormatterKeepsExistingScaleExplicitly() {
-        assertEquals(123, LocaleUtils.legacyPowerForDisplay(12_345));
-    }
-
-    @Test
     void profileUsesSinglePowerTermAndApproximationNoteInRussianAndSpanish() {
         final var personage = personage();
         final var characteristics = new Characteristics(1_000, 100, 50);
@@ -71,9 +65,9 @@ class PowerPresentationLocalizationTest {
             12_345
         );
 
-        assertTrue(russian.contains("Мощь: 123"));
+        assertTrue(russian.contains("Мощь: 12345"));
         assertTrue(russian.contains(RU_NOTE));
-        assertTrue(spanish.contains("Poder: 123"));
+        assertTrue(spanish.contains("Poder: 12345"));
         assertTrue(spanish.contains(ES_NOTE));
     }
 
@@ -123,7 +117,7 @@ class PowerPresentationLocalizationTest {
     }
 
     @Test
-    void preparedProfileAndBattleStatsShowFinalScaleWithoutLegacyDivision() {
+    void preparedProfileAndBattleStatsShowFinalScale() {
         final var profile = CommonLocalization.fullProfile(
             Language.RU, personage(), new CurrentEvents(List.of()), List.of(), new Characteristics(1_000, 100, 50), "1000"
         );

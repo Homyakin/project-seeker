@@ -23,7 +23,6 @@ public final class ItemObjectRevisionPolicy {
             || Double.compare(previous.critMultiplier(), replacement.critMultiplier()) != 0
             || previous.speed() != replacement.speed()
             || previous.baseThreat() != replacement.baseThreat()
-            || previous.impact() != replacement.impact()
-            || previous.progressionVersion() != replacement.progressionVersion();
+            || previous.impact() != replacement.impact();
     }
 }

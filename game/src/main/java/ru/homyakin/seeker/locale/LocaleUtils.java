@@ -68,10 +68,6 @@ public class LocaleUtils {
         return enabled ? Icons.ENABLED : Icons.DISABLED;
     }
 
-    public static int legacyPowerForDisplay(int power) {
-        return power / 100;
-    }
-
     public static String personageNameWithBadge(PersonageLastOnline personage) {
         return personageNameWithBadge(personage.badge(), personage.tag(), personage.name());
     }

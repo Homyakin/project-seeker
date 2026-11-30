@@ -54,13 +54,10 @@ import ru.homyakin.seeker.game.badge.action.PersonageBadgeService;
 import ru.homyakin.seeker.game.battle.Battle;
 import ru.homyakin.seeker.game.battle.BattlePersonage;
 import ru.homyakin.seeker.game.battle.BattleResult;
-import ru.homyakin.seeker.game.battle.BattleTempoVersion;
 import ru.homyakin.seeker.game.battle.BattleVisualizerConfig;
 import ru.homyakin.seeker.game.battle.EventBattleLogService;
-import ru.homyakin.seeker.game.battle.PlayerCombatConfig;
 import ru.homyakin.seeker.game.battle.Position;
 import ru.homyakin.seeker.game.battle.infra.database.EventBattleLogDao;
-import ru.homyakin.seeker.game.battle.skill.scaling.SkillFormulaVersion;
 import ru.homyakin.seeker.game.battle.targeting.TargetingTactic;
 import ru.homyakin.seeker.game.event.anomaly.action.AnomalyBattleService;
 import ru.homyakin.seeker.game.event.anomaly.action.AnomalyService;
@@ -84,7 +81,6 @@ import ru.homyakin.seeker.game.event.service.GroupEventService;
 import ru.homyakin.seeker.game.group.action.GetGroup;
 import ru.homyakin.seeker.game.item.ItemService;
 import ru.homyakin.seeker.game.item.catalog.EquipmentCatalogLoader;
-import ru.homyakin.seeker.game.item.catalog.EquipmentCatalogVersion;
 import ru.homyakin.seeker.game.item.database.ItemObjectDao;
 import ru.homyakin.seeker.game.item.loadout.action.EquipmentLoadoutService;
 import ru.homyakin.seeker.game.item.loadout.entity.ResolvedCombatGear;
@@ -147,7 +143,7 @@ class AnomalyCompletionPostgresIntegrationTest {
                 liquibase.update(new Contexts(), new LabelExpression());
             }
         }
-        sword = EquipmentCatalogLoader.loadValidated(EquipmentCatalogVersion.SCALING_V5).itemObjects()
+        sword = EquipmentCatalogLoader.loadValidated().itemObjects()
             .stream().filter(object -> object.code().equals("sword")).findFirst().orElseThrow();
         jdbc.update("INSERT INTO badge (code, locale) VALUES ('standard', '{}') ON CONFLICT (code) DO NOTHING");
         new ItemObjectDao(dataSource(true), json).save(sword, false);
@@ -889,7 +885,7 @@ class AnomalyCompletionPostgresIntegrationTest {
         context.registerBean(AnomalyPostgresDao.class, () -> anomaly);
         context.registerBean(EventConfig.class, () -> new EventConfig(Duration.ofHours(1), 1));
         context.registerBean(AnomalyConfig.class, AnomalyCompletionPostgresIntegrationTest::anomalyConfig);
-        context.registerBean(PlayerCombatConfig.class, AnomalyCompletionPostgresIntegrationTest::combatConfig);
+
         context.registerBean(LockService.class, InMemoryLockService::new);
         context.registerBean(EquipmentLoadoutService.class, () -> loadouts);
         context.registerBean(PersonageBadgeService.class, () -> Mockito.mock(PersonageBadgeService.class));
@@ -1093,13 +1089,6 @@ class AnomalyCompletionPostgresIntegrationTest {
         return new PersonageConfig(Duration.ofHours(8), INITIAL_MONEY, 100);
     }
 
-    private static PlayerCombatConfig combatConfig() {
-        final var result = new PlayerCombatConfig();
-        result.setVersion(SkillFormulaVersion.SCALING_SKILLS_V3);
-        result.setTempoVersion(BattleTempoVersion.ACCELERATED_V1);
-        return result;
-    }
-
     private static AnomalyConfig anomalyConfig() {
         final var config = Mockito.mock(AnomalyConfig.class);
         Mockito.when(config.partySize()).thenReturn(5);
@@ -1160,8 +1149,8 @@ class AnomalyCompletionPostgresIntegrationTest {
         }
 
         @Override
-        public BattleResult process(List<BattlePersonage> first, List<BattlePersonage> second, BattleTempoVersion tempo) {
-            final var actual = super.process(first, second, 200, tempo);
+        public BattleResult process(List<BattlePersonage> first, List<BattlePersonage> second) {
+            final var actual = super.process(first, second, 200);
             return new BattleResult(actual.initState(), actual.actionLog(), actual.rounds(), !victory, actual.personageStats());
         }
     }

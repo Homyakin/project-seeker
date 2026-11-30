@@ -10,19 +10,13 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 public class PowerDependencyGuardTest {
-    private static final Set<String> LEGACY_POWER_CONSUMERS = Set.of(
-        "ru/homyakin/seeker/game/event/anomaly/generator/AnomalySafePveGenerator.java",
-        "ru/homyakin/seeker/game/event/raid/generator/MaggeeseFlockGenerator.java",
-        "ru/homyakin/seeker/game/event/raid/generator/MyconidColonyGenerator.java",
-        "ru/homyakin/seeker/game/event/raid/generator/WolfPackGenerator.java",
-        "ru/homyakin/seeker/game/event/raid/generator/ZombieHordeGenerator.java",
-        "ru/homyakin/seeker/game/personage/power/PowerDisplayService.java",
-        "ru/homyakin/seeker/locale/battle/BattleLocalization.java"
+    private static final Set<String> ASSESSMENT_CONSUMERS = Set.of(
+        "ru/homyakin/seeker/game/event/anomaly/generator/AnomalySafePveGenerator.java"
     );
     private static final Set<String> DISPLAY_SERVICE_CONSUMERS = Set.of(
-        "ru/homyakin/seeker/game/item/catalog/EquipmentReleaseCoordinator.java",
         "ru/homyakin/seeker/game/personage/PersonageService.java",
         "ru/homyakin/seeker/game/personage/power/PowerDisplayService.java",
+        "ru/homyakin/seeker/game/personage/power/PowerDisplaySnapshot.java",
         "ru/homyakin/seeker/telegram/command/user/report/AnomalyReportExecutor.java",
         "ru/homyakin/seeker/telegram/command/user/report/RaidReportExecutor.java",
         "ru/homyakin/seeker/telegram/command/user/stats/BattleStatsMessageService.java",
@@ -30,18 +24,18 @@ public class PowerDependencyGuardTest {
     );
 
     @Test
-    public void onlyTemporaryConsumersCanUseLegacyPower() throws IOException {
+    public void onlyAnomaliesCanUseTheCombatAssessment() throws IOException {
         Assertions.assertEquals(
-            LEGACY_POWER_CONSUMERS,
-            filesContaining(".legacyPower(", "::legacyPower")
+            ASSESSMENT_CONSUMERS,
+            filesContaining(".combatAssessment(", "::combatAssessment")
         );
     }
 
     @Test
-    public void onlyTheVersionedPresentationScaleCanReadReferenceCalculator() throws IOException {
+    public void onlyThePresentationServiceCanReadReferenceCalculator() throws IOException {
         final var consumers = filesContaining("ReferencePowerCalculator");
         consumers.remove("ru/homyakin/seeker/game/personage/power/ReferencePowerCalculator.java");
-        Assertions.assertEquals(Set.of("ru/homyakin/seeker/game/personage/power/PowerDisplayVersion.java"), consumers);
+        Assertions.assertEquals(Set.of("ru/homyakin/seeker/game/personage/power/PowerDisplayService.java"), consumers);
     }
 
     @Test
@@ -74,18 +68,12 @@ public class PowerDependencyGuardTest {
     }
 
     @Test
-    public void referenceDisplayServiceHasOnlyPresentationAndActivationReadinessConsumers() throws IOException {
+    public void displayServiceHasOnlyPresentationConsumers() throws IOException {
         Assertions.assertEquals(DISPLAY_SERVICE_CONSUMERS, filesContaining("PowerDisplayService"));
-        Assertions.assertEquals(Set.of(
-            "ru/homyakin/seeker/game/item/catalog/EquipmentReleaseCoordinator.java",
-            "ru/homyakin/seeker/game/personage/power/PowerDisplayService.java",
-            "ru/homyakin/seeker/game/personage/power/PowerDisplaySnapshot.java",
-            "ru/homyakin/seeker/game/personage/power/PowerDisplayVersion.java"
-        ), filesContaining("PowerDisplayVersion"));
+        Assertions.assertEquals(Set.of(), filesContaining("PowerDisplayVersion"));
         final var coordinator = Files.readString(sourceRoot().resolve(
             "ru/homyakin/seeker/game/item/catalog/EquipmentReleaseCoordinator.java"
         ));
-        Assertions.assertFalse(coordinator.contains("referenceValue("));
         Assertions.assertFalse(coordinator.contains("ReferencePowerCalculator"));
         Assertions.assertFalse(coordinator.contains("powerDisplayService.value("));
         Assertions.assertFalse(coordinator.contains("battleReportValue("));
@@ -94,17 +82,18 @@ public class PowerDependencyGuardTest {
     @Test
     public void savedPowerIsReadOnlyByPersonalReportPresentation() throws IOException {
         Assertions.assertEquals(Set.of(
+            "ru/homyakin/seeker/locale/battle/BattleLocalization.java",
             "ru/homyakin/seeker/telegram/command/user/report/AnomalyReportExecutor.java",
             "ru/homyakin/seeker/telegram/command/user/report/RaidReportExecutor.java",
             "ru/homyakin/seeker/telegram/command/user/world_raid/UserWorldRaidReportExecutor.java"
         ), filesContaining(".displayedPower()"));
-        final var snapshotConsumers = filesContaining("PowerDisplaySnapshot");
         Assertions.assertEquals(Set.of(
             "ru/homyakin/seeker/game/battle/BattlePersonage.java",
             "ru/homyakin/seeker/game/battle/BattlePersonageStats.java",
             "ru/homyakin/seeker/game/personage/power/PowerDisplaySnapshot.java",
-            "ru/homyakin/seeker/game/personage/power/PowerDisplayService.java"
-        ), snapshotConsumers);
+            "ru/homyakin/seeker/game/personage/power/PowerDisplayService.java",
+            "ru/homyakin/seeker/locale/battle/BattleLocalization.java"
+        ), filesContaining("PowerDisplaySnapshot"));
     }
 
     @Test

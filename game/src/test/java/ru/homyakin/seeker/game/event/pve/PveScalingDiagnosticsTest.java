@@ -10,7 +10,7 @@ class PveScalingDiagnosticsTest {
     @Test
     void keepsImmutableDiagnosticParametersSeparateFromCalibrationAndEnemies() {
         final var parameters = new HashMap<>(Map.of("frontWeight", 1.5));
-        final var diagnostics = new PveScalingDiagnostics(PveTeamAssessment.VERSION, 10, parameters);
+        final var diagnostics = new PveScalingDiagnostics(10, parameters);
         parameters.put("frontWeight", 999.0);
 
         Assertions.assertEquals(Map.of("frontWeight", 1.5), diagnostics.parameters());
@@ -23,14 +23,12 @@ class PveScalingDiagnosticsTest {
     }
 
     @Test
-    void rejectsMissingVersionsAndNonFiniteOrNegativeDiagnosticValues() {
-        Assertions.assertThrows(NullPointerException.class, () -> new PveScalingDiagnostics(null, 0, Map.of()));
-        Assertions.assertThrows(IllegalArgumentException.class, () -> new PveScalingDiagnostics(" ", 0, Map.of()));
-        Assertions.assertThrows(NullPointerException.class, () -> new PveScalingDiagnostics("V1", 0, null));
+    void rejectsMissingParametersAndNonFiniteOrNegativeDiagnosticValues() {
+        Assertions.assertThrows(NullPointerException.class, () -> new PveScalingDiagnostics(0, null));
         for (final var value : new double[]{-1, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
-            Assertions.assertThrows(IllegalArgumentException.class, () -> new PveScalingDiagnostics("V1", value, Map.of()));
+            Assertions.assertThrows(IllegalArgumentException.class, () -> new PveScalingDiagnostics(value, Map.of()));
             Assertions.assertThrows(IllegalArgumentException.class, () ->
-                new PveScalingDiagnostics("V1", 0, Map.of("parameter", value)));
+                new PveScalingDiagnostics(0, Map.of("parameter", value)));
         }
     }
 }

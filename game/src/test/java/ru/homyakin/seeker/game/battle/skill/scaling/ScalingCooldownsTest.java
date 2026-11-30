@@ -10,9 +10,9 @@ import ru.homyakin.seeker.game.battle.skill.scaling.ScalingCooldowns.Phase;
 class ScalingCooldownsTest {
     @ParameterizedTest
     @CsvSource({"1", "2", "3", "4", "5", "6", "7", "8", "9", "2147483647"})
-    void mapsEveryPositiveV3HitAndRunRankToEightCompletedOwnTurns(int points) {
+    void mapsEveryPositiveHitAndRunRankToEightCompletedOwnTurns(int points) {
         assertSchedule(
-            ScalingCooldowns.hitAndRun(SkillFormulaVersion.SCALING_SKILLS_V3, points).orElseThrow(),
+            ScalingCooldowns.hitAndRun(points).orElseThrow(),
             8,
             8
         );
@@ -20,49 +20,11 @@ class ScalingCooldownsTest {
 
     @ParameterizedTest
     @CsvSource({"-2147483648", "-1", "0"})
-    void nonPositiveV3HitAndRunPointsHaveNoSchedule(int points) {
-        Assertions.assertTrue(ScalingCooldowns.hitAndRun(SkillFormulaVersion.SCALING_SKILLS_V3, points).isEmpty());
+    void nonPositiveHitAndRunPointsHaveNoSchedule(int points) {
+        Assertions.assertTrue(ScalingCooldowns.hitAndRun(points).isEmpty());
     }
 
-    @ParameterizedTest
-    @CsvSource({
-        "1, 11, 11",
-        "2, 10, 10",
-        "3, 9, 9",
-        "4, 8, 8",
-        "5, 7, 7",
-        "6, 6, 6",
-        "7, 5, 5",
-        "8, 4, 4",
-        "9, 4, 4",
-    })
-    void mapsV2HitAndRunCooldowns(int points, int first, int second) {
-        assertSchedule(
-            ScalingCooldowns.hitAndRun(SkillFormulaVersion.SCALING_SKILLS_V2, points).orElseThrow(),
-            first,
-            second
-        );
-    }
 
-    @ParameterizedTest
-    @CsvSource({
-        "1, 6, 6",
-        "2, 5, 5",
-        "3, 4, 5",
-        "4, 4, 4",
-        "5, 3, 4",
-        "6, 3, 3",
-        "7, 2, 3",
-        "8, 2, 2",
-        "9, 2, 2",
-    })
-    void preservesV1HitAndRunCooldowns(int points, int first, int second) {
-        assertSchedule(
-            ScalingCooldowns.hitAndRun(SkillFormulaVersion.SCALING_SKILLS_V1, points).orElseThrow(),
-            first,
-            second
-        );
-    }
 
     @ParameterizedTest
     @CsvSource({
@@ -83,7 +45,7 @@ class ScalingCooldownsTest {
     @Test
     void zeroPointsHaveNoCooldownSchedule() {
         Assertions.assertTrue(ScalingCooldowns.hitAndRun(0).isEmpty());
-        Assertions.assertTrue(ScalingCooldowns.hitAndRun(SkillFormulaVersion.SCALING_SKILLS_V2, 0).isEmpty());
+        Assertions.assertTrue(ScalingCooldowns.hitAndRun(0).isEmpty());
         Assertions.assertTrue(ScalingCooldowns.guardOrPenetration(-1).isEmpty());
     }
 

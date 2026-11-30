@@ -16,7 +16,7 @@ import ru.homyakin.seeker.game.battle.skill.active_impl.ActiveEnum;
 import ru.homyakin.seeker.game.battle.skill.scaling.NonNegativeRational;
 import ru.homyakin.seeker.game.battle.skill.scaling.ScalingCooldowns;
 import ru.homyakin.seeker.game.battle.skill.scaling.ScalingSkillMath;
-import ru.homyakin.seeker.game.battle.skill.scaling.SkillFormulaVersion;
+import ru.homyakin.seeker.game.battle.skill.SkillType;
 import ru.homyakin.seeker.game.item.models.AttackType;
 import ru.homyakin.seeker.game.item.models.DefenseType;
 import ru.homyakin.seeker.game.item.models.Item;
@@ -32,225 +32,126 @@ class BattleLocalizationTest {
     }
 
     @Test
-    void legacyDescriptionRemainsUnchanged() {
+    void fixedNpcSkillDescriptionUsesItsTemplate() {
         assertEquals(
-            "• Двойная атака (II, 3 оч.): "
-                + "После попадания с шансом 50% наносит 15 дополнительного урона",
-            BattleLocalization.skillDescription(Language.RU, ActiveEnum.DOUBLE_ATTACK, 3)
+            "• Двойная атака (II, 3 оч.): После попадания с шансом 50% наносит 15 дополнительного урона",
+            BattleLocalization.skillDescription(Language.RU, ActiveEnum.DOUBLE_ATTACK, 3, SkillType.FIXED)
         );
     }
 
     @Test
-    void generalGuardAndPenetrationHelpDoesNotPromiseAnotherVersionsRules() {
+    void generalHelpDescribesTheActualGuardAndPenetrationRules() {
         final var guard = BattleLocalization.skillGeneralDescription(Language.RU, ActiveEnum.GUARD);
         final var penetration = BattleLocalization.skillGeneralDescription(Language.RU, ActiveEnum.PENETRATION);
-
-        assertTrue(guard.contains("зависят от версии правил боя"));
-        assertTrue(penetration.contains("зависят от версии правил боя"));
-        assertFalse(guard.contains("соседнему"));
-        assertFalse(penetration.contains("любой живой цели"));
-        assertTrue(v1Description(ActiveEnum.GUARD, 4).contains("соседнему"));
-        assertTrue(v2Description(ActiveEnum.GUARD, 4).contains("ровно на одну линию позади"));
-        assertTrue(v1Description(ActiveEnum.PENETRATION, 4).contains("любой живой цели"));
-        assertTrue(v2Description(ActiveEnum.PENETRATION, 4).contains("ещё на 2 обычные попытки"));
+        assertTrue(guard.contains("ровно на одну линию позади"));
+        assertTrue(penetration.contains("ещё на две обычные попытки"));
+        assertFalse(guard.contains("версии"));
+        assertFalse(penetration.contains("версии"));
     }
 
     @Test
-    void allScalingVersionsShowExactEffectForEverySkillAndPoint() {
+    void allSkillsShowExactEffectsForEveryPoint() {
         assertEquals(15, ActiveEnum.values().length);
-        for (final var version : List.of(
-            SkillFormulaVersion.SCALING_SKILLS_V1,
-            SkillFormulaVersion.SCALING_SKILLS_V2,
-            SkillFormulaVersion.SCALING_SKILLS_V3
-        )) {
-            for (final var skill : ActiveEnum.values()) {
-                for (int points = 1; points <= 9; points++) {
-                    final var description = BattleLocalization.skillDescription(
-                        Language.RU,
-                        skill,
-                        points,
-                        version
-                    );
-                    assertFalse(description.contains("${"), version + " " + skill + " p=" + points);
-                    assertScalingValue(version, skill, points, description);
-                }
+        for (final var skill : ActiveEnum.values()) {
+            for (int points = 1; points <= 9; points++) {
+                final var description = BattleLocalization.skillDescription(Language.RU, skill, points);
+                assertFalse(description.contains("${"), skill + " p=" + points);
+                assertScalingValue(skill, points, description);
             }
         }
     }
 
     @Test
     void cooldownDescriptionsFollowCurrentSchedules() {
-        assertTrue(v2Description(ActiveEnum.HIT_AND_RUN, 3).contains("перезарядка: 9"));
-        assertTrue(v2Description(ActiveEnum.HIT_AND_RUN, 5).contains("перезарядка: 7"));
-        assertTrue(v2Description(ActiveEnum.HIT_AND_RUN, 7).contains("перезарядка: 5"));
-        assertFalse(v2Description(ActiveEnum.HIT_AND_RUN, 3).contains("↔"));
-        assertTrue(v1Description(ActiveEnum.HIT_AND_RUN, 3).contains("4↔5 (сначала 4)"));
-        assertTrue(v2Description(ActiveEnum.GUARD, 3).contains("5↔6 (сначала 5)"));
-        assertTrue(v2Description(ActiveEnum.GUARD, 5).contains("4↔5 (сначала 4)"));
-        assertTrue(v2Description(ActiveEnum.PENETRATION, 7).contains("3↔4 (сначала 3)"));
+        for (int points = 1; points <= 9; points++) {
+            assertTrue(description(ActiveEnum.HIT_AND_RUN, points).contains("перезарядка: 8"));
+        }
+        assertTrue(description(ActiveEnum.GUARD, 3).contains("5↔6 (сначала 5)"));
+        assertTrue(description(ActiveEnum.GUARD, 5).contains("4↔5 (сначала 4)"));
+        assertTrue(description(ActiveEnum.PENETRATION, 7).contains("3↔4 (сначала 3)"));
     }
 
     @Test
-    void ninthPointShowsEighthPointEffectAndExcessWarningForEverySkill() {
-        for (final var version : List.of(
-            SkillFormulaVersion.SCALING_SKILLS_V1,
-            SkillFormulaVersion.SCALING_SKILLS_V2,
-            SkillFormulaVersion.SCALING_SKILLS_V3
-        )) {
-            for (final var skill : ActiveEnum.values()) {
-                final var description = BattleLocalization.skillDescription(Language.RU, skill, 9, version);
-                assertScalingValue(version, skill, 8, description);
-                assertTrue(
-                    description.contains("Учитываются только 8 из 9 очков"),
-                    () -> version + " " + skill + " must warn about its ninth point"
-                );
-            }
+    void ninthPointShowsEighthPointEffectAndExcessWarning() {
+        for (final var skill : ActiveEnum.values()) {
+            final var text = description(skill, 9);
+            assertScalingValue(skill, 8, text);
+            assertTrue(text.contains("Учитываются только 8 из 9 очков"));
         }
     }
 
     @Test
-    void thirdVersionShowsMobileChanceAndInheritedPenetrationWithoutChangingHistoricalDescriptions() {
+    void mobileSkillExplainsChanceAndPenetrationExplainsFollowUps() {
         for (int points = 1; points <= 9; points++) {
-            final var mobile = v3Description(ActiveEnum.HIT_AND_RUN, points);
-            assertTrue(mobile.contains("с шансом " + ScalingSkillMath.hitAndRunV3Chance(points) / 100 + "%"));
+            final var mobile = description(ActiveEnum.HIT_AND_RUN, points);
+            assertTrue(mobile.contains("с шансом " + ScalingSkillMath.hitAndRunChance(points) / 100 + "%"));
             assertTrue(mobile.contains("один раз за собственный ход"));
             assertTrue(mobile.contains("дальностью +1"));
             assertTrue(mobile.contains("при неудачной проверке действует обычная дальность"));
             assertTrue(mobile.contains("без начала перезарядки"));
-            assertFalse(v2Description(ActiveEnum.HIT_AND_RUN, points).contains("с шансом"));
-
-            final var penetration = v3Description(ActiveEnum.PENETRATION, points);
-            assertEquals(v2Description(ActiveEnum.PENETRATION, points), penetration);
-            assertTrue(penetration.contains("ещё на 2 обычные попытки"));
+            assertTrue(description(ActiveEnum.PENETRATION, points).contains("ещё на 2 обычные попытки"));
         }
     }
 
     @Test
-    void thirdVersionInheritsEveryOtherSecondVersionDescription() {
-        for (final var skill : ActiveEnum.values()) {
-            if (skill == ActiveEnum.HIT_AND_RUN) {
-                continue;
-            }
-            for (int points = 1; points <= 9; points++) {
-                assertEquals(v2Description(skill, points), v3Description(skill, points), skill.name());
-            }
-        }
-    }
-
-    @Test
-    void spanishFallbackPreservesThirdVersionRulesAndResolvedValues() {
+    void spanishFallbackPreservesTheCurrentDescriptions() {
         for (final var skill : ActiveEnum.values()) {
             for (int points = 1; points <= 9; points++) {
-                assertEquals(
-                    v3Description(skill, points),
-                    BattleLocalization.skillDescription(
-                        Language.ES, skill, points, SkillFormulaVersion.SCALING_SKILLS_V3
-                    ),
-                    skill.name()
-                );
+                assertEquals(description(skill, points), BattleLocalization.skillDescription(Language.ES, skill, points));
             }
         }
     }
 
     @Test
-    void battleStatsUsesVersionedSkillSnapshotsInsteadOfPassedItems() {
-        final var personage = BattlePersonage.forScalingSkills(
-            baseItems(),
-            Position.FRONT,
-            Map.of(ActiveEnum.DOUBLE_ATTACK, 3),
-            SkillFormulaVersion.SCALING_SKILLS_V2
+    void battleStatsUsesTheCombatantsSkillSnapshot() {
+        final var personage = new BattlePersonage(
+            baseItems(), Position.FRONT, Map.of(ActiveEnum.HIT_AND_RUN, 4, ActiveEnum.PENETRATION, 4)
         );
-
-        final var stats = BattleLocalization.battleStats(Language.RU, personage, List.of());
-
-        assertTrue(stats.contains("Двойная атака (II, 3 оч.)"));
-        assertTrue(stats.contains("15% сохранённой атаки"));
-        assertFalse(stats.contains("15 дополнительного урона"));
-    }
-
-    @Test
-    void battleStatsUsesThirdVersionChanceAndInheritedPenetrationFromSnapshots() {
-        final var personage = BattlePersonage.forScalingSkills(
-            baseItems(),
-            Position.FRONT,
-            Map.of(ActiveEnum.HIT_AND_RUN, 4, ActiveEnum.PENETRATION, 4),
-            SkillFormulaVersion.SCALING_SKILLS_V3
-        );
-
         final var stats = BattleLocalization.battleStats(Language.ES, personage, List.of());
-
-        assertTrue(stats.contains(v3Description(ActiveEnum.HIT_AND_RUN, 4)));
-        assertTrue(stats.contains(v3Description(ActiveEnum.PENETRATION, 4)));
-        assertTrue(stats.contains("ещё на 2 обычные попытки"));
+        assertTrue(stats.contains(description(ActiveEnum.HIT_AND_RUN, 4)));
+        assertTrue(stats.contains(description(ActiveEnum.PENETRATION, 4)));
         assertFalse(stats.contains("${"));
     }
 
-    private static String v1Description(ActiveEnum skill, int points) {
-        return BattleLocalization.skillDescription(
-            Language.RU,
-            skill,
-            points,
-            SkillFormulaVersion.SCALING_SKILLS_V1
-        );
-    }
-
-    private static String v2Description(ActiveEnum skill, int points) {
-        return BattleLocalization.skillDescription(
-            Language.RU,
-            skill,
-            points,
-            SkillFormulaVersion.SCALING_SKILLS_V2
-        );
-    }
-
-    private static String v3Description(ActiveEnum skill, int points) {
-        return BattleLocalization.skillDescription(
-            Language.RU,
-            skill,
-            points,
-            SkillFormulaVersion.SCALING_SKILLS_V3
-        );
+    private static String description(ActiveEnum skill, int points) {
+        return BattleLocalization.skillDescription(Language.RU, skill, points);
     }
 
     private static void assertScalingValue(
-        SkillFormulaVersion version,
         ActiveEnum skill,
         int points,
         String description
     ) {
         final var multiplier = ScalingSkillMath.multiplier(points);
-        final boolean v2 = version.isV2OrLater();
         final var expected = switch (skill) {
             case COUNTER_ATTACK -> percent(multiplier, 30) + "% своей атаки";
             case THORNS -> exact(multiplier.multiply(5).divide(NonNegativeRational.of(4)))
                 + "% максимального здоровья и "
                 + fraction(multiplier.divide(NonNegativeRational.of(6)))
                 + " атаки ближнего боя";
-            case DOUBLE_ATTACK -> coefficientPercent(points, v2 ? 100 : 50) + "% сохранённой атаки";
+            case DOUBLE_ATTACK -> coefficientPercent(points, 100) + "% сохранённой атаки";
             case BERSERK -> "базовую атаку на " + percent(multiplier, 25) + "%";
-            case HIT_AND_RUN -> cooldown(ScalingCooldowns.hitAndRun(version, points).orElseThrow());
+            case HIT_AND_RUN -> cooldown(ScalingCooldowns.hitAndRun(points).orElseThrow());
             case BLEEDING -> percent(multiplier, 25) + "% сохранённой атаки в ход";
             case KNOCKBACK, RETREAT -> "с шансом " + percent(multiplier, 50) + "%";
             case SELF_HEAL -> "восстанавливает " + percent(multiplier, 5) + "% максимального здоровья";
             case PRECISE_STRIKE -> percent(multiplier, 60) + "% сохранённой атаки";
             case FEINT -> percent(multiplier, 50) + "% своей атаки";
             case GUARD -> cooldown(
-                ScalingCooldowns.guardOrPenetration(version, points).orElseThrow()
+                ScalingCooldowns.guardOrPenetration(points).orElseThrow()
             );
-            case PENETRATION -> v2
-                ? coefficientPercent(points, 12) + "% сохранённой атаки"
-                : "любой живой цели";
-            case ACCUMULATION -> coefficientPercent(points, v2 ? 28 : 25) + "% сохранённой атаки";
+            case PENETRATION -> coefficientPercent(points, 12) + "% сохранённой атаки";
+            case ACCUMULATION -> coefficientPercent(points, 28) + "% сохранённой атаки";
             case TEMPO_BREAK -> "при L=100 — до " + ScalingSkillMath.roundHalfUpToInt(
                 NonNegativeRational.of(
                     ScalingSkillMath.multiplierNumerator(points) * 100L,
-                    v2 ? 5 : 20
+                    5
                 )
             );
         };
         assertTrue(
             description.contains(expected),
-            () -> version + " " + skill + " p=" + points + ": " + description
+            () -> skill + " p=" + points + ": " + description
         );
     }
 

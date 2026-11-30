@@ -1,13 +1,10 @@
-ae2b6f9c2bd9db41bbce46cc5c414ffaecfc93d98810f6a2fafdfdc8e58541f8  documentation/raid-redesign-step-22-1-evidence/README.md
-c77023f07669d1d98782f877434351df99e823f146312b35766351120cd06cfe  documentation/raid-redesign-step-22-1-evidence/backend-clean-package.log
+3705de718a6e173786504df3a4dde5a41ffc563eb2cc6226abdcd5c58159d179  documentation/raid-redesign-step-22-1-evidence/README.md
 9f94e2bb918aa014f4e9138c5afbbb8d9e3f55548e30d3da9eaab79aa3698064  documentation/raid-redesign-step-22-1-evidence/build-summary.json
-427c9bf9fe0a4c407df00e17e0a4a8109237a289d432a4970698cd7c285d6946  documentation/raid-redesign-step-22-1-evidence/build-summary.log
 02916768dc99621136d1c9f4855670809d39a34b1c09fa6353b6613850775cc3  documentation/raid-redesign-step-22-1-evidence/final-balance-review.md
 0066ee3ba71d34d7cd76a3561be8684004050ec4ff82960c8ebe9aeb7d4bba60  documentation/raid-redesign-step-22-1-evidence/final-settings-review.md
-182d3790c31f191f5e97c2dce4b1c2cf289e2d0c10f83772db9c5997a6d15805  documentation/raid-redesign-step-22-1-evidence/game-clean-package.log
 9700610888e7286e9db57a85fbb101f7482a2dea220f168d2e2666093a477991  documentation/raid-redesign-step-22-1-evidence/input-files.txt
 cff9b76f6359d9a1150d075534856f1b7f56060dc3cc558d2faac1483c7054de  documentation/raid-redesign-step-22-1-evidence/inputs.sha256
 2b7cb94d73a6888733744eb315793fac16105e5d946abc9935958367db232647  documentation/raid-redesign-step-22-1-evidence/protocol.md
 d560b582c82f584cf842baa4aa9c0e04bfecb2f27fdc32adb770dcadafd180fa  documentation/raid-redesign-step-22-1-evidence/source-snapshot.tar.gz
 bdba8ae96c0e289e071713ca32d01376531d1d4317462cb8b6ec9537687e3eeb  documentation/raid-redesign-step-22-1-evidence/summarize-builds.mjs
-ffd07c61be078d25c7f42d7d4a8118d9b3e6aa61c8930b291aaa916ce18f18ae  documentation/raid-redesign-step-22-1-release-preparation.md
+18c17a449c22605661447bf66a975fc1deff157c5a909b09c546eeefe0019a30  documentation/raid-redesign-step-22-1-release-preparation.md

@@ -32,7 +32,7 @@ public final class ScalingSkillMath {
         return NonNegativeRational.of(multiplierNumerator(points), 20);
     }
 
-    public static int hitAndRunV3Chance(int points) {
+    public static int hitAndRunChance(int points) {
         final int effective = effectivePoints(points);
         return effective == 0 ? 0 : (20 + 10 * effective) * 100;
     }

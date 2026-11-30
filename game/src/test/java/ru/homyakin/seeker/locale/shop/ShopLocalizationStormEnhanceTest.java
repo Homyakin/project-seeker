@@ -13,7 +13,6 @@ import ru.homyakin.seeker.game.item.models.ItemAttack;
 import ru.homyakin.seeker.game.item.models.ItemDefense;
 import ru.homyakin.seeker.game.item.models.ItemObject;
 import ru.homyakin.seeker.game.item.models.ItemObjectLocale;
-import ru.homyakin.seeker.game.item.models.ItemProgressionVersion;
 import ru.homyakin.seeker.game.item.models.ItemRarity;
 import ru.homyakin.seeker.game.item.models.PersonageItem;
 import ru.homyakin.seeker.game.item.storm.ItemEnhancementDelta;
@@ -49,7 +48,6 @@ class ShopLocalizationStormEnhanceTest {
             0,
             0,
             0,
-            ItemProgressionVersion.V1,
             Map.of(Language.RU, new ItemObjectLocale("Проверочный предмет", WordForm.MASCULINE))
         );
         final var item = new PersonageItem(

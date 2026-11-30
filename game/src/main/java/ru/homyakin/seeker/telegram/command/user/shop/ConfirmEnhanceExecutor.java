@@ -1,7 +1,6 @@
 package ru.homyakin.seeker.telegram.command.user.shop;
 
 import org.springframework.stereotype.Component;
-import ru.homyakin.seeker.game.battle.PlayerCombatConfig;
 import ru.homyakin.seeker.game.shop.EnhanceService;
 import ru.homyakin.seeker.game.shop.errors.AddModifierError;
 import ru.homyakin.seeker.game.shop.models.EnhanceOutcome;
@@ -16,18 +15,15 @@ public class ConfirmEnhanceExecutor extends CommandExecutor<ConfirmEnhance> {
     private final UserService userService;
     private final TelegramSender telegramSender;
     private final EnhanceService enhanceService;
-    private final PlayerCombatConfig playerCombatConfig;
 
     public ConfirmEnhanceExecutor(
         UserService userService,
         TelegramSender telegramSender,
-        EnhanceService enhanceService,
-        PlayerCombatConfig playerCombatConfig
+        EnhanceService enhanceService
     ) {
         this.userService = userService;
         this.telegramSender = telegramSender;
         this.enhanceService = enhanceService;
-        this.playerCombatConfig = playerCombatConfig;
     }
 
     @Override
@@ -43,9 +39,9 @@ public class ConfirmEnhanceExecutor extends CommandExecutor<ConfirmEnhance> {
                 },
                 result -> switch (result.outcome()) {
                     case EnhanceOutcome.ADDED_MODIFIER ->
-                        ShopLocalization.successAddModifier(user.language(), result.action(), playerCombatConfig.version());
+                        ShopLocalization.successAddModifier(user.language(), result.action());
                     case EnhanceOutcome.UPGRADED_RARITY ->
-                        ShopLocalization.successUpgradeRarity(user.language(), result.action(), playerCombatConfig.version());
+                        ShopLocalization.successUpgradeRarity(user.language(), result.action());
                 }
             );
         telegramSender.send(SendMessageBuilder.builder()

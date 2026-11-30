@@ -25,7 +25,6 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
@@ -48,11 +47,10 @@ import ru.homyakin.seeker.game.battle.skill.scaling.AttackAccess;
 import ru.homyakin.seeker.game.battle.skill.scaling.NonNegativeRational;
 import ru.homyakin.seeker.game.battle.skill.scaling.ScalingSkillBook;
 import ru.homyakin.seeker.game.battle.skill.scaling.ScalingSkillMath;
-import ru.homyakin.seeker.game.battle.skill.scaling.SkillFormulaVersion;
+import ru.homyakin.seeker.game.battle.skill.SkillType;
 import ru.homyakin.seeker.game.battle.targeting.TargetingMath;
 import ru.homyakin.seeker.game.battle.targeting.TargetingTactic;
 import ru.homyakin.seeker.utils.MathUtils;
-import ru.homyakin.seeker.utils.ProbabilityPicker;
 import ru.homyakin.seeker.utils.RandomUtils;
 
 public class BattlePersonage {
@@ -82,40 +80,29 @@ public class BattlePersonage {
     private final List<Item> equipmentItems;
     private Double equipmentPowerUnscaled;
     private final int maxHealth;
-    private final int legacyPowerMaxHealth;
-    private final int legacyPowerSlotOneAttackSum;
+    private final int assessmentBaseMaxHealth;
+    private final int assessmentBaseAttack;
     private final int impactStrength;
     private int health;
     private final Set<AttackType> attackTypes = EnumSet.noneOf(AttackType.class);
     private final List<ItemSkill> itemSkills = new ArrayList<>();
-    private final Map<ActiveEnum, ActiveSkill> legacySkillsByCode = new EnumMap<>(ActiveEnum.class);
+    private final Map<ActiveEnum, ActiveSkill> fixedSkillsByCode = new EnumMap<>(ActiveEnum.class);
     private final ScalingSkillBook scalingSkills;
     private final Map<UUID, ScalingBleedingEffect> scalingBleedings = new TreeMap<>();
     private final List<ItemAttack> scalingBaseAttackParts;
-    private final List<Integer> legacyAttackPercentChanges = new ArrayList<>();
+    private final List<Integer> fixedAttackPercentChanges = new ArrayList<>();
     private final Optional<AttackType> primaryAttackType;
     private double preBattleAttackScale = 1.0;
     private final List<BattleItemInitSnapshot> itemSnapshots;
     private final List<BattleSkillInitSnapshot> skillSnapshots;
     private final Map<AttackType, Integer>[] rangeAttack;
-    private final Map<AttackType, Integer>[] rangeAttackCrit;
     private final Map<DefenseType, Integer> defense;
     private final Map<AttackType, Double> defenseReduce;
-    private final List<TurnSkill.TurnStartSkill> turnStartSkills = new ArrayList<>();
-    private final List<TurnSkill.TurnEndSkill> turnEndSkills = new ArrayList<>();
-    private final List<DamageDealSkill.OnHitSkill> onHitSkills = new ArrayList<>();
-    private final List<DamageDealSkill.OnCritSkill> onCritSkills = new ArrayList<>();
-    private final List<DamageDealSkill.OnMissSkill> onMissSkills = new ArrayList<>();
-    private final List<DamageDealSkill.OnDamageReceiveSkill> onDamageReceiveSkills = new ArrayList<>();
-    private final List<DamageDealSkill.OnCritReceiveSkill> onCritReceiveSkills = new ArrayList<>();
-    private final List<DamageDealSkill.OnDodgeSkill> onDodgeSkills = new ArrayList<>();
     private final int critChance;
     private final int dodgeChance;
     private final double critMultiplier;
     private final int speed;
     private final int baseThreat;
-    private final boolean scalingCombatRules;
-    private BattleTempoVersion battleTempoVersion = BattleTempoVersion.BASELINE_V1;
     private int bonusThreat = 0;
     private boolean suppressAutomaticThreatLoss;
     private int cumulativeSpeed;
@@ -149,8 +136,18 @@ public class BattlePersonage {
         this(items, startPosition, Map.of(), PersonageEffects.EMPTY, null, name);
     }
 
+    public static BattlePersonage forPlayerCombat(
+        List<Item> items,
+        Position startPosition,
+        PersonageEffects effects,
+        Optional<String> name
+    ) {
+        return new BattlePersonage(items, startPosition, Map.of(), effects, TimeUtils.moscowTime(), name,
+            SkillType.PROPORTIONAL, PowerDisplaySnapshot.forEquipment(items));
+    }
+
     public static BattlePersonage forCombat(List<Item> items, Position startPosition, PersonageEffects effects) {
-        return forCombat(items, startPosition, effects, Optional.empty());
+        return forPlayerCombat(items, startPosition, effects, Optional.empty());
     }
 
     public static BattlePersonage forCombat(
@@ -159,157 +156,53 @@ public class BattlePersonage {
         PersonageEffects effects,
         Optional<String> name
     ) {
-        return new BattlePersonage(items, startPosition, Map.of(), effects, TimeUtils.moscowTime(), name);
+        return forPlayerCombat(items, startPosition, effects, name);
     }
 
     public static BattlePersonage forCombat(
         List<Item> items,
         Position startPosition,
-        PersonageEffects effects,
-        Optional<String> name,
-        SkillFormulaVersion formulaVersion
-    ) {
-        if (formulaVersion == null) {
-            throw new IllegalArgumentException("Player combat formula version must be specified");
-        }
-        return new BattlePersonage(
-            items,
-            startPosition,
-            Map.of(),
-            effects,
-            TimeUtils.moscowTime(),
-            name,
-            formulaVersion,
-            Map.of(),
-            formulaVersion.isV2OrLater(),
-            formulaVersion.isV2OrLater()
-                ? PowerDisplaySnapshot.forEquipment(items)
-                : Optional.empty()
-        );
-    }
-
-    public BattlePersonage(WorldRaidPersonage personage, Position startPosition) {
-        this(
-            itemsFromWorldRaidPersonage(personage),
-            startPosition,
-            skillPointsFromWorldRaidPersonage(personage),
-            PersonageEffects.EMPTY,
-            null,
-            Optional.empty(),
-            SkillFormulaVersion.LEGACY_SKILLS_V1,
-            skillVersionsFromWorldRaidPersonage(personage)
-        );
-    }
-
-    public BattlePersonage(List<Item> items, Position startPosition, Map<ActiveEnum, Integer> skillPointsByActive) {
-        this(items, startPosition, skillPointsByActive, PersonageEffects.EMPTY, null);
-    }
-
-    public BattlePersonage(
-        List<Item> items,
-        Position startPosition,
         Map<ActiveEnum, Integer> skillPointsByActive,
-        SkillFormulaVersion formulaVersion
+        PersonageEffects effects,
+        LocalDateTime now
     ) {
-        this(items, startPosition, skillPointsByActive, PersonageEffects.EMPTY, null, Optional.empty(), formulaVersion);
+        return new BattlePersonage(items, startPosition, skillPointsByActive, effects, now);
     }
 
-    public static BattlePersonage forScalingSkills(
+    public static BattlePersonage forCombat(
         List<Item> items,
         Position startPosition,
         Map<ActiveEnum, Integer> skillPointsByActive
     ) {
-        return new BattlePersonage(
-            items,
-            startPosition,
-            skillPointsByActive,
-            PersonageEffects.EMPTY,
-            null,
-            Optional.empty(),
-            SkillFormulaVersion.SCALING_SKILLS_V1,
-            Map.of()
-        );
+        return new BattlePersonage(items, startPosition, skillPointsByActive);
     }
 
-    public static BattlePersonage forScalingSkills(
-        List<Item> items,
-        Position startPosition,
-        Map<ActiveEnum, Integer> skillPointsByActive,
-        SkillFormulaVersion formulaVersion
-    ) {
-        if (formulaVersion == null || !formulaVersion.isScaling()) {
-            throw new IllegalArgumentException("A scaling formula version is required");
-        }
-        return new BattlePersonage(
-            items,
-            startPosition,
-            skillPointsByActive,
-            PersonageEffects.EMPTY,
-            null,
-            Optional.empty(),
-            formulaVersion,
-            Map.of()
-        );
-    }
-
-    /**
-     * Creates a battle participant that must use the second scaling combat rules even when no scaling skill is active.
-     */
-    public static BattlePersonage forScalingSkillsV2Combat(
+    public static BattlePersonage forCombat(
         List<Item> items,
         Position startPosition,
         Map<ActiveEnum, Integer> skillPointsByActive,
         Optional<String> name
     ) {
-        return new BattlePersonage(
-            items,
-            startPosition,
-            skillPointsByActive,
-            PersonageEffects.EMPTY,
-            null,
-            name,
-            SkillFormulaVersion.SCALING_SKILLS_V2,
-            Map.of(),
-            true
-        );
+        return new BattlePersonage(items, startPosition, skillPointsByActive, PersonageEffects.EMPTY, null, name);
     }
 
-    /** Creates the current scaling combat participant, including the no-modifier case. */
-    public static BattlePersonage forScalingSkillsV3Combat(
+    public static BattlePersonage forFixedSkills(
         List<Item> items,
         Position startPosition,
         Map<ActiveEnum, Integer> skillPointsByActive,
         Optional<String> name
     ) {
-        return new BattlePersonage(
-            items,
-            startPosition,
-            skillPointsByActive,
-            PersonageEffects.EMPTY,
-            null,
-            name,
-            SkillFormulaVersion.SCALING_SKILLS_V3,
-            Map.of(),
-            true
-        );
+        return new BattlePersonage(items, startPosition, skillPointsByActive, PersonageEffects.EMPTY, null, name,
+            SkillType.FIXED, Optional.empty());
     }
 
-    public static BattlePersonage withSkillVersions(
-        List<Item> items,
-        Position startPosition,
-        Map<ActiveEnum, Integer> skillPointsByActive,
-        Map<ActiveEnum, SkillFormulaVersion> versions
-    ) {
-        return new BattlePersonage(
-            items,
-            startPosition,
-            skillPointsByActive,
-            PersonageEffects.EMPTY,
-            null,
-            Optional.empty(),
-            SkillFormulaVersion.LEGACY_SKILLS_V1,
-            versions
-        );
+    public BattlePersonage(WorldRaidPersonage personage, Position startPosition) {
+        this(itemsFromWorldRaidPersonage(personage), startPosition, skillPointsFromWorldRaidPersonage(personage),
+            PersonageEffects.EMPTY, null, Optional.empty(), SkillType.FIXED, Optional.empty());
+    }
+
+    public BattlePersonage(List<Item> items, Position startPosition, Map<ActiveEnum, Integer> skillPointsByActive) {
+        this(items, startPosition, skillPointsByActive, PersonageEffects.EMPTY, null);
     }
 
     public BattlePersonage(
@@ -330,28 +223,7 @@ public class BattlePersonage {
         LocalDateTime now,
         Optional<String> name
     ) {
-        this(
-            items,
-            startPosition,
-            skillPointsByActive,
-            effects,
-            now,
-            name,
-            SkillFormulaVersion.LEGACY_SKILLS_V1,
-            Map.of()
-        );
-    }
-
-    public BattlePersonage(
-        List<Item> items,
-        Position startPosition,
-        Map<ActiveEnum, Integer> skillPointsByActive,
-        PersonageEffects effects,
-        LocalDateTime now,
-        Optional<String> name,
-        SkillFormulaVersion formulaVersion
-    ) {
-        this(items, startPosition, skillPointsByActive, effects, now, name, formulaVersion, Map.of());
+        this(items, startPosition, skillPointsByActive, effects, now, name, SkillType.PROPORTIONAL, Optional.empty());
     }
 
     private BattlePersonage(
@@ -361,57 +233,7 @@ public class BattlePersonage {
         PersonageEffects effects,
         LocalDateTime now,
         Optional<String> name,
-        SkillFormulaVersion defaultFormulaVersion,
-        Map<ActiveEnum, SkillFormulaVersion> skillVersions
-    ) {
-        this(
-            items,
-            startPosition,
-            skillPointsByActive,
-            effects,
-            now,
-            name,
-            defaultFormulaVersion,
-            skillVersions,
-            false
-        );
-    }
-
-    private BattlePersonage(
-        List<Item> items,
-        Position startPosition,
-        Map<ActiveEnum, Integer> skillPointsByActive,
-        PersonageEffects effects,
-        LocalDateTime now,
-        Optional<String> name,
-        SkillFormulaVersion defaultFormulaVersion,
-        Map<ActiveEnum, SkillFormulaVersion> skillVersions,
-        boolean forceScalingCombatRules
-    ) {
-        this(
-            items,
-            startPosition,
-            skillPointsByActive,
-            effects,
-            now,
-            name,
-            defaultFormulaVersion,
-            skillVersions,
-            forceScalingCombatRules,
-            Optional.empty()
-        );
-    }
-
-    private BattlePersonage(
-        List<Item> items,
-        Position startPosition,
-        Map<ActiveEnum, Integer> skillPointsByActive,
-        PersonageEffects effects,
-        LocalDateTime now,
-        Optional<String> name,
-        SkillFormulaVersion defaultFormulaVersion,
-        Map<ActiveEnum, SkillFormulaVersion> skillVersions,
-        boolean forceScalingCombatRules,
+        SkillType skillType,
         Optional<PowerDisplaySnapshot> displayedPower
     ) {
         this.name = name;
@@ -457,43 +279,20 @@ public class BattlePersonage {
         this.critMultiplier = totalCritMultiplier;
         final var builtSkillSnapshots = new ArrayList<BattleSkillInitSnapshot>();
         final var scalingSkillPoints = new EnumMap<ActiveEnum, Integer>(ActiveEnum.class);
-        final var scalingSkillVersions = new EnumMap<ActiveEnum, SkillFormulaVersion>(ActiveEnum.class);
         for (final var entry : activeSkills.entrySet()) {
             if (entry.getValue() > 0) {
-                final var formulaVersion = skillVersions.getOrDefault(
-                    entry.getKey(),
-                    defaultFormulaVersion == null
-                        ? SkillFormulaVersion.LEGACY_SKILLS_V1
-                        : defaultFormulaVersion
-                );
-                if (formulaVersion.isScaling()) {
+                if (skillType == SkillType.PROPORTIONAL) {
                     scalingSkillPoints.put(entry.getKey(), entry.getValue());
-                    scalingSkillVersions.put(entry.getKey(), formulaVersion);
                 } else {
                     final var skill = SkillMapper.map(entry.getKey(), entry.getValue());
                     itemSkills.add(skill);
-                    legacySkillsByCode.put(entry.getKey(), skill);
+                    fixedSkillsByCode.put(entry.getKey(), skill);
                 }
-                builtSkillSnapshots.add(new BattleSkillInitSnapshot(entry.getKey(), entry.getValue(), formulaVersion));
+                builtSkillSnapshots.add(new BattleSkillInitSnapshot(entry.getKey(), entry.getValue(), skillType));
             }
         }
-        this.scalingSkills = new ScalingSkillBook(scalingSkillPoints, scalingSkillVersions);
-        this.scalingCombatRules = forceScalingCombatRules || !scalingSkillPoints.isEmpty();
+        this.scalingSkills = new ScalingSkillBook(scalingSkillPoints);
         this.skillSnapshots = List.copyOf(builtSkillSnapshots);
-        for (final var skill : itemSkills) {
-            switch (skill) {
-                case TurnSkill.TurnStartSkill turnStartSkill -> turnStartSkills.add(turnStartSkill);
-                case TurnSkill.TurnEndSkill turnEndSkill -> turnEndSkills.add(turnEndSkill);
-                case DamageDealSkill.OnHitSkill onHitSkill -> onHitSkills.add(onHitSkill);
-                case DamageDealSkill.OnCritSkill onCritSkill -> onCritSkills.add(onCritSkill);
-                case DamageDealSkill.OnMissSkill onMissSkill -> onMissSkills.add(onMissSkill);
-                case DamageDealSkill.OnDamageReceiveSkill onDamageReceiveSkill ->
-                    onDamageReceiveSkills.add(onDamageReceiveSkill);
-                case DamageDealSkill.OnCritReceiveSkill onCritReceiveSkill ->
-                    onCritReceiveSkills.add(onCritReceiveSkill);
-                case DamageDealSkill.OnDodgeSkill onDodgeSkill -> onDodgeSkills.add(onDodgeSkill);
-            }
-        }
 
         this.rangeAttack = newRangeAttackSlotMaps(maxRange);
         for (final var item : items) {
@@ -516,12 +315,6 @@ public class BattlePersonage {
             }
             this.health += item.health();
         }
-        this.rangeAttackCrit = newRangeAttackSlotMaps(maxRange);
-        for (int i = 1; i <= maxRange; i++) {
-            for (var entry : rangeAttack[i].entrySet()) {
-                rangeAttackCrit[i].put(entry.getKey(), (int) (entry.getValue() * this.critMultiplier));
-            }
-        }
         this.defenseReduce = new EnumMap<>(AttackType.class);
         refreshDefenseReduce();
         this.critChance = totalCritChance;
@@ -532,8 +325,8 @@ public class BattlePersonage {
         this.startPosition = startPosition;
         this.baseMaxRange = maxRange;
         this.cumulativeSpeed = RandomUtils.getInInterval(0, CombatRules.INITIATIVE_THRESHOLD / 2);
-        this.legacyPowerMaxHealth = this.health;
-        this.legacyPowerSlotOneAttackSum = slotOneAttackSum();
+        this.assessmentBaseMaxHealth = this.health;
+        this.assessmentBaseAttack = slotOneAttackSum();
         if (now != null && !effects.isEmpty()) {
             applyPersonageEffects(items, effects.activeAt(now));
         }
@@ -568,10 +361,6 @@ public class BattlePersonage {
         for (int i = 1; i < rangeAttack.length; i++) {
             for (final var entry : new HashMap<>(rangeAttack[i]).entrySet()) {
                 rangeAttack[i].put(entry.getKey(), Math.max(0, (int) (entry.getValue() * factor)));
-            }
-            rangeAttackCrit[i].clear();
-            for (final var entry : rangeAttack[i].entrySet()) {
-                rangeAttackCrit[i].put(entry.getKey(), (int) (entry.getValue() * critMultiplier));
             }
         }
     }
@@ -644,21 +433,6 @@ public class BattlePersonage {
         return points;
     }
 
-    private static Map<ActiveEnum, SkillFormulaVersion> skillVersionsFromWorldRaidPersonage(
-        WorldRaidPersonage personage
-    ) {
-        final var versions = new EnumMap<ActiveEnum, SkillFormulaVersion>(ActiveEnum.class);
-        for (final var skill : personage.skillsOrEmpty()) {
-            final var previous = versions.putIfAbsent(skill.activeEnum(), skill.version());
-            if (previous != null && previous != skill.version()) {
-                throw new IllegalArgumentException(
-                    "Conflicting formula versions for skill " + skill.activeEnum()
-                );
-            }
-        }
-        return versions;
-    }
-
     @SuppressWarnings("unchecked")
     private static Map<AttackType, Integer>[] newRangeAttackSlotMaps(int maxSlot) {
         final Map<AttackType, Integer>[] maps = new Map[maxSlot + 1];
@@ -666,43 +440,6 @@ public class BattlePersonage {
             maps[i] = new EnumMap<>(AttackType.class);
         }
         return maps;
-    }
-
-    /**
-     * @return true if damage was applied (not dodged)
-     */
-    public boolean receiveDamageFrom(BattlePersonage attacker, DamageRoll roll, BattleActionLog log, int round, BattleContext context) {
-        if (RandomUtils.processChance(dodgeChance)) {
-            dodgesCount++;
-            damageDodged += roll.amount();
-            attacker.recordMiss();
-            log.add(new BattleEvent.AttackDodged(attacker.id(), id, round));
-            log.addAll(applyOnDodgeSkills(context, attacker, round));
-            if (attacker.isAlive()) {
-                log.addAll(attacker.applyOnMissSkills(context, this, round));
-            }
-            return false;
-        }
-        int mitigated = 0;
-        for (var entry : roll.attack().entrySet()) {
-            mitigated += (int) (entry.getValue() * defenseReduce.get(entry.getKey()));
-        }
-        final int damageTaken = takeDamage(roll.amount(), mitigated);
-        attacker.recordDamageDealt(damageTaken, roll.crit());
-        log.add(new BattleEvent.DamageReceived(id, attacker.id(), roll, damageTaken, health, round));
-        if (isAlive()) {
-            log.addAll(applyOnDamageReceiveSkills(context, attacker, round));
-            if (roll.crit() && attacker.isAlive()) {
-                log.addAll(applyOnCritReceiveSkills(context, attacker, round));
-            }
-        }
-        if (attacker.isAlive()) {
-            log.addAll(attacker.applyOnHitSkills(context, this, round));
-            if (roll.crit() && isAlive()) {
-                log.addAll(attacker.applyOnCritSkills(context, this, round));
-            }
-        }
-        return true;
     }
 
     /**
@@ -765,7 +502,7 @@ public class BattlePersonage {
         blockCount++;
         final int healthBefore = health;
         final int withVariance = RandomUtils.getInPercentRange(mitigated, RANGE_PERCENT);
-        this.health = Math.max(0, health - battleTempoVersion.scaleDamage(withVariance));
+        this.health = Math.max(0, health - CombatRules.scaleDamage(withVariance));
         final int damageTaken = healthBefore - health;
         actualDamageTaken += damageTaken;
         return damageTaken;
@@ -804,67 +541,23 @@ public class BattlePersonage {
      * @return true if the mover phase should stop (no alive enemies left)
      */
     public boolean move(BattleContext context, BattleActionLog log, int round) {
-        if (context.usesScalingSkillOrder()) {
-            return VersionedBattleTurn.process(this, context, log, round);
-        }
-        return moveLegacy(context, log, round);
+        return BattleTurn.process(this, context, log, round);
     }
 
-    private boolean moveLegacy(BattleContext context, BattleActionLog log, int round) {
-        readyToAct = false;
-        turnsCount++;
-        combatEffects.onOwnTurnBegin(this, log, round);
-        if (!isAlive()) {
-            return false;
-        }
-        log.addAll(applyTurnStartSkills(context, round));
-        if (!isAlive()) {
-            return false;
-        }
-        final var enemyAliveTeam = context.enemyAliveTeam(this);
-        // поддержка списка сразу на будущее
-        final var targets = randomAlivePersonage(this, enemyAliveTeam);
-        if (targets.isEmpty()) {
-            stepOneLineTowardEnemy();
-            log.add(new BattleEvent.MovedTowardEnemy(id, currentPosition, round));
-            return enemyAliveTeam.values().stream().noneMatch(BattlePersonage::isAlive);
-        }
-        final var target = targets.getFirst();
-        final var personage = target.personage;
-        final boolean hit = personage.receiveDamageFrom(this, rollDamage(target.range), log, round, context);
-        if (!personage.isAlive()) {
-            log.add(new BattleEvent.PersonageDefeated(personage.id(), id, round));
-            bonusThreat += THREAT_FROM_KILL;
-            enemyAliveTeam.remove(personage.id());
-        } else if (hit) {
-            bonusThreat += THREAT_FROM_DAMAGE;
-        }
-        if (!isAlive()) {
-            log.add(new BattleEvent.PersonageDefeated(id, personage.id(), round));
-            return false;
-        }
-        log.addAll(applyTurnEndSkills(context, round));
-        return false;
-    }
-
-    void beginVersionedMove() {
+    void beginTurn() {
         readyToAct = false;
         turnsCount++;
     }
 
-    void applyLegacyTimedEffects(BattleActionLog log, int round) {
-        combatEffects.onOwnTurnBegin(this, log, round);
-    }
-
-    void expireLegacyRangeBonusesForVersionedTurn() {
+    void expireFixedRangeBonuses() {
         combatEffects.expireRangeBonusesOnOwnTurnBegin();
     }
 
-    List<PeriodicDamageEffect> legacyPeriodicDamages() {
+    List<PeriodicDamageEffect> fixedPeriodicDamages() {
         return combatEffects.periodicDamages();
     }
 
-    void removeLegacyPeriodicDamage(PeriodicDamageEffect effect) {
+    void removeFixedPeriodicDamage(PeriodicDamageEffect effect) {
         combatEffects.removePeriodicDamage(effect);
     }
 
@@ -876,40 +569,6 @@ public class BattlePersonage {
         } finally {
             suppressAutomaticThreatLoss = previous;
         }
-    }
-
-    private List<Target> randomAlivePersonage(BattlePersonage attacker, Map<UUID, BattlePersonage> enemyAliveTeam) {
-        if (enemyAliveTeam.isEmpty()) {
-            return List.of();
-        }
-
-        boolean hasAlive = false;
-        for (final var personage : enemyAliveTeam.values()) {
-            if (personage.isAlive()) {
-                hasAlive = true;
-                break;
-            }
-        }
-        if (!hasAlive) {
-            return List.of();
-        }
-
-        final var candidates = new ArrayList<BattlePersonage>();
-        for (final var personage : enemyAliveTeam.values()) {
-            if (!personage.isAlive()) {
-                continue;
-            }
-            if (!attacker.inStrikeRange(personage)) {
-                continue;
-            }
-            candidates.add(personage);
-        }
-        if (candidates.isEmpty()) {
-            return List.of();
-        }
-        final var weightMap = attacker.targetingWeights(candidates);
-        final var target = new ProbabilityPicker<>(weightMap).pick(RandomUtils::getWithMax);
-        return List.of(new Target(attacker.calcRange(target), target));
     }
 
     /**
@@ -931,69 +590,8 @@ public class BattlePersonage {
         return weightMap;
     }
 
-    private boolean inStrikeRange(BattlePersonage target) {
-        return calcRange(target) <= range();
-    }
-
     private int calcRange(BattlePersonage target) {
         return Math.abs(currentPosition - target.currentPosition());
-    }
-
-    private void stepOneLineTowardEnemy() {
-        currentPosition += advanceDirection.indexDelta();
-    }
-
-    private List<BattleEvent> applyTurnStartSkills(BattleContext context, int round) {
-        return applySkills(turnStartSkills, context, round);
-    }
-
-    private List<BattleEvent> applyTurnEndSkills(BattleContext context, int round) {
-        return applySkills(turnEndSkills, context, round);
-    }
-
-    private List<BattleEvent> applyOnHitSkills(BattleContext context, BattlePersonage target, int round) {
-        return applySkills(onHitSkills, context, target, round);
-    }
-
-    private List<BattleEvent> applyOnCritSkills(BattleContext context, BattlePersonage target, int round) {
-        return applySkills(onCritSkills, context, target, round);
-    }
-
-    private List<BattleEvent> applyOnMissSkills(BattleContext context, BattlePersonage target, int round) {
-        return applySkills(onMissSkills, context, target, round);
-    }
-
-    private List<BattleEvent> applyOnDamageReceiveSkills(BattleContext context, BattlePersonage target, int round) {
-        return applySkills(onDamageReceiveSkills, context, target, round);
-    }
-
-    private List<BattleEvent> applyOnCritReceiveSkills(BattleContext context, BattlePersonage target, int round) {
-        return applySkills(onCritReceiveSkills, context, target, round);
-    }
-
-    private List<BattleEvent> applyOnDodgeSkills(BattleContext context, BattlePersonage target, int round) {
-        return applySkills(onDodgeSkills, context, target, round);
-    }
-
-    private List<BattleEvent> applySkills(List<? extends TurnSkill> skills, BattleContext context, int round) {
-        final var events = new ArrayList<BattleEvent>();
-        for (final var skill : skills) {
-            events.addAll(skill.apply(context, this, round));
-        }
-        return events;
-    }
-
-    private List<BattleEvent> applySkills(
-        List<? extends DamageDealSkill> skills,
-        BattleContext context,
-        BattlePersonage target,
-        int round
-    ) {
-        final var events = new ArrayList<BattleEvent>();
-        for (final var skill : skills) {
-            events.addAll(skill.apply(context, this, target, round));
-        }
-        return events;
     }
 
     public int percentHp() {
@@ -1005,11 +603,8 @@ public class BattlePersonage {
             for (var entry : rangeAttack[i].entrySet()) {
                 rangeAttack[i].put(entry.getKey(), MathUtils.addPercent(entry.getValue(), percent));
             }
-            for (var entry : rangeAttack[i].entrySet()) {
-                rangeAttackCrit[i].put(entry.getKey(), (int) (entry.getValue() * critMultiplier));
-            }
         }
-        legacyAttackPercentChanges.add(percent);
+        fixedAttackPercentChanges.add(percent);
     }
 
     public void decreaseDefense(int percent) {
@@ -1167,15 +762,7 @@ public class BattlePersonage {
             0.0,
             1.0
         );
-        return withCrit * hitProbability * battleTempoVersion.damageMultiplier();
-    }
-
-    public BattleTempoVersion battleTempoVersion() {
-        return battleTempoVersion;
-    }
-
-    void setBattleTempoVersion(BattleTempoVersion tempoVersion) {
-        battleTempoVersion = Objects.requireNonNull(tempoVersion, "Battle tempo version must be specified");
+        return withCrit * hitProbability * CombatRules.DAMAGE_MULTIPLIER;
     }
 
     public TargetingTactic targetingTactic() {
@@ -1201,70 +788,45 @@ public class BattlePersonage {
         return impactStrength;
     }
 
-    public DamageRoll rollDamage(int strikeDistance) {
-        final int clampedDistance = Math.min(Math.max(1, strikeDistance), range());
-        final int mapSlot = Math.min(clampedDistance, baseMaxRange);
-        if (RandomUtils.processChance(critChance)) {
-            return new DamageRoll(rangeAttackCrit[mapSlot], true);
-        }
-        return new DamageRoll(rangeAttack[mapSlot], false);
-    }
-
-    boolean usesScalingCombatRules() {
-        return scalingCombatRules;
-    }
-
-    boolean hasScalingSkills() {
-        return !scalingSkills.isEmpty();
-    }
-
     ScalingSkillBook scalingSkills() {
         return scalingSkills;
     }
 
-    boolean hasLegacySkill(ActiveEnum skill) {
-        return legacySkillsByCode.containsKey(skill);
+    boolean hasFixedSkill(ActiveEnum skill) {
+        return fixedSkillsByCode.containsKey(skill);
     }
 
-    List<BattleEvent> applyLegacyDamageSkill(
+    List<BattleEvent> applyFixedDamageSkill(
         ActiveEnum skill,
         BattleContext context,
         BattlePersonage target,
         int round
     ) {
-        final var mapped = legacySkillsByCode.get(skill);
+        final var mapped = fixedSkillsByCode.get(skill);
         if (mapped instanceof DamageDealSkill damageDealSkill) {
             return damageDealSkill.apply(context, this, target, round);
         }
         return List.of();
     }
 
-    List<BattleEvent> applyLegacyTurnStartSkills(BattleContext context, int round) {
-        return applyTurnStartSkills(context, round);
-    }
-
-    List<BattleEvent> applyLegacyTurnStartSkill(
+    List<BattleEvent> applyFixedTurnStartSkill(
         ActiveEnum skill,
         BattleContext context,
         int round
     ) {
-        final var mapped = legacySkillsByCode.get(skill);
+        final var mapped = fixedSkillsByCode.get(skill);
         if (mapped instanceof TurnSkill.TurnStartSkill turnStartSkill) {
             return turnStartSkill.apply(context, this, round);
         }
         return List.of();
     }
 
-    List<BattleEvent> applyLegacyTurnEndSkills(BattleContext context, int round) {
-        return applyTurnEndSkills(context, round);
-    }
-
-    List<BattleEvent> applyLegacyTurnEndSkill(
+    List<BattleEvent> applyFixedTurnEndSkill(
         ActiveEnum skill,
         BattleContext context,
         int round
     ) {
-        final var mapped = legacySkillsByCode.get(skill);
+        final var mapped = fixedSkillsByCode.get(skill);
         if (mapped instanceof TurnSkill.TurnEndSkill turnEndSkill) {
             return turnEndSkill.apply(context, this, round);
         }
@@ -1287,7 +849,7 @@ public class BattlePersonage {
         for (final var entry : result.entrySet()) {
             entry.setValue(Math.max(0, (int) (entry.getValue() * preBattleAttackScale)));
         }
-        for (final int percent : legacyAttackPercentChanges) {
+        for (final int percent : fixedAttackPercentChanges) {
             for (final var entry : result.entrySet()) {
                 entry.setValue(MathUtils.addPercent(entry.getValue(), percent));
             }
@@ -1328,7 +890,7 @@ public class BattlePersonage {
         return result;
     }
 
-    Map<AttackType, Integer> attackForVersionedAttempt(int distance, AttackAccess access) {
+    Map<AttackType, Integer> attackForAttempt(int distance, AttackAccess access) {
         if (access == AttackAccess.NORMAL && distance > baseMaxRange && distance <= range()) {
             return scalingAttackAt(baseMaxRange, AttackAccess.NORMAL);
         }
@@ -1360,14 +922,14 @@ public class BattlePersonage {
         return Math.multiplyExact(100L, health) <= Math.multiplyExact(30L, maxHealth);
     }
 
-    boolean versionedDodgeSucceeds(BattleRandom random, BattlePersonage attacker) {
+    boolean dodgeSucceeds(BattleRandom random, BattlePersonage attacker) {
         return random.chance(
             "normal-dodge:" + attacker.id() + ":" + id,
             Math.max(0, Math.min(100, dodgeChance)) * 100
         );
     }
 
-    boolean versionedCriticalSucceeds(BattleRandom random) {
+    boolean criticalSucceeds(BattleRandom random) {
         return random.chance("normal-critical:" + id, Math.max(0, Math.min(100, critChance)) * 100);
     }
 
@@ -1379,7 +941,7 @@ public class BattlePersonage {
         return Map.copyOf(result);
     }
 
-    void recordVersionedDodge(
+    void recordDodge(
         BattlePersonage attacker,
         Map<AttackType, Integer> rolledAttack,
         BattleActionLog log,
@@ -1392,7 +954,7 @@ public class BattlePersonage {
         log.add(new BattleEvent.AttackDodged(attacker.id(), id, round));
     }
 
-    int applyVersionedNormalDamage(
+    int applyNormalDamage(
         BattlePersonage attacker,
         Map<AttackType, Integer> rolledAttack,
         boolean critical,
@@ -1412,7 +974,7 @@ public class BattlePersonage {
             maximum
         );
         final int raw = rolledAttack.values().stream().mapToInt(Integer::intValue).sum();
-        final int damageTaken = applyVersionedHealthDamage(raw, damage);
+        final int damageTaken = applyHealthDamage(raw, damage);
         attacker.recordDamageDealt(damageTaken, critical);
         log.add(new BattleEvent.DamageReceived(
             id,
@@ -1425,20 +987,20 @@ public class BattlePersonage {
         return damageTaken;
     }
 
-    int applyVersionedSkillDamage(int rawDamage, int damage, BattlePersonage source) {
-        final int damageTaken = applyVersionedHealthDamage(rawDamage, damage);
+    int applyProportionalSkillDamage(int rawDamage, int damage, BattlePersonage source) {
+        final int damageTaken = applyHealthDamage(rawDamage, damage);
         source.recordSkillDamageDealt(damageTaken);
         return damageTaken;
     }
 
-    private int applyVersionedHealthDamage(int rawDamage, int damage) {
+    private int applyHealthDamage(int rawDamage, int damage) {
         if (!isAlive() || damage <= 0) {
             return 0;
         }
         damageBlocked += Math.max(0, rawDamage);
         blockCount++;
         final int healthBefore = health;
-        health = Math.max(0, health - battleTempoVersion.scaleDamage(damage));
+        health = Math.max(0, health - CombatRules.scaleDamage(damage));
         final int damageTaken = healthBefore - health;
         actualDamageTaken += damageTaken;
         return damageTaken;
@@ -1545,8 +1107,8 @@ public class BattlePersonage {
         skillDamageCount++;
     }
 
-    public double legacyPower() {
-        final var slotOneAttackSum = Math.max(1, legacyPowerSlotOneAttackSum);
+    public double combatAssessment() {
+        final var slotOneAttackSum = Math.max(1, assessmentBaseAttack);
         final var avgDamageTakenMultiplier = defenseReduce.values().stream()
             .mapToDouble(Double::doubleValue)
             .average()
@@ -1576,7 +1138,7 @@ public class BattlePersonage {
             }
         }
 
-        final var healthFactor = Math.max(1, legacyPowerMaxHealth + hpBonus);
+        final var healthFactor = Math.max(1, assessmentBaseMaxHealth + hpBonus);
         final var damageFactor = Math.max(1, effectiveDamage + offensiveDps);
         final var speedFactor = Math.max(1, speed);
 
@@ -1586,7 +1148,7 @@ public class BattlePersonage {
 
     /**
      * Unscaled assessment of the original permanent equipment, independent of all battle state and display settings.
-     * Validation is intentionally lazy: historical combat accepts inputs outside this assessment's strict domain.
+     * Validation is intentionally lazy: synthetic NPC inputs may fall outside this assessment's strict domain.
      */
     public double equipmentPowerUnscaled() {
         if (equipmentPowerUnscaled == null) {
@@ -1595,9 +1157,4 @@ public class BattlePersonage {
         return equipmentPowerUnscaled;
     }
 
-    private record Target(
-        int range,
-        BattlePersonage personage
-    ) {
-    }
 }

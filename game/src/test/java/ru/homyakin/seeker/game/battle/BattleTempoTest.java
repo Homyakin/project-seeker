@@ -13,7 +13,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import ru.homyakin.seeker.game.battle.effect.PeriodicDamageEffect;
 import ru.homyakin.seeker.game.battle.skill.active_impl.ActiveEnum;
@@ -43,46 +42,54 @@ class BattleTempoTest {
         return minimum;
     };
 
+
     @ParameterizedTest
-    @MethodSource("normalCases")
-    void legacyOrdinaryAndCriticalHitsUseTheSelectedTempoOnce(BattleTempoVersion tempo, boolean critical) {
-        final var source = personage(false, HEALTH, Map.of());
-        final var target = personage(false, HEALTH, Map.of());
-        final var context = context(source, target, tempo);
+    @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
+    void ordinaryAndCriticalHitsApplySevenQuartersExactlyOnce(boolean critical) {
+        final var source = personage(true, HEALTH, Map.of());
+        final var target = personage(true, HEALTH, Map.of());
+        context(source, target);
         final var log = new BattleActionLog();
         final int raw = critical ? 2 * RAW_ATTACK : RAW_ATTACK;
-        final int unscaled = RandomUtils.withSeed(SEED, () -> {
-            RandomUtils.processChance(0);
-            return RandomUtils.getInPercentRange(raw, 10);
-        });
 
-        final boolean hit = RandomUtils.withSeed(SEED, () -> target.receiveDamageFrom(
-            source, new DamageRoll(Map.of(AttackType.SLASH, raw), critical), log, 1, context
-        ));
+        target.applyNormalDamage(source, Map.of(AttackType.SLASH, raw), critical, MIDPOINT, log, 1);
 
-        Assertions.assertTrue(hit);
-        assertSingleDamage(target, source, log.events(), HEALTH, referenceScale(unscaled, tempo), true);
+        assertSingleDamage(target, source, log.events(), HEALTH, referenceScale(raw), true);
         final var event = (BattleEvent.DamageReceived) log.events().getFirst();
-        Assertions.assertEquals(raw, event.roll().amount(), "Raw attack basis must not be scaled");
+        Assertions.assertEquals(raw, event.roll().amount());
         Assertions.assertEquals(critical, event.roll().crit());
     }
 
-    @ParameterizedTest
-    @EnumSource(BattleTempoVersion.class)
-    void legacyDirectSkillsAndOverkillKeepActualHealthAndCreditConsistent(BattleTempoVersion tempo) {
+    @Test
+    void targetingEstimateAlwaysUsesTheSameMultiplier() {
+        final var source = personage(true, HEALTH, Map.of());
+        final var target = personage(false, HEALTH, Map.of());
+
+        Assertions.assertEquals(RAW_ATTACK * 1.75, source.expectedDamageAgainst(target));
+        Assertions.assertEquals(RAW_ATTACK * 1.75, target.expectedDamageAgainst(source));
+        context(source, target);
+        Assertions.assertEquals(RAW_ATTACK * 1.75, source.expectedDamageAgainst(target));
+    }
+
+    private static Stream<Arguments> normalCases() {
+        return Stream.of(Arguments.of(false), Arguments.of(true));
+    }
+
+    @Test
+    void fixedDirectSkillsAndOverkillKeepActualHealthAndCreditConsistent() {
         final var source = personage(false, HEALTH, Map.of());
         final var target = personage(false, HEALTH, Map.of());
-        context(source, target, tempo);
+        context(source, target);
         final int unscaled = RandomUtils.withSeed(SEED, () -> RandomUtils.getInPercentRange(RAW_ATTACK, 10));
 
         final var events = RandomUtils.withSeed(SEED, () -> target.applySkillDamage(
             AttackType.SLASH, RAW_ATTACK, source, ActiveEnum.DOUBLE_ATTACK, 1
         ));
 
-        assertSingleDamage(target, source, events, HEALTH, referenceScale(unscaled, tempo), true);
+        assertSingleDamage(target, source, events, HEALTH, referenceScale(unscaled), true);
         final var victim = personage(false, 23, Map.of());
         final var killer = personage(false, HEALTH, Map.of());
-        context(killer, victim, tempo);
+        context(killer, victim);
         final var lethal = RandomUtils.withSeed(SEED, () -> victim.applySkillDamage(
             AttackType.SLASH, 1_000_000, killer, ActiveEnum.DOUBLE_ATTACK, 1
         ));
@@ -94,12 +101,11 @@ class BattleTempoTest {
         Assertions.assertEquals(0, victim.health());
     }
 
-    @ParameterizedTest
-    @EnumSource(BattleTempoVersion.class)
-    void legacyPeriodicDamageScalesEachTickOnceWithoutInventingSourceCredit(BattleTempoVersion tempo) {
+    @Test
+    void fixedPeriodicDamageScalesEachTickOnceWithoutInventingSourceCredit() {
         final var source = personage(false, HEALTH, Map.of());
         final var target = personage(false, HEALTH, Map.of());
-        context(source, target, tempo);
+        context(source, target);
         final var effect = new PeriodicDamageEffect(
             AttackType.SLASH, RAW_ATTACK, 1, 2, source.id(), ActiveEnum.BLEEDING
         );
@@ -112,16 +118,16 @@ class BattleTempoTest {
             final boolean exhausted = RandomUtils.withSeed(SEED, () -> effect.tickOnOwnTurnBegin(target, log, round));
 
             Assertions.assertEquals(tick == 2, exhausted);
-            assertSingleDamage(target, source, log.events(), healthBefore, referenceScale(unscaled, tempo), false);
+            assertSingleDamage(target, source, log.events(), healthBefore, referenceScale(unscaled), false);
         }
     }
 
     @ParameterizedTest
     @MethodSource("normalCases")
-    void legacyCounterAndThornsUseTheSameTempo(BattleTempoVersion tempo, boolean counter) {
+    void fixedCounterAndThornsUseTheSameTempo(boolean counter) {
         final var source = personage(false, HEALTH, Map.of());
         final var target = personage(false, HEALTH, Map.of());
-        final var context = context(source, target, tempo);
+        final var context = context(source, target);
         final long seed = counter ? counterSeed() : SEED;
         final int unscaled = RandomUtils.withSeed(seed, () -> {
             if (counter) {
@@ -135,15 +141,14 @@ class BattleTempoTest {
             ? new CounterAttack(1).apply(context, source, target, 1)
             : new Thorns(1).apply(context, source, target, 1));
 
-        assertSingleDamage(target, source, events, HEALTH, referenceScale(unscaled, tempo), true);
+        assertSingleDamage(target, source, events, HEALTH, referenceScale(unscaled), true);
     }
 
-    @ParameterizedTest
-    @EnumSource(BattleTempoVersion.class)
-    void orderedScalingSkillsAndBothBleedingKindsKeepTheirBasesUnscaled(BattleTempoVersion tempo) {
+    @Test
+    void orderedScalingSkillsAndBothBleedingKindsKeepTheirBasesUnscaled() {
         final var attacker = personage(true, HEALTH, Map.of(ActiveEnum.DOUBLE_ATTACK, 1, ActiveEnum.BLEEDING, 1));
         final var defender = personage(true, HEALTH, Map.of(ActiveEnum.COUNTER_ATTACK, 1, ActiveEnum.THORNS, 1));
-        final var context = context(attacker, defender, tempo);
+        final var context = context(attacker, defender);
         final var log = new BattleActionLog();
 
         attacker.move(context, log, 1);
@@ -151,11 +156,11 @@ class BattleTempoTest {
         defender.addPeriodicDamageEffect(new PeriodicDamageEffect(
             AttackType.SLASH, RAW_ATTACK, 1, 1, attacker.id(), ActiveEnum.BLEEDING
         ));
-        final int unscaledLegacyTick = RandomUtils.withSeed(SEED, () -> RandomUtils.getInPercentRange(RAW_ATTACK, 10));
+        final int unscaledFixedTick = RandomUtils.withSeed(SEED, () -> RandomUtils.getInPercentRange(RAW_ATTACK, 10));
         RandomUtils.withSeed(SEED, () -> defender.move(context, log, 2));
 
-        final var paths = assertLedger(List.of(attacker, defender), log.events(), tempo,
-            Map.of("effect:BLEEDING", unscaledLegacyTick));
+        final var paths = assertLedger(List.of(attacker, defender), log.events(),
+            Map.of("effect:BLEEDING", unscaledFixedTick));
         Assertions.assertTrue(paths.containsAll(Set.of(
             "normal", "scaling:DOUBLE_ATTACK", "scaling:COUNTER_ATTACK", "scaling:THORNS",
             "scaling-periodic:BLEEDING", "effect:BLEEDING"
@@ -163,66 +168,60 @@ class BattleTempoTest {
         Assertions.assertEquals(17, defender.healAndGetActual(17), "Healing is not tempo-scaled");
     }
 
-    @ParameterizedTest
-    @EnumSource(BattleTempoVersion.class)
-    void oldNpcAttacksAndReactionsScaleInTheNewCommonTurnOrder(BattleTempoVersion tempo) {
+    @Test
+    void oldNpcAttacksAndReactionsScaleInTheNewCommonTurnOrder() {
         final var player = personage(true, HEALTH, Map.of());
         final var npc = personage(false, HEALTH, Map.of(ActiveEnum.COUNTER_ATTACK, 1, ActiveEnum.THORNS, 1));
-        final var context = context(player, npc, tempo);
-        Assertions.assertTrue(context.usesScalingSkillOrder());
-        Assertions.assertFalse(npc.usesScalingCombatRules());
+        final var context = context(player, npc);
         final long seed = counterSeed();
         final var unscaled = RandomUtils.withSeed(seed, () -> {
             Assertions.assertTrue(RandomUtils.processChance(50));
             RandomUtils.getRandomElement(npc.attackTypes());
             final int counter = RandomUtils.getInPercentRange(10, 10);
             final int thorns = RandomUtils.getInPercentRange(5, 10);
-            return Map.of("legacy:COUNTER_ATTACK", counter, "legacy:THORNS", thorns);
+            return Map.of("fixed:COUNTER_ATTACK", counter, "fixed:THORNS", thorns);
         });
         final var log = new BattleActionLog();
 
         RandomUtils.withSeed(seed, () -> player.move(context, log, 1));
         npc.move(context, log, 2);
 
-        final var paths = assertLedger(List.of(player, npc), log.events(), tempo, unscaled);
+        final var paths = assertLedger(List.of(player, npc), log.events(), unscaled);
         Assertions.assertTrue(paths.containsAll(unscaled.keySet()));
         Assertions.assertEquals(2, log.events().stream().filter(BattleEvent.DamageReceived.class::isInstance).count());
-        Assertions.assertEquals(tempo, npc.battleTempoVersion());
     }
 
-    @ParameterizedTest
-    @EnumSource(BattleTempoVersion.class)
-    void scalingOrdinaryOverkillClampsHealthAndLogsExactlyOneDefeat(BattleTempoVersion tempo) {
+    @Test
+    void scalingOrdinaryOverkillClampsHealthAndLogsExactlyOneDefeat() {
         final var source = personage(true, HEALTH, Map.of());
         final var target = personage(true, 23, Map.of());
-        final var context = context(source, target, tempo);
+        final var context = context(source, target);
         final var log = new BattleActionLog();
 
         source.move(context, log, 1);
 
-        assertLedger(List.of(source, target), log.events(), tempo, Map.of());
+        assertLedger(List.of(source, target), log.events(), Map.of());
         Assertions.assertEquals(0, target.health());
         Assertions.assertEquals(23, target.actualDamageTaken());
         Assertions.assertEquals(23, source.battlePersonageStats().damageDealt());
         Assertions.assertEquals(1, log.events().stream().filter(BattleEvent.PersonageDefeated.class::isInstance).count());
-        Assertions.assertEquals(0, target.applyVersionedSkillDamage(RAW_ATTACK, RAW_ATTACK, source));
+        Assertions.assertEquals(0, target.applyProportionalSkillDamage(RAW_ATTACK, RAW_ATTACK, source));
         Assertions.assertEquals(0, target.healAndGetActual(Integer.MAX_VALUE));
     }
 
-    @ParameterizedTest
-    @EnumSource(BattleTempoVersion.class)
-    void multiplierIsAppliedAfterMitigationAndTheSelectedVarianceRoll(BattleTempoVersion tempo) {
+    @Test
+    void multiplierIsAppliedAfterMitigationAndTheSelectedVarianceRoll() {
         final var source = personage(true, HEALTH, Map.of());
         final var armor = new ItemObject(
             "tempo_defense_test", Set.of(PersonageSlot.BODY), Optional.empty(),
             Optional.of(new ItemDefense(DefenseType.PLATE, 100)),
             HEALTH, 0, 0, 0.0, 0, 0, Map.of()
         );
-        final var target = BattlePersonage.forScalingSkillsV2Combat(
+        final var target = BattlePersonage.forCombat(
             List.of(Item.fromObject(armor)), Position.FRONT, Map.of(), Optional.empty()
         );
         final BattleRandom minimumRoll = (sequence, minimum, maximum) -> minimum;
-        final var context = new BattleContext(List.of(source), List.of(target), minimumRoll, tempo);
+        final var context = new BattleContext(List.of(source), List.of(target), minimumRoll);
         final int mitigated = (int) (RAW_ATTACK * target.defenseReductions().get(AttackType.SLASH));
         final int selectedVariance = (int) Math.round(mitigated * 0.9);
         final var log = new BattleActionLog();
@@ -232,41 +231,22 @@ class BattleTempoTest {
         final var damage = log.events().stream().filter(BattleEvent.DamageReceived.class::isInstance)
             .map(BattleEvent.DamageReceived.class::cast).findFirst().orElseThrow();
         Assertions.assertEquals(RAW_ATTACK, damage.roll().amount());
-        Assertions.assertEquals(referenceScale(selectedVariance, tempo), damage.damageTaken());
+        Assertions.assertEquals(referenceScale(selectedVariance), damage.damageTaken());
         Assertions.assertEquals(HEALTH - damage.damageTaken(), target.health());
     }
 
+
     @Test
-    void targetingEstimateAndBothParticipantsFollowContextTempoAndResetToBaseline() {
-        final var source = personage(true, HEALTH, Map.of());
-        final var target = personage(false, HEALTH, Map.of());
-        Assertions.assertEquals(RAW_ATTACK, source.expectedDamageAgainst(target));
-        context(source, target, BattleTempoVersion.ACCELERATED_V1);
-
-        Assertions.assertEquals(RAW_ATTACK * 1.75, source.expectedDamageAgainst(target));
-        Assertions.assertEquals(RAW_ATTACK * 1.75, target.expectedDamageAgainst(source));
-
-        new BattleContext(List.of(source), List.of(target), MIDPOINT);
-
-        Assertions.assertEquals(BattleTempoVersion.BASELINE_V1, source.battleTempoVersion());
-        Assertions.assertEquals(BattleTempoVersion.BASELINE_V1, target.battleTempoVersion());
-        Assertions.assertEquals(RAW_ATTACK, source.expectedDamageAgainst(target));
-        Assertions.assertEquals(RAW_ATTACK, target.expectedDamageAgainst(source));
-    }
-
-    @ParameterizedTest
-    @EnumSource(BattleTempoVersion.class)
-    void explicitBattleOverloadsCaptureSelectedTempoWithoutChangingRawSnapshotAttacks(BattleTempoVersion tempo) {
+    void explicitBattleOverloadsCaptureCommonMultiplierWithoutChangingRawSnapshotAttacks() {
         for (final boolean bounded : List.of(false, true)) {
             final var source = personage(true, HEALTH, Map.of());
             final var target = personage(false, 1, Map.of());
             final var battle = new Battle(SEED);
 
             final var result = bounded
-                ? battle.process(List.of(source), List.of(target), 100, tempo)
-                : battle.process(List.of(source), List.of(target), tempo);
+                ? battle.process(List.of(source), List.of(target), 100)
+                : battle.process(List.of(source), List.of(target));
 
-            Assertions.assertEquals(tempo, result.initState().tempoVersion());
             for (final var snapshot : result.initState().personagesById().values()) {
                 Assertions.assertEquals(RAW_ATTACK, snapshot.attacksByRange().getFirst().attack().get(AttackType.SLASH));
             }
@@ -274,33 +254,10 @@ class BattleTempoTest {
         }
     }
 
-    @Test
-    void historicalBattleOverloadsDoNotSilentlyAccelerateV2Participants() {
-        for (final boolean bounded : List.of(false, true)) {
-            final var source = personage(true, HEALTH, Map.of());
-            final var target = personage(false, 1, Map.of());
-            source.setBattleTempoVersion(BattleTempoVersion.ACCELERATED_V1);
-            target.setBattleTempoVersion(BattleTempoVersion.ACCELERATED_V1);
-            final var battle = new Battle(SEED);
 
-            final var result = bounded
-                ? battle.process(List.of(source), List.of(target), 100)
-                : battle.process(List.of(source), List.of(target));
 
-            Assertions.assertEquals(BattleTempoVersion.BASELINE_V1, result.initState().tempoVersion());
-            Assertions.assertEquals(BattleTempoVersion.BASELINE_V1, source.battleTempoVersion());
-            Assertions.assertEquals(BattleTempoVersion.BASELINE_V1, target.battleTempoVersion());
-        }
-    }
-
-    private static Stream<Arguments> normalCases() {
-        return Stream.of(BattleTempoVersion.values()).flatMap(tempo -> Stream.of(
-            Arguments.of(tempo, false), Arguments.of(tempo, true)
-        ));
-    }
-
-    private static BattleContext context(BattlePersonage source, BattlePersonage target, BattleTempoVersion tempo) {
-        return new BattleContext(List.of(source), List.of(target), MIDPOINT, tempo);
+    private static BattleContext context(BattlePersonage source, BattlePersonage target) {
+        return new BattleContext(List.of(source), List.of(target), MIDPOINT);
     }
 
     private static BattlePersonage personage(boolean scaling, int health, Map<ActiveEnum, Integer> skills) {
@@ -311,12 +268,12 @@ class BattleTempoTest {
         );
         final var items = List.of(new Item(object, Optional.empty(), ItemRarity.COMMON));
         return scaling
-            ? BattlePersonage.forScalingSkillsV2Combat(items, Position.FRONT, skills, Optional.empty())
-            : new BattlePersonage(items, Position.FRONT, skills);
+            ? BattlePersonage.forCombat(items, Position.FRONT, skills, Optional.empty())
+            : BattlePersonage.forFixedSkills(items, Position.FRONT, skills, Optional.empty());
     }
 
-    private static int referenceScale(int damage, BattleTempoVersion tempo) {
-        return tempo == BattleTempoVersion.BASELINE_V1 ? damage : Math.toIntExact(((long) damage * 7 + 2) / 4);
+    private static int referenceScale(int damage) {
+        return Math.toIntExact(((long) damage * 7 + 2) / 4);
     }
 
     private static long counterSeed() {
@@ -363,8 +320,7 @@ class BattleTempoTest {
     private static Set<String> assertLedger(
         List<BattlePersonage> members,
         List<BattleEvent> events,
-        BattleTempoVersion tempo,
-        Map<String, Integer> legacyUnscaled
+        Map<String, Integer> fixedUnscaled
     ) {
         final var health = new HashMap<UUID, Integer>();
         final var credited = new HashMap<UUID, Long>();
@@ -405,21 +361,21 @@ class BattleTempoTest {
                 source = damage.sourceId();
                 actual = damage.damageTaken();
                 remaining = damage.remainingHealth();
-                unscaled = legacyUnscaled.get("legacy:" + damage.skill());
-                paths.add("legacy:" + damage.skill());
+                unscaled = fixedUnscaled.get("fixed:" + damage.skill());
+                paths.add("fixed:" + damage.skill());
             } else if (event instanceof BattleEvent.EffectDamage damage) {
                 target = damage.targetId();
                 source = damage.sourceId();
                 actual = damage.damageTaken();
                 remaining = damage.remainingHealth();
-                unscaled = legacyUnscaled.get("effect:" + damage.skill());
+                unscaled = fixedUnscaled.get("effect:" + damage.skill());
                 givesCredit = false;
                 paths.add("effect:" + damage.skill());
             } else {
                 continue;
             }
             final int before = health.get(target);
-            final int expected = Math.min(before, referenceScale(unscaled, tempo));
+            final int expected = Math.min(before, referenceScale(unscaled));
             Assertions.assertEquals(expected, actual, () -> "Exactly one tempo multiplier: " + event);
             Assertions.assertEquals(before - actual, remaining);
             health.put(target, remaining);

@@ -147,7 +147,7 @@ class EnhanceServiceStormTest {
         Assertions.assertEquals(StormShards.from(25), action.cost());
         Assertions.assertEquals(0, action.currentLevel());
         Assertions.assertEquals(1, action.nextLevel());
-        Assertions.assertEquals(Optional.of(3), action.delta().health());
+        Assertions.assertEquals(Optional.of(1), action.delta().health());
         Assertions.assertTrue(action.delta().attacks().isEmpty());
         Assertions.assertTrue(action.delta().defense().isEmpty());
     }

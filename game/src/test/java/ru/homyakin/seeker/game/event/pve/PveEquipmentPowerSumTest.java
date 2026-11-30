@@ -18,7 +18,6 @@ class PveEquipmentPowerSumTest {
         Assertions.assertEquals(expected, PveEquipmentPowerSum.sum(participants));
         Assertions.assertEquals(Double.doubleToRawLongBits(expected),
             Double.doubleToRawLongBits(PveEquipmentPowerSum.sum(participants.reversed())));
-        Assertions.assertEquals("EQUIPMENT_POWER_SUM_V1", PveEquipmentPowerSum.VERSION);
     }
 
     @Test
@@ -36,10 +35,10 @@ class PveEquipmentPowerSumTest {
 
     @ParameterizedTest
     @ValueSource(doubles = {-1, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY})
-    void invalidIndividualAssessmentCannotBeSummedOrReplacedByLegacyPower(double power) {
+    void invalidIndividualAssessmentCannotBeSummedOrReplacedByCombatAssessment(double power) {
         final var participant = personage(power);
         Assertions.assertThrows(IllegalArgumentException.class, () -> PveEquipmentPowerSum.sum(List.of(participant)));
-        Mockito.verify(participant, Mockito.never()).legacyPower();
+        Mockito.verify(participant, Mockito.never()).combatAssessment();
     }
 
     @Test

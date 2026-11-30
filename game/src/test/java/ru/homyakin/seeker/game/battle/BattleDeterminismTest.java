@@ -3,11 +3,13 @@ package ru.homyakin.seeker.game.battle;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-import ru.homyakin.seeker.game.battle.simulation.RaidSimulationFixtures;
-import ru.homyakin.seeker.game.battle.simulation.RaidSimulationFixtures.ReferenceBuild;
+import ru.homyakin.seeker.game.item.catalog.EquipmentCatalogLoader;
+import ru.homyakin.seeker.game.item.models.Item;
+import ru.homyakin.seeker.game.item.models.ItemRarity;
 import ru.homyakin.seeker.game.event.launched.RaidParams;
 import ru.homyakin.seeker.game.event.models.EventStatus;
 import ru.homyakin.seeker.game.event.raid.generator.RaidGenerator;
@@ -26,11 +28,11 @@ class BattleDeterminismTest {
 
     private static BattleSnapshot simulate(long seed) {
         return RandomUtils.withSeed(seed, () -> {
-            final var players = RaidSimulationFixtures.team(List.of(
-                ReferenceBuild.LEATHER_PIERCE,
-                ReferenceBuild.ARCANE_MAGE,
-                ReferenceBuild.PLATE_TANK
-            ));
+            final var players = List.of(
+                participant(Position.FRONT, List.of("rapier", "dirk", "breastplate", "leather_chausses", "boots", "leather_helm", "leather_gloves")),
+                participant(Position.BACK, List.of("battle_staff", "wizard_robe", "arcane_chausses", "arcane_boots", "circlet", "arcane_gloves")),
+                participant(Position.FRONT, List.of("mace", "shield", "cuirass", "greaves", "sabatons", "great_helm", "gauntlets"))
+            );
             final var enemies = new RaidGenerator().generate(
                 RaidType.ZOMBIE_HORDE,
                 raidEvent(10),
@@ -45,6 +47,16 @@ class BattleDeterminismTest {
                 Map.copyOf(result.personageStats())
             );
         });
+    }
+
+    private static BattlePersonage participant(Position position, List<String> codes) {
+        final var catalog = EquipmentCatalogLoader.loadValidated();
+        final var items = codes.stream().map(code -> {
+            final var object = catalog.itemObjects().stream().filter(value -> value.code().equals(code))
+                .findFirst().orElseThrow();
+            return new Item(object, Optional.empty(), ItemRarity.LEGENDARY);
+        }).toList();
+        return new BattlePersonage(items, position);
     }
 
     private static LaunchedRaidEvent raidEvent(int difficulty) {

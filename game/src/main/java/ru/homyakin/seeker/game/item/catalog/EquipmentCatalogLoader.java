@@ -11,12 +11,12 @@ public final class EquipmentCatalogLoader {
     private EquipmentCatalogLoader() {
     }
 
-    public static LoadedEquipmentCatalog load(EquipmentCatalogVersion version) {
-        return load(EquipmentCatalogRelease.forVersion(version));
+    public static LoadedEquipmentCatalog load() {
+        return load(EquipmentCatalogRelease.current());
     }
 
-    public static LoadedEquipmentCatalog loadValidated(EquipmentCatalogVersion version) {
-        return loadValidated(EquipmentCatalogRelease.forVersion(version));
+    public static LoadedEquipmentCatalog loadValidated() {
+        return loadValidated(EquipmentCatalogRelease.current());
     }
 
     public static LoadedEquipmentCatalog loadValidated(EquipmentCatalogRelease release) {

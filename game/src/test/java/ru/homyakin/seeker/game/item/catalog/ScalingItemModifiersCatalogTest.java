@@ -91,7 +91,7 @@ class ScalingItemModifiersCatalogTest {
 
     @Test
     void productionCatalogRemainsLegacyOnly() {
-        final var modifiers = load("game-data/item_modifiers_catalog.toml").modifiers();
+        final var modifiers = load("game-data/bootstrap/item_modifiers.toml").modifiers();
 
         Assertions.assertEquals(11, modifiers.size());
         Assertions.assertTrue(modifiers.stream().map(Modifier::code).noneMatch(SCALING_CODES::contains));

@@ -1,0 +1,27 @@
+{
+  "outcome": "PASS",
+  "scope": "One fixed public dragon / 180 synthetic players; generator, battle and remaining state; no DB or full command, not winrate",
+  "seed": 2026113001,
+  "baselineSourceCommit": "b556eb56d0c18c611d19a7e2b3cc78d6d245dbbe",
+  "sameEquipmentRarityEnhancePositionsTactics": true,
+  "enhanceLevel": 6,
+  "sameGeneratedParticipantIds": true,
+  "initialStateEqualAfterRemovingVersionMetadata": true,
+  "initialStateCanonicalSha256": "a28c22d343982ef29dd964859c30a984236a65e8b8cbc662f2ea5c481cccd5b9",
+  "orderedActionLogExactlyEqualAsJson": true,
+  "actionLogCanonicalSha256": "e4ee64a4ad9cce7d46cb61339315adbfffdfa52ce62b4ee23cbff4bc382c0238",
+  "all189PersonageStatisticsExactlyEqual": true,
+  "statisticsCanonicalSha256": "778cf9a86c5304bcb46310bc67b7ffe33249d3ba4508bf4d921e4d97f113c2f4",
+  "remainingWorldStateExactlyEqual": true,
+  "remainingWorldCanonicalSha256": "eac934c8a5f7862a3b09080161e2866a08ae9317c23df29584458d1b86fdf24c",
+  "measured": {
+    "players": 180,
+    "playerSurvivors": 177,
+    "events": 28126,
+    "remainingEnemies": 0,
+    "firstWin": false,
+    "rounds": 92,
+    "remainingEnemyHealth": 0
+  },
+  "finalBuildReplay": true
+}

@@ -11,10 +11,9 @@ import ru.homyakin.seeker.game.item.models.ItemDefense;
 import ru.homyakin.seeker.game.item.models.ItemObject;
 
 /**
- * Pure version-one item progression. Derived states and transition deltas are never persisted.
+ * Pure item progression. Derived states and transition deltas are never persisted.
  */
 public final class ItemProgression {
-    public static final int VERSION = 1;
     private static final int GROWTH_DIVISOR = 60;
     private static final int HALF_DIVISOR = GROWTH_DIVISOR / 2;
 

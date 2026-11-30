@@ -214,6 +214,6 @@ public class InitGameData {
     private static final String MENU_ITEMS = File.separator + "menu_items.toml";
     private static final String RUMORS = File.separator + "rumors.toml";
     private static final String BADGES = DATA_FOLDER + "badges.toml";
-    private static final String ITEM_OBJECTS_CATALOG = DATA_FOLDER + "item_objects_catalog.toml";
-    private static final String ITEM_MODIFIERS_CATALOG = DATA_FOLDER + "item_modifiers_catalog.toml";
+    private static final String ITEM_OBJECTS_CATALOG = DATA_FOLDER + "bootstrap/item_objects.toml";
+    private static final String ITEM_MODIFIERS_CATALOG = DATA_FOLDER + "bootstrap/item_modifiers.toml";
 }

@@ -12,8 +12,8 @@ public class ActiveSkillSlotsTest {
     @Test
     void loadsSlotsFromCatalogAndSortsByEnumName() {
         final var skills = ActiveSkillSlots.sortedSkills();
-        Assertions.assertEquals(11, skills.size());
-        Assertions.assertEquals(ActiveEnum.BERSERK, skills.getFirst());
+        Assertions.assertEquals(15, skills.size());
+        Assertions.assertEquals(ActiveEnum.ACCUMULATION, skills.getFirst());
         Assertions.assertEquals(ActiveEnum.THORNS, skills.getLast());
         Assertions.assertTrue(ActiveSkillSlots.slotsFor(ActiveEnum.DOUBLE_ATTACK).contains(PersonageSlot.MAIN_HAND));
         Assertions.assertFalse(ActiveSkillSlots.slotsFor(ActiveEnum.DOUBLE_ATTACK).contains(PersonageSlot.BODY));

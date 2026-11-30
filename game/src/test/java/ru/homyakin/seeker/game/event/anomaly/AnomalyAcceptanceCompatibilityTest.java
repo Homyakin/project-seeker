@@ -49,13 +49,11 @@ import ru.homyakin.seeker.game.badge.action.PersonageBadgeService;
 import ru.homyakin.seeker.game.battle.BattleInitState;
 import ru.homyakin.seeker.game.battle.BattlePersonage;
 import ru.homyakin.seeker.game.battle.BattleResult;
-import ru.homyakin.seeker.game.battle.BattleTempoVersion;
 import ru.homyakin.seeker.game.battle.EventBattleLogService;
-import ru.homyakin.seeker.game.battle.PlayerCombatConfig;
 import ru.homyakin.seeker.game.battle.Position;
 import ru.homyakin.seeker.game.battle.infra.database.EventBattleLogDao;
 import ru.homyakin.seeker.game.battle.skill.active_impl.ActiveEnum;
-import ru.homyakin.seeker.game.battle.skill.scaling.SkillFormulaVersion;
+import ru.homyakin.seeker.game.battle.skill.SkillType;
 import ru.homyakin.seeker.game.battle.targeting.TargetingTactic;
 import ru.homyakin.seeker.game.effect.Effect;
 import ru.homyakin.seeker.game.effect.EffectCharacteristic;
@@ -82,8 +80,6 @@ import ru.homyakin.seeker.game.group.entity.personage.PersonageMemberGroup;
 import ru.homyakin.seeker.game.item.DefaultItemProvider;
 import ru.homyakin.seeker.game.item.ItemService;
 import ru.homyakin.seeker.game.item.catalog.EquipmentCatalogLoader;
-import ru.homyakin.seeker.game.item.catalog.EquipmentCatalogVersion;
-import ru.homyakin.seeker.game.item.catalog.EquipmentReleaseConfig;
 import ru.homyakin.seeker.game.item.database.ItemCatalogLifecycleDao;
 import ru.homyakin.seeker.game.item.database.ItemDao;
 import ru.homyakin.seeker.game.item.database.ItemModifierDao;
@@ -144,7 +140,7 @@ class AnomalyAcceptanceCompatibilityTest {
             }
         }
         jdbc.update("INSERT INTO badge (code, locale) VALUES ('standard', '{}') ON CONFLICT (code) DO NOTHING");
-        final var catalog = EquipmentCatalogLoader.loadValidated(EquipmentCatalogVersion.SCALING_V5);
+        final var catalog = EquipmentCatalogLoader.loadValidated();
         final var objects = new ItemObjectDao(source(true), json);
         catalog.itemObjects().stream().filter(item -> Set.of("bow", "sword").contains(item.code()))
             .forEach(item -> objects.save(item, false));
@@ -156,8 +152,8 @@ class AnomalyAcceptanceCompatibilityTest {
         modifierId = jdbc.queryForObject("SELECT id FROM item_modifier WHERE active_enum = 'BERSERK'", Integer.class);
         // Only this throwaway schema selects the V5 free-slot defaults; there is no application release startup.
         final var lifecycle = new ItemCatalogLifecycleDao(source(true));
-        lifecycle.registerStagedIfMissing(EquipmentCatalogVersion.SCALING_V5);
-        lifecycle.activateIfStaged(EquipmentCatalogVersion.SCALING_V5);
+        lifecycle.registerStagedIfMissing();
+        lifecycle.activateIfStaged();
         record("database", Map.of("schema", schema,
             "database", jdbc.queryForObject("SELECT current_database()", String.class),
             "version", jdbc.queryForObject("SHOW server_version", String.class),
@@ -182,7 +178,7 @@ class AnomalyAcceptanceCompatibilityTest {
         throws Exception {
         final var fixture = fixture(route, template, true);
         final var before = permanentSnapshot(fixture);
-        try (final var context = runtime(SkillFormulaVersion.SCALING_SKILLS_V3)) {
+        try (final var context = runtime()) {
             final var service = context.getBean(AnomalyService.class);
             Assertions.assertTrue(AopUtils.isAopProxy(service));
             Assertions.assertInstanceOf(EventResult.AnomalyResult.GatheringStarted.class,
@@ -203,26 +199,21 @@ class AnomalyAcceptanceCompatibilityTest {
         Assertions.assertEquals(before, permanentSnapshot(fixture));
         jdbc.update("UPDATE launched_event SET end_date = ? WHERE id = ?",
             TimeUtils.moscowTime().minusSeconds(1), fixture.event().id());
-        completeAndVerify(fixture, SkillFormulaVersion.SCALING_SKILLS_V3, "current-lifecycle");
+        completeAndVerify(fixture, "current-lifecycle");
     }
 
-    static Stream<Arguments> historicalFormulaRoutes() {
-        return Stream.of(Route.values()).flatMap(route -> Stream.of(SkillFormulaVersion.values())
-            .map(version -> Arguments.of(route, version)));
-    }
-
-    @ParameterizedTest(name = "{0}, existing waiting/searching, formula={1}")
-    @MethodSource("historicalFormulaRoutes")
-    void existingWaitingAndSearchingStatesKeepExplicitHistoricalCombatRules(Route route, SkillFormulaVersion version)
+    @ParameterizedTest
+    @EnumSource(Route.class)
+    void existingWaitingAndSearchingStatesUseCurrentCombatRules(Route route)
         throws Exception {
-        completeAndVerify(fixture(route, AnomalyPveTemplate.ASH_WIND, false), version, "historical-formula");
+        completeAndVerify(fixture(route, AnomalyPveTemplate.ASH_WIND, false), "existing-state");
     }
 
     @ParameterizedTest
     @EnumSource(Route.class)
     void historicalJournalWithoutVersionFieldsRemainsReadableAndCannotBeReplayed(Route route) throws Exception {
         final var fixture = fixture(route, AnomalyPveTemplate.ASH_WIND, false);
-        completeAndVerify(fixture, SkillFormulaVersion.LEGACY_SKILLS_V1, "historical-json-source");
+        completeAndVerify(fixture, "historical-json-source");
         final var init = new LinkedHashMap<>(json.fromString(stored(fixture, "init"),
             new TypeReference<Map<String, Object>>() { }));
         init.remove("tempoVersion");
@@ -231,18 +222,20 @@ class AnomalyAcceptanceCompatibilityTest {
         for (final var person : people.values()) {
             @SuppressWarnings("unchecked")
             final var skills = (List<Map<String, Object>>) person.get("skills");
-            skills.forEach(skill -> skill.remove("formulaVersion"));
+            skills.forEach(skill -> {
+                skill.remove("formulaVersion");
+                skill.remove("type");
+            });
         }
         // A representative old JSON shape, not a claim to have copied a production historical journal.
         jdbc.update("UPDATE event_battle_log SET init = ? WHERE launched_event_id = ?",
             json.mapToPostgresJson(init), fixture.event().id());
         final var before = fullSnapshot(fixture);
-        try (final var restarted = runtime(SkillFormulaVersion.SCALING_SKILLS_V3)) {
+        try (final var restarted = runtime()) {
             final var decoded = json.fromString(stored(fixture, "init"), BattleInitState.class);
-            Assertions.assertEquals(BattleTempoVersion.BASELINE_V1, decoded.tempoVersion());
             final var skills = decoded.personagesById().values().stream().flatMap(person -> person.skills().stream()).toList();
             Assertions.assertFalse(skills.isEmpty());
-            skills.forEach(skill -> Assertions.assertEquals(SkillFormulaVersion.LEGACY_SKILLS_V1, skill.formulaVersion()));
+            skills.forEach(skill -> Assertions.assertEquals(SkillType.FIXED, skill.type()));
             Assertions.assertInstanceOf(EventResult.AnomalyResult.AlreadyFinal.class,
                 restarted.getBean(AnomalyService.class).processExpired(fixture.event()));
             Mockito.verifyNoInteractions(restarted.getBean(EventBattleLogService.class));
@@ -252,11 +245,11 @@ class AnomalyAcceptanceCompatibilityTest {
             "init", json.fromString(stored(fixture, "init"), new TypeReference<Map<String, Object>>() { })));
     }
 
-    private void completeAndVerify(Fixture fixture, SkillFormulaVersion version, String scenario) throws Exception {
+    private void completeAndVerify(Fixture fixture, String scenario) throws Exception {
         final var before = permanentSnapshot(fixture);
         final BattleResult battle;
         final EventResult.AnomalyResult.PveBattleFinished completed;
-        try (final var context = runtime(version)) {
+        try (final var context = runtime()) {
             final var service = context.getBean(AnomalyService.class);
             final var participants = context.getBean(PersonageEventService.class).getParticipants(fixture.event().id())
                 .stream().map(participant -> participant.personage()).toList();
@@ -282,7 +275,7 @@ class AnomalyAcceptanceCompatibilityTest {
             Assertions.assertTrue(battle.rounds() > 0 && battle.rounds() < 200);
             final var snapshots = battle.initState().personagesById().values();
             for (final var snapshot : snapshots) {
-                snapshot.skills().forEach(skill -> Assertions.assertEquals(version, skill.formulaVersion()));
+                snapshot.skills().forEach(skill -> Assertions.assertEquals(SkillType.PROPORTIONAL, skill.type()));
                 if (snapshot.firstTeam()) {
                     Assertions.assertEquals(Set.of(fixture.template().attackType()),
                         snapshot.attacksByRange().getFirst().attack().keySet());
@@ -291,7 +284,7 @@ class AnomalyAcceptanceCompatibilityTest {
                     final var gear = resolved.values().iterator().next();
                     final var expected = BattlePersonage.forCombat(gear.items().stream()
                         .map(item -> item.withoutStormEnhance()).toList(), gear.battlePosition(),
-                        PersonageEffects.EMPTY, Optional.empty(), version);
+                        PersonageEffects.EMPTY, Optional.empty());
                     Assertions.assertEquals(expected.maxHealth(), snapshot.health());
                     Assertions.assertEquals(expected.attacksByRange(), snapshot.attacksByRange());
                     Assertions.assertEquals(expected.defenses(), snapshot.defenses());
@@ -312,7 +305,9 @@ class AnomalyAcceptanceCompatibilityTest {
                     Assertions.assertEquals(savedBow.skillPoints(), skill.points());
                 }
             }
-            Assertions.assertEquals(tempo(version), battle.initState().tempoVersion());
+            final var encodedInit = json.mapToPostgresJson(battle.initState()).getValue();
+            Assertions.assertFalse(encodedInit.contains("formulaVersion"));
+            Assertions.assertFalse(encodedInit.contains("tempoVersion"));
         }
         final var reward = reward(fixture.route(), completed.victory());
         Assertions.assertEquals(reward, completed.reward());
@@ -334,7 +329,7 @@ class AnomalyAcceptanceCompatibilityTest {
         }
         Assertions.assertEquals(before, permanentSnapshot(fixture));
         final var committed = fullSnapshot(fixture);
-        try (final var restarted = runtime(version)) {
+        try (final var restarted = runtime()) {
             Assertions.assertEquals(battle.initState(), json.fromString(stored(fixture, "init"), BattleInitState.class));
             final var storedEvents = json.fromString(stored(fixture, "log"), new TypeReference<Map<String, Object>>() { });
             Assertions.assertEquals(json.fromString(json.mapToPostgresJson(battle.actionLog()).getValue(),
@@ -344,7 +339,7 @@ class AnomalyAcceptanceCompatibilityTest {
             Mockito.verifyNoInteractions(restarted.getBean(EventBattleLogService.class));
         }
         Assertions.assertEquals(committed, fullSnapshot(fixture));
-        record(scenario, Map.of("route", fixture.route(), "template", fixture.template(), "version", version,
+        record(scenario, Map.of("route", fixture.route(), "template", fixture.template(),
             "size", fixture.members().size(), "seed", seed(fixture), "victory", completed.victory(),
             "rounds", battle.rounds(), "init", battle.initState(), "log", battle.actionLog(),
             "stats", battle.personageStats()));
@@ -401,14 +396,10 @@ class AnomalyAcceptanceCompatibilityTest {
         return new Fixture(route, template, group, members, event);
     }
 
-    private AnnotationConfigApplicationContext runtime(SkillFormulaVersion version) {
+    private AnnotationConfigApplicationContext runtime() {
         final var context = new AnnotationConfigApplicationContext();
         final var data = source(true);
-        final var release = new EquipmentReleaseConfig();
-        release.setCatalogVersion(EquipmentCatalogVersion.SCALING_V5);
-        final var combat = new PlayerCombatConfig();
-        combat.setVersion(version);
-        combat.setTempoVersion(tempo(version));
+
         final var groups = Mockito.mock(GroupPersonageStorage.class);
         Mockito.when(groups.getPersonageMemberGroup(Mockito.any())).thenReturn(
             new PersonageMemberGroup(Optional.empty(), Optional.empty()));
@@ -417,8 +408,7 @@ class AnomalyAcceptanceCompatibilityTest {
         context.registerBean(PersonageConfig.class, AnomalyAcceptanceCompatibilityTest::personageConfig);
         context.registerBean(EventConfig.class, () -> new EventConfig(Duration.ofHours(1), 1));
         context.registerBean(AnomalyConfig.class, AnomalyAcceptanceCompatibilityTest::anomalyConfig);
-        context.registerBean(PlayerCombatConfig.class, () -> combat);
-        context.registerBean(EquipmentReleaseConfig.class, () -> release);
+
         context.registerBean(LockService.class, InMemoryLockService::new);
         context.registerBean(GroupPersonageStorage.class, () -> groups);
         context.registerBean(GroupPassiveEffectsService.class, () -> Mockito.mock(GroupPassiveEffectsService.class));
@@ -527,10 +517,6 @@ class AnomalyAcceptanceCompatibilityTest {
         return IntStream.range(0, 100_000)
             .filter(value -> RandomUtils.withSeed(value, AnomalyPveTemplate::random) == fixture.template())
             .findFirst().orElseThrow();
-    }
-
-    private static BattleTempoVersion tempo(SkillFormulaVersion version) {
-        return version.isV2OrLater() ? BattleTempoVersion.ACCELERATED_V1 : BattleTempoVersion.BASELINE_V1;
     }
 
     private static PersonageConfig personageConfig() {

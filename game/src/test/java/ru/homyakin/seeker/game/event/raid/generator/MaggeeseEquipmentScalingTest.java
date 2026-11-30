@@ -1,6 +1,5 @@
 package ru.homyakin.seeker.game.event.raid.generator;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -10,17 +9,15 @@ import java.util.stream.IntStream;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mockito;
 import ru.homyakin.seeker.game.battle.Battle;
 import ru.homyakin.seeker.game.battle.BattlePersonage;
 import ru.homyakin.seeker.game.battle.BattleSkillInitSnapshot;
-import ru.homyakin.seeker.game.battle.BattleTempoVersion;
 import ru.homyakin.seeker.game.battle.Position;
+import ru.homyakin.seeker.game.battle.skill.SkillType;
 import ru.homyakin.seeker.game.battle.skill.active_impl.ActiveEnum;
-import ru.homyakin.seeker.game.battle.skill.scaling.SkillFormulaVersion;
 import ru.homyakin.seeker.game.battle.targeting.TargetingTactic;
 import ru.homyakin.seeker.game.effect.Effect;
 import ru.homyakin.seeker.game.effect.EffectCharacteristic;
@@ -43,7 +40,6 @@ import ru.homyakin.seeker.utils.RandomUtils;
 
 /** Exact step 18 wiring and compatibility, not a target victory rate. */
 class MaggeeseEquipmentScalingTest {
-    private static final SkillFormulaVersion V3 = SkillFormulaVersion.SCALING_SKILLS_V3;
     private static final long SEED = 20_261_115_180L;
     private static final double BONUS = 2.04;
     private static final double CORRECTION = 0.725;
@@ -52,16 +48,15 @@ class MaggeeseEquipmentScalingTest {
     @MethodSource("sizes")
     void supportedAndLargerSizesUseTheExactEquipmentSumAndFinalFactory(int size) {
         final var players = players(size);
-        final var generated = generate(players, BONUS, V3);
+        final var generated = generate(players, BONUS);
         final int count = Math.max(2, size);
 
         Assertions.assertEquals(sum(players) * BONUS * group(count) * CORRECTION,
             generated.calibration().targetPower());
         Assertions.assertEquals(sum(generated.enemies()), generated.calibration().achievedPower());
         Assertions.assertEquals(count, generated.enemies().size());
-        assertEnemies(generated, V3);
+        assertEnemies(generated);
         final var diagnostics = generated.diagnostics().orElseThrow();
-        Assertions.assertEquals("EQUIPMENT_POWER_SUM_V1", diagnostics.assessmentVersion());
         Assertions.assertEquals(sum(players), diagnostics.participantAssessment());
         Assertions.assertEquals(Map.of(
             "enemyCount", (double) count, "frontCount", (double) (count / 2),
@@ -78,7 +73,7 @@ class MaggeeseEquipmentScalingTest {
         }
         for (final int size : new int[]{1, 2, 9, 10, 11, 12, 30}) {
             final var players = players(size);
-            final var generated = generate(players, 1, V3);
+            final var generated = generate(players, 1);
             Assertions.assertEquals(sum(players) * group(Math.max(2, size)) * CORRECTION,
                 generated.calibration().targetPower());
         }
@@ -89,11 +84,11 @@ class MaggeeseEquipmentScalingTest {
 
     @ParameterizedTest
     @ValueSource(booleans = {false, true})
-    void actualV3BattleStartsTheMagicalHalfInTheMiddle(boolean reverse) {
+    void actualBattleStartsTheMagicalHalfInTheMiddle(boolean reverse) {
         final var players = players(3);
-        final var enemies = generate(players, 1, V3).enemies();
+        final var enemies = generate(players, 1).enemies();
         final var result = RandomUtils.withSeed(SEED, () -> new Battle(SEED).process(
-            reverse ? players : enemies, reverse ? enemies : players, 2000, BattleTempoVersion.ACCELERATED_V1));
+            reverse ? players : enemies, reverse ? enemies : players, 2000));
         for (int index = 0; index < enemies.size(); index++) {
             final var initial = result.initState().personagesById().get(enemies.get(index).id());
             Assertions.assertEquals(index < enemies.size() / 2 ? Position.FRONT : Position.MID,
@@ -106,19 +101,19 @@ class MaggeeseEquipmentScalingTest {
         final var plain = players(1).getFirst();
         final var effects = new PersonageEffects(Map.of(PersonageEffectType.MENU_ITEM_EFFECT,
             new PersonageEffect(new Effect.Multiplier(20, EffectCharacteristic.ATTACK), null)));
-        final var changed = BattlePersonage.forCombat(playerItems(), Position.BACK, effects, Optional.empty(), V3);
+        final var changed = BattlePersonage.forCombat(playerItems(), Position.BACK, effects, Optional.empty());
         changed.setTargetingTactic(TargetingTactic.WOUNDED_HUNTER);
         Assertions.assertNotEquals(plain.battlePersonageStats().attack(), changed.battlePersonageStats().attack());
         Assertions.assertEquals(plain.equipmentPowerUnscaled(), changed.equipmentPowerUnscaled());
-        Assertions.assertEquals(generate(List.of(plain), BONUS, V3).calibration(),
-            generate(List.of(changed), BONUS, V3).calibration());
+        Assertions.assertEquals(generate(List.of(plain), BONUS).calibration(),
+            generate(List.of(changed), BONUS).calibration());
     }
 
     @Test
     void permutationsAcrossDifferentMagnitudesHaveBitExactResultsAndFinalRandomness() {
         final var players = List.of(powerOnly(1e16), powerOnly(1), powerOnly(1));
-        final var first = observe(players, 1, V3, false);
-        final var reversed = observe(players.reversed(), 1, V3, false);
+        final var first = observe(players, 1);
+        final var reversed = observe(players.reversed(), 1);
         Assertions.assertEquals(10_000_000_000_000_002.0,
             first.generated().diagnostics().orElseThrow().participantAssessment());
         assertSameGeneration(first, reversed);
@@ -127,8 +122,8 @@ class MaggeeseEquipmentScalingTest {
     @Test
     void trialEvaluationsDoNotConsumeFinalIdsInitiativeOrTheOuterRandomStream() {
         final var players = players(3);
-        final var minimum = observe(players, 0, V3, false);
-        final var normal = observe(players, BONUS, V3, false);
+        final var minimum = observe(players, 0);
+        final var normal = observe(players, BONUS);
         Assertions.assertNotEquals(minimum.generated().calibration().evaluations(),
             normal.generated().calibration().evaluations());
         Assertions.assertEquals(minimum.generated().enemies().stream().map(BattlePersonage::id).toList(),
@@ -140,7 +135,7 @@ class MaggeeseEquipmentScalingTest {
 
     @Test
     void zeroBonusOrZeroPersonalPowerProducesTheExplicitNonzeroMinimum() {
-        for (final var generated : List.of(generate(players(3), 0, V3), generate(List.of(powerOnly(0)), 1, V3))) {
+        for (final var generated : List.of(generate(players(3), 0), generate(List.of(powerOnly(0)), 1))) {
             Assertions.assertEquals(0, generated.calibration().targetPower());
             Assertions.assertEquals(0, generated.calibration().multiplier());
             Assertions.assertEquals(PveCharacteristicScaling.Status.MINIMUM_EXCEEDS_TARGET,
@@ -155,12 +150,12 @@ class MaggeeseEquipmentScalingTest {
     @ValueSource(doubles = {0.25, 0.75})
     void theNearestReachableIntegerStepIsSelected(double fraction) {
         final var players = players(1);
-        final double lower = sum(List.of(expectedUnit(true, 0, V3), expectedUnit(false, 0, V3)));
+        final double lower = sum(List.of(expectedUnit(true, 0), expectedUnit(false, 0)));
         final double m = Math.nextUp(1.0 / 320);
-        final double upper = sum(List.of(expectedUnit(true, m, V3), expectedUnit(false, m, V3)));
+        final double upper = sum(List.of(expectedUnit(true, m), expectedUnit(false, m)));
         Assertions.assertTrue(upper > lower);
         final double target = lower + fraction * (upper - lower);
-        final var generated = generate(players, target / (sum(players) * group(2) * CORRECTION), V3);
+        final var generated = generate(players, target / (sum(players) * group(2) * CORRECTION));
         Assertions.assertEquals(PveCharacteristicScaling.Status.CLOSEST_STEP, generated.calibration().status());
         Assertions.assertEquals(fraction < 0.5 ? lower : upper, generated.calibration().achievedPower());
     }
@@ -169,64 +164,48 @@ class MaggeeseEquipmentScalingTest {
     void safeUpperBoundaryAndUnreachableTargetsAreExplicit() {
         final var players = players(2);
         final double m = (PveCharacteristicScaling.MAX_SCALED_CHARACTERISTIC - 1000.0) / 320;
-        final double target = sum(List.of(expectedUnit(true, m, V3), expectedUnit(false, m, V3)));
-        final var generated = generate(players, target / (sum(players) * group(2) * CORRECTION), V3);
+        final double target = sum(List.of(expectedUnit(true, m), expectedUnit(false, m)));
+        final var generated = generate(players, target / (sum(players) * group(2) * CORRECTION));
         Assertions.assertTrue(generated.enemies().getFirst().maxHealth()
             > PveCharacteristicScaling.MAX_SCALED_CHARACTERISTIC * 0.99);
         Assertions.assertEquals(target, generated.calibration().achievedPower(), target * 1e-12);
         Assertions.assertEquals(sum(generated.enemies()), generated.calibration().achievedPower());
         final var failure = Assertions.assertThrows(IllegalArgumentException.class,
-            () -> generate(players, 1e200 / (sum(players) * group(2) * CORRECTION), V3));
+            () -> generate(players, 1e200 / (sum(players) * group(2) * CORRECTION)));
         Assertions.assertTrue(failure.getMessage().contains("unreachable"));
     }
 
     @ParameterizedTest
     @ValueSource(doubles = {-1, Double.NaN, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY})
     void invalidPersonalPowerOrBonusIsRejectedWithoutLegacyFallback(double invalid) {
-        Assertions.assertThrows(IllegalArgumentException.class, () -> generate(List.of(powerOnly(invalid)), 1, V3));
-        Assertions.assertThrows(IllegalArgumentException.class, () -> generate(players(1), invalid, V3));
+        Assertions.assertThrows(IllegalArgumentException.class, () -> generate(List.of(powerOnly(invalid)), 1));
+        Assertions.assertThrows(IllegalArgumentException.class, () -> generate(players(1), invalid));
     }
 
     @Test
     void nullEmptyOverflowAndMissingVersionInputsAreRejected() {
-        Assertions.assertThrows(IllegalArgumentException.class, () -> generate(null, 1, V3));
-        Assertions.assertThrows(IllegalArgumentException.class, () -> generate(List.of(), 1, V3));
+        Assertions.assertThrows(IllegalArgumentException.class, () -> generate(null, 1));
+        Assertions.assertThrows(IllegalArgumentException.class, () -> generate(List.of(), 1));
         Assertions.assertThrows(IllegalArgumentException.class,
-            () -> generate(Arrays.asList((BattlePersonage) null), 1, V3));
-        Assertions.assertThrows(IllegalArgumentException.class, () -> generate(players(1), 1, null));
+            () -> generate(Arrays.asList((BattlePersonage) null), 1));
         Assertions.assertThrows(IllegalArgumentException.class,
-            () -> generate(List.of(powerOnly(Double.MAX_VALUE), powerOnly(Double.MAX_VALUE)), 0, V3));
-        Assertions.assertThrows(IllegalArgumentException.class, () -> generate(players(1), Double.MAX_VALUE, V3));
+            () -> generate(List.of(powerOnly(Double.MAX_VALUE), powerOnly(Double.MAX_VALUE)), 0));
+        Assertions.assertThrows(IllegalArgumentException.class, () -> generate(players(1), Double.MAX_VALUE));
     }
 
-    @ParameterizedTest
-    @EnumSource(value = SkillFormulaVersion.class, names = {
-        "LEGACY_SKILLS_V1", "SCALING_SKILLS_V1", "SCALING_SKILLS_V2"
-    })
-    void historicalBodiesRetainExactCharacteristicsCalibrationIdsInitiativeAndRandomDraws(SkillFormulaVersion version) {
-        for (final int size : new int[]{1, 2, 3, 9, 10, 11, 30}) {
-            final var players = players(size);
-            final var actual = observe(players, BONUS, version, false);
-            final var historical = observe(players, BONUS, version, true);
-            assertSameGeneration(historical, actual);
-            Assertions.assertTrue(actual.generated().diagnostics().isEmpty());
-            assertEnemies(actual.generated(), version);
-        }
-    }
-
-    private static void assertEnemies(GeneratedPveEnemies generated, SkillFormulaVersion version) {
+    private static void assertEnemies(GeneratedPveEnemies generated) {
         for (int index = 0; index < generated.enemies().size(); index++) {
             final boolean front = index < generated.enemies().size() / 2;
             final var actual = generated.enemies().get(index);
-            final var expected = expectedUnit(front, generated.calibration().multiplier(), version);
+            final var expected = expectedUnit(front, generated.calibration().multiplier());
             Assertions.assertEquals(expected.battlePersonageStats(), actual.battlePersonageStats());
             Assertions.assertEquals(expected.attacksByRange(), actual.attacksByRange());
             Assertions.assertEquals(expected.defenses(), actual.defenses());
             Assertions.assertEquals(front ? Position.FRONT : Position.MID, actual.startPosition());
-            Assertions.assertEquals(front || version != V3 ? 1 : 2, actual.range());
+            Assertions.assertEquals(front ? 1 : 2, actual.range());
             Assertions.assertEquals(Set.of(front ? AttackType.SLASH : AttackType.MAGICAL), actual.attackTypes());
             Assertions.assertEquals(List.of(new BattleSkillInitSnapshot(
-                front ? ActiveEnum.DOUBLE_ATTACK : ActiveEnum.HIT_AND_RUN, 4, version)), actual.skillSnapshots());
+                front ? ActiveEnum.DOUBLE_ATTACK : ActiveEnum.HIT_AND_RUN, 4, SkillType.PROPORTIONAL)), actual.skillSnapshots());
         }
     }
 
@@ -245,32 +224,16 @@ class MaggeeseEquipmentScalingTest {
         }
     }
 
-    /** Pre-step-18 order: each trial constructs one front and one mage, then multiplies their old powers. */
-    private static GeneratedPveEnemies historical(List<BattlePersonage> players, double bonus, SkillFormulaVersion version) {
-        final int count = Math.max(2, players.size());
-        final double group = 1 + MathUtils.log(count <= 10 ? 2.2 : 4, count) * 0.05;
-        final double target = players.stream().mapToDouble(BattlePersonage::legacyPower).sum() * bonus * group * 0.75;
-        final var calibration = PveCharacteristicScaling.search(target,
-            PveCharacteristicScaling.maxMultiplier(95, 70, 320, 120, 50, 270),
-            m -> expectedUnit(true, m, version).legacyPower() * (count / 2)
-                + expectedUnit(false, m, version).legacyPower() * (count - count / 2));
-        final var enemies = new ArrayList<BattlePersonage>();
-        for (int index = 0; index < count; index++) {
-            enemies.add(expectedUnit(index < count / 2, calibration.multiplier(), version));
-        }
-        return new GeneratedPveEnemies(enemies, calibration);
-    }
-
-    private static BattlePersonage expectedUnit(boolean front, double m, SkillFormulaVersion version) {
+    private static BattlePersonage expectedUnit(boolean front, double m) {
         final var item = new Item(new ItemObject(null, Set.of(PersonageSlot.MAIN_HAND),
             Optional.of(new ItemAttack(front ? AttackType.SLASH : AttackType.MAGICAL, 1,
-                front || version != V3 ? 1 : 2, scaled(front ? 95 : 120, m))),
+                front ? 1 : 2, scaled(front ? 95 : 120, m))),
             Optional.of(new ItemDefense(DefenseType.CLOTH, scaled(front ? 70 : 50, m))),
             scaled(front ? 320 : 270, m), front ? 6 : 10, 8, front ? 0.4 : 0.6,
             front ? 280 : 220, front ? 30 : 20, null),
             Optional.of(new Modifier(front ? ActiveEnum.DOUBLE_ATTACK : ActiveEnum.HIT_AND_RUN)), ItemRarity.LEGENDARY);
         return BattlePersonage.forCombat(List.of(item), front ? Position.FRONT : Position.MID,
-            PersonageEffects.EMPTY, Optional.empty(), version);
+            PersonageEffects.EMPTY, Optional.empty());
     }
 
     private static int scaled(int base, double multiplier) {
@@ -287,7 +250,7 @@ class MaggeeseEquipmentScalingTest {
 
     private static List<BattlePersonage> players(int count) {
         return IntStream.range(0, count).mapToObj(index -> BattlePersonage.forCombat(playerItems(),
-            Position.FRONT, PersonageEffects.EMPTY, Optional.empty(), V3)).toList();
+            Position.FRONT, PersonageEffects.EMPTY, Optional.empty())).toList();
     }
 
     private static BattlePersonage powerOnly(double power) {
@@ -296,13 +259,12 @@ class MaggeeseEquipmentScalingTest {
         return player;
     }
 
-    private static GeneratedPveEnemies generate(List<BattlePersonage> players, double bonus, SkillFormulaVersion version) {
-        return RandomUtils.withSeed(SEED, () -> new MaggeeseFlockGenerator().generateCalibrated(players, bonus, version));
+    private static GeneratedPveEnemies generate(List<BattlePersonage> players, double bonus) {
+        return RandomUtils.withSeed(SEED, () -> new MaggeeseFlockGenerator().generateCalibrated(players, bonus));
     }
 
-    private static Observed observe(List<BattlePersonage> players, double bonus, SkillFormulaVersion version, boolean old) {
-        return RandomUtils.withSeed(SEED, () -> new Observed(old ? historical(players, bonus, version)
-            : new MaggeeseFlockGenerator().generateCalibrated(players, bonus, version),
+    private static Observed observe(List<BattlePersonage> players, double bonus) {
+        return RandomUtils.withSeed(SEED, () -> new Observed(new MaggeeseFlockGenerator().generateCalibrated(players, bonus),
             RandomUtils.getInInterval(0L, Long.MAX_VALUE - 1)));
     }
 

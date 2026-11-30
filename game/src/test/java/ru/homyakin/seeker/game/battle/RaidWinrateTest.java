@@ -37,7 +37,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
  */
 @Disabled
 class RaidWinrateTest {
-    private static final String TOML_PATH = "game-data/item_objects_catalog.toml";
+    private static final String TOML_PATH = "game-data/catalog/item_objects.toml";
     private static final List<Item> DEFAULT_ITEMS = List.of(
         DefaultItems.MAIN_FIST,
         DefaultItems.OFF_FIST,
@@ -71,7 +71,7 @@ class RaidWinrateTest {
         final var singlePersonage = defaultPersonage();
         runWinrateMatrix(
             RaidType.WOLFPACK,
-            "wolf pack / default items (power=%.2f)".formatted(singlePersonage.legacyPower()),
+            "wolf pack / default items (power=%.2f)".formatted(singlePersonage.combatAssessment()),
             RaidWinrateTest::defaultTeam
         );
     }
@@ -91,7 +91,7 @@ class RaidWinrateTest {
         final var singlePersonage = defaultPersonage();
         runWinrateMatrix(
             RaidType.ZOMBIE_HORDE,
-            "zombie horde / default items (power=%.2f)".formatted(singlePersonage.legacyPower()),
+            "zombie horde / default items (power=%.2f)".formatted(singlePersonage.combatAssessment()),
             RaidWinrateTest::defaultTeam
         );
     }
@@ -141,7 +141,7 @@ class RaidWinrateTest {
         final var singlePersonage = defaultPersonage();
         runWinrateMatrix(
             RaidType.MAGGEESE_FLOCK,
-            "maggeese flock / default items (power=%.2f)".formatted(singlePersonage.legacyPower()),
+            "maggeese flock / default items (power=%.2f)".formatted(singlePersonage.combatAssessment()),
             RaidWinrateTest::defaultTeam
         );
     }
@@ -176,7 +176,7 @@ class RaidWinrateTest {
         final var singlePersonage = defaultPersonage();
         runWinrateMatrix(
             RaidType.MYCONID_COLONY,
-            "myconid colony / default items (power=%.2f)".formatted(singlePersonage.legacyPower()),
+            "myconid colony / default items (power=%.2f)".formatted(singlePersonage.combatAssessment()),
             RaidWinrateTest::defaultTeam
         );
     }

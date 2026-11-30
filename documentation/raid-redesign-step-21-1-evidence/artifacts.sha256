@@ -1,15 +1,11 @@
-9c82b23470bccc320287b49c2ce7083fab9e2a7a844476815d1a86368a825d9c  documentation/raid-redesign-step-21-1-evidence/README.md
+3ffb1ccd249833e6c52cfa146cd557f415a9857aec9b9a77e7d36e18d47167d2  documentation/raid-redesign-step-21-1-evidence/README.md
 f5e461a3b43ab163857da0225f524a6d8e4a7ba221c31f7e65d540813104f428  documentation/raid-redesign-step-21-1-evidence/final-review.md
 db149dbeb769a876df1f873ac68110bf39d00316cd531bc58da3a52ce227ba49  documentation/raid-redesign-step-21-1-evidence/input-files.txt
 467cff91149d2a782b877dcabc04db0f6642718e83a926e5a24a5135b63eb156  documentation/raid-redesign-step-21-1-evidence/inputs.sha256
-94d246f30b2036c81bf1036160610f4678cb2dfca0b1bc78691050d45ca5b09a  documentation/raid-redesign-step-21-1-evidence/observations-validation.log
 0389f6ed75c4ee51c6a14c97b860cfcf4105cc2fd8fd0858b45e0899eae3e6d8  documentation/raid-redesign-step-21-1-evidence/observations.json
-d6e0b7ab548b9f7219587ad0578429681c512c4788d3071342f495273e61a5a1  documentation/raid-redesign-step-21-1-evidence/postgres-cleanup-check.log
 011f28bc803b170e5240031a5f8e6dd7810e114c67f9751338d618e14a19f089  documentation/raid-redesign-step-21-1-evidence/postgres-container.txt
 11cacef748fea4441f56728099c21847cc977bd22d32bd58b113387475592628  documentation/raid-redesign-step-21-1-evidence/protocol.md
-83719748e8c979fba02f7f4dad5c44fbd9d52b2cfa4c21e6c6aa2876f27ab74d  documentation/raid-redesign-step-21-1-evidence/reproduction-tests-v2.log
-751b60a11f5fe4af57dc41602a4f9c971c196ab975fa7fa3792bf6a154439cbd  documentation/raid-redesign-step-21-1-evidence/reproduction-tests.log
 db3d16014442a407f85b005eb9b62659857c7efdb8f502cb3fdb7ec4617fea7d  documentation/raid-redesign-step-21-1-evidence/source-before-tests.tar.gz
 673da407b3bd64e5b5dac8f8ff467f51fea8e1197d0721a4e5a4887ca533b9d1  documentation/raid-redesign-step-21-1-evidence/summarize-reproduction.mjs
 8d49ae5d12724908c3754312c0637f9fd15629d6a8d22906bd69c1d0feccea18  documentation/raid-redesign-step-21-1-evidence/validated-sources.tar.gz
-d4ea7bcb4ea3301532ac34bc3cc6c90c570fae7f25364b3cdb097f06d1c15d8c  documentation/raid-redesign-step-21-1-raid-completion-design.md
+19f1237b1043ed3f65d945c59d1a4af9691324ccb014237fdb56a7bdf80d0e17  documentation/raid-redesign-step-21-1-raid-completion-design.md

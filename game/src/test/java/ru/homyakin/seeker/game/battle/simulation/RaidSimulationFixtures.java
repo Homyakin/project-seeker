@@ -17,7 +17,7 @@ import ru.homyakin.seeker.game.item.models.ItemObject;
 import ru.homyakin.seeker.utils.ResourceUtils;
 
 public final class RaidSimulationFixtures {
-    private static final String TOML_PATH = "game-data/item_objects_catalog.toml";
+    private static final String TOML_PATH = "game-data/catalog/item_objects.toml";
     private static final Map<String, ItemObject> OBJECTS_BY_CODE = ResourceUtils.calc(TOML_PATH, ItemObjectsToml::load)
         .orElseThrow(() -> new IllegalStateException("Missing " + TOML_PATH))
         .itemObjects()

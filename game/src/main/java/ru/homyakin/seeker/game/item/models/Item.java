@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import ru.homyakin.seeker.game.item.storm.ItemProgression;
-import ru.homyakin.seeker.game.item.storm.StormEnhanceConfig;
 import ru.homyakin.seeker.game.personage.models.Characteristics;
 
 public record Item(
@@ -78,10 +77,7 @@ public record Item(
     }
 
     private int applyEnhance(int base) {
-        return switch (object.progressionVersion()) {
-            case LEGACY -> StormEnhanceConfig.applyConfiguredBonus(base, enhanceLevel);
-            case V1 -> ItemProgression.valueAtLevel(base, enhanceLevel);
-        };
+        return ItemProgression.valueAtLevel(base, enhanceLevel);
     }
 
     private static int maxAttackAtOneDistance(List<ItemAttack> attacks) {

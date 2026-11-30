@@ -17,7 +17,7 @@ public class SkillMapper {
             case RETREAT -> new Retreat(points);
             case FEINT -> new Feint(points);
             case GUARD, PENETRATION, ACCUMULATION, TEMPO_BREAK -> throw new IllegalArgumentException(
-                "Skill is unavailable for legacy formulas: " + activeEnum
+                "Skill is unavailable for fixed formulas: " + activeEnum
             );
         };
     }

@@ -9,7 +9,6 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import ru.homyakin.seeker.game.battle.Position;
 import ru.homyakin.seeker.game.battle.skill.active_impl.ActiveEnum;
-import ru.homyakin.seeker.game.battle.skill.scaling.SkillFormulaVersion;
 import ru.homyakin.seeker.game.battle.targeting.TargetingTactic;
 import ru.homyakin.seeker.game.item.loadout.entity.EquipmentLoadout;
 import ru.homyakin.seeker.game.item.models.AttackType;
@@ -17,7 +16,6 @@ import ru.homyakin.seeker.game.item.models.Item;
 import ru.homyakin.seeker.game.item.models.ItemAttack;
 import ru.homyakin.seeker.game.item.models.ItemObject;
 import ru.homyakin.seeker.game.item.models.ItemObjectLocale;
-import ru.homyakin.seeker.game.item.models.ItemProgressionVersion;
 import ru.homyakin.seeker.game.item.models.ItemRarity;
 import ru.homyakin.seeker.game.item.models.Inventory;
 import ru.homyakin.seeker.game.item.models.PersonageItem;
@@ -38,28 +36,18 @@ class ItemLocalizationSkillTest {
     }
 
     @Test
-    void fullItemShowsContributionAndEffectForExplicitFormulaVersion() {
-        final var item = itemWithThreeSkillPoints();
-
-        final var legacy = ItemLocalization.fullItem(Language.RU, item);
-        final var scaling = ItemLocalization.fullItem(
-            Language.RU,
-            item,
-            SkillFormulaVersion.SCALING_SKILLS_V1
-        );
-
+    void fullItemShowsItsSkillPointsAndCurrentEffect() {
+        final var text = ItemLocalization.fullItem(Language.RU, itemWithThreeSkillPoints());
         Assertions.assertAll(
-            () -> Assertions.assertTrue(legacy.contains("Двойная атака (II, 3 оч.)")),
-            () -> Assertions.assertTrue(legacy.contains("15 дополнительного урона")),
-            () -> Assertions.assertTrue(scaling.contains("Двойная атака (II, 3 оч.)")),
-            () -> Assertions.assertTrue(scaling.contains("30% сохранённой атаки")),
-            () -> Assertions.assertFalse(scaling.contains("15 дополнительного урона")),
-            () -> Assertions.assertFalse(scaling.contains("${"))
+            () -> Assertions.assertTrue(text.contains("Двойная атака (II, 3 оч.)")),
+            () -> Assertions.assertTrue(text.contains("15% сохранённой атаки")),
+            () -> Assertions.assertFalse(text.contains("15 дополнительного урона")),
+            () -> Assertions.assertFalse(text.contains("${"))
         );
     }
 
     @Test
-    void inventoryLoadoutAndEquipmentActionsPropagateTheExplicitSecondFormula() {
+    void inventoryLoadoutAndEquipmentActionsShowCurrentSkillEffects() {
         final var equipped = personageItem(true);
         final var bagItem = personageItem(false);
         final var inventory = new Inventory(List.of(equipped));
@@ -67,16 +55,15 @@ class ItemLocalizationSkillTest {
             1L, PersonageId.from(1L), "Проверка", List.of(equipped.id()), Position.FRONT,
             TargetingTactic.THREAT, Set.of()
         );
-        final var version = SkillFormulaVersion.SCALING_SKILLS_V2;
         final var texts = List.of(
-            ItemLocalization.equipment(Language.RU, inventory, version),
-            ItemLocalization.bag(Language.RU, new Inventory(List.of(bagItem)), 0, version),
-            ItemLocalization.loadoutDetail(Language.RU, loadout, inventory, false, version),
-            ItemLocalization.initCreateLoadout(Language.RU, inventory, false, version),
-            ItemLocalization.successPutOn(Language.RU, new PutOnItemResult(equipped, List.of(bagItem)), version),
-            ItemLocalization.successTakeOff(Language.RU, equipped, version),
-            ItemLocalization.fullItem(Language.RU, equipped, "/test", version),
-            ItemLocalization.fullItemForShopSlot(Language.RU, equipped, PersonageSlot.MAIN_HAND, "/test", version)
+            ItemLocalization.equipment(Language.RU, inventory),
+            ItemLocalization.bag(Language.RU, new Inventory(List.of(bagItem)), 0),
+            ItemLocalization.loadoutDetail(Language.RU, loadout, inventory, false),
+            ItemLocalization.initCreateLoadout(Language.RU, inventory, false),
+            ItemLocalization.successPutOn(Language.RU, new PutOnItemResult(equipped, List.of(bagItem))),
+            ItemLocalization.successTakeOff(Language.RU, equipped),
+            ItemLocalization.fullItem(Language.RU, equipped, "/test"),
+            ItemLocalization.fullItemForShopSlot(Language.RU, equipped, PersonageSlot.MAIN_HAND, "/test")
         );
 
         for (final var text : texts) {
@@ -84,9 +71,6 @@ class ItemLocalizationSkillTest {
             Assertions.assertFalse(text.contains("15 дополнительного урона"), text);
             Assertions.assertFalse(text.contains("${"), text);
         }
-        Assertions.assertTrue(ItemLocalization.equipment(Language.RU, inventory).contains("15 дополнительного урона"));
-        Assertions.assertTrue(ItemLocalization.bag(Language.RU, new Inventory(List.of(bagItem)), 0)
-            .contains("15 дополнительного урона"));
     }
 
     private static PersonageItem personageItem(boolean equipped) {
@@ -110,7 +94,6 @@ class ItemLocalizationSkillTest {
             0,
             0,
             0,
-            ItemProgressionVersion.V1,
             Map.of(Language.RU, new ItemObjectLocale("Проверочный клинок", WordForm.MASCULINE))
         );
         final var modifier = new Modifier(

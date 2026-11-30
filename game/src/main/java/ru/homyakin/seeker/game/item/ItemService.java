@@ -47,19 +47,6 @@ public class ItemService {
     private final GroupPassiveEffectsService groupPassiveEffectsService;
     private final DefaultItemProvider defaultItemProvider;
 
-    public ItemService(
-        ItemObjectDao itemObjectDao,
-        ItemModifierService itemModifierService,
-        ItemDao itemDao,
-        GroupPersonageStorage groupPersonageStorage,
-        GroupPassiveEffectsService groupPassiveEffectsService
-    ) {
-        this(
-            itemObjectDao, itemModifierService, itemDao, groupPersonageStorage,
-            groupPassiveEffectsService, DefaultItemProvider.legacy()
-        );
-    }
-
     @Autowired
     public ItemService(
         ItemObjectDao itemObjectDao,

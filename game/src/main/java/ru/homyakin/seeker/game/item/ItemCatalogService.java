@@ -6,7 +6,6 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.homyakin.seeker.game.item.catalog.EquipmentCatalogLoader;
-import ru.homyakin.seeker.game.item.catalog.EquipmentCatalogVersion;
 import ru.homyakin.seeker.game.item.database.ItemCatalogLifecycleDao;
 import ru.homyakin.seeker.game.item.database.ItemModifierDao;
 import ru.homyakin.seeker.game.item.database.ItemObjectDao;
@@ -31,11 +30,10 @@ public class ItemCatalogService {
 
     @Transactional
     public void stageRelease(
-        EquipmentCatalogVersion version,
         List<ItemObject> previousItemObjects,
         List<Modifier> previousModifiers
     ) {
-        final var catalog = EquipmentCatalogLoader.loadValidated(version);
+        final var catalog = EquipmentCatalogLoader.loadValidated();
         final var initiallyAvailableItemCodes = previousItemObjects.stream()
             .map(ItemObject::code)
             .collect(Collectors.toUnmodifiableSet());
@@ -53,11 +51,11 @@ public class ItemCatalogService {
         requireSubset(initiallyAvailableItemCodes, releaseItemCodes, "item object");
         requireSubset(initiallyAvailableModifierCodes, releaseModifierCodes, "modifier");
 
-        final boolean firstStage = itemCatalogLifecycleDao.registerStagedIfMissing(version);
+        final boolean firstStage = itemCatalogLifecycleDao.registerStagedIfMissing();
         if (firstStage) {
             prepareRollbackBaseline(previousItemObjects, previousModifiers);
         }
-        final boolean releaseActive = itemCatalogLifecycleDao.isActive(version);
+        final boolean releaseActive = itemCatalogLifecycleDao.isActive();
 
         catalog.itemObjects().forEach(item -> itemObjectDao.save(
             item,
@@ -74,9 +72,9 @@ public class ItemCatalogService {
     }
 
     @Transactional
-    public void activateRelease(EquipmentCatalogVersion version) {
-        final var catalog = EquipmentCatalogLoader.loadValidated(version);
-        if (!itemCatalogLifecycleDao.activateIfStaged(version)) {
+    public void activateRelease() {
+        final var catalog = EquipmentCatalogLoader.loadValidated();
+        if (!itemCatalogLifecycleDao.activateIfStaged()) {
             return;
         }
         itemObjectDao.setAcquisitionEnabledOnly(catalog.itemObjects().stream()
@@ -96,7 +94,7 @@ public class ItemCatalogService {
             throw new IllegalStateException("Catalog rollback baseline is partial or inconsistent: " + backupState);
         }
 
-        itemObjects.forEach(item -> itemObjectDao.save(item, true));
+        itemObjects.forEach(itemObjectDao::saveBootstrap);
         modifiers.forEach(modifier -> itemModifierDao.save(modifier, true));
         final int savedItemObjects = itemCatalogLifecycleDao.snapshotItemObjects();
         final int savedModifiers = itemCatalogLifecycleDao.snapshotItemModifiers();

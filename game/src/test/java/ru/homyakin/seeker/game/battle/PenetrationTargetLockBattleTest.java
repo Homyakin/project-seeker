@@ -8,12 +8,10 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import ru.homyakin.seeker.game.battle.skill.active_impl.ActiveEnum;
 import ru.homyakin.seeker.game.battle.skill.scaling.AttackAccess;
-import ru.homyakin.seeker.game.battle.skill.scaling.SkillFormulaVersion;
 import ru.homyakin.seeker.game.item.models.AttackType;
 import ru.homyakin.seeker.game.item.models.Item;
 import ru.homyakin.seeker.game.item.models.ItemAttack;
 import ru.homyakin.seeker.game.item.models.ItemObject;
-import ru.homyakin.seeker.game.item.models.ItemProgressionVersion;
 import ru.homyakin.seeker.game.item.models.ItemRarity;
 
 class PenetrationTargetLockBattleTest {
@@ -68,14 +66,14 @@ class PenetrationTargetLockBattleTest {
             () -> Assertions.assertEquals(List.of(1), skillDamage(log, ActiveEnum.PENETRATION).stream()
                 .map(BattleEvent::round)
                 .toList()),
-            () -> Assertions.assertEquals(LARGE_HEALTH - 425, farTarget.health()),
+            () -> Assertions.assertEquals(LARGE_HEALTH - 744, farTarget.health()),
             () -> Assertions.assertEquals(LARGE_HEALTH, closeTarget.health())
         );
         final var openingBonus = skillDamage(log, ActiveEnum.PENETRATION).getFirst();
         Assertions.assertAll(
             () -> Assertions.assertEquals(15, openingBonus.coefficientNumerator()),
             () -> Assertions.assertEquals(12, openingBonus.coefficientDenominator()),
-            () -> Assertions.assertEquals(125, openingBonus.damageTaken())
+            () -> Assertions.assertEquals(219, openingBonus.damageTaken())
         );
     }
 
@@ -136,7 +134,7 @@ class PenetrationTargetLockBattleTest {
     @Test
     void lockedTargetDeathClearsUnusedFollowUp() {
         final var attacker = penetrationAttacker(8);
-        final var farTarget = target(Position.BACK, 400, 3, 0);
+        final var farTarget = target(Position.BACK, 650, 3, 0);
         final var closeTarget = target(Position.FRONT, LARGE_HEALTH, 1, 0);
         final var context = context(attacker, List.of(farTarget, closeTarget));
         final var log = new BattleActionLog();
@@ -331,11 +329,10 @@ class PenetrationTargetLockBattleTest {
     }
 
     private static BattlePersonage scalingAttacker(int maxRange, Map<ActiveEnum, Integer> skills) {
-        return BattlePersonage.forScalingSkills(
+        return BattlePersonage.forCombat(
             List.of(item(ATTACK, maxRange, LARGE_HEALTH, 0)),
             Position.FRONT,
-            skills,
-            SkillFormulaVersion.SCALING_SKILLS_V2
+            skills
         );
     }
 
@@ -344,11 +341,10 @@ class PenetrationTargetLockBattleTest {
     }
 
     private static BattlePersonage guard(Position position, int health, int maxRange) {
-        return BattlePersonage.forScalingSkills(
+        return BattlePersonage.forCombat(
             List.of(item(1, maxRange, health, 0)),
             position,
-            Map.of(ActiveEnum.GUARD, 8),
-            SkillFormulaVersion.SCALING_SKILLS_V2
+            Map.of(ActiveEnum.GUARD, 8)
         );
     }
 
@@ -366,7 +362,6 @@ class PenetrationTargetLockBattleTest {
                 DEFAULT_SPEED,
                 DEFAULT_THREAT,
                 0,
-                ItemProgressionVersion.V1,
                 Map.of()
             ),
             Optional.empty(),

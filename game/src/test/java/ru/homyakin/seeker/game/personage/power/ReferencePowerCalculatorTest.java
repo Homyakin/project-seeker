@@ -13,7 +13,6 @@ import ru.homyakin.seeker.game.item.models.Item;
 import ru.homyakin.seeker.game.item.models.ItemAttack;
 import ru.homyakin.seeker.game.item.models.ItemDefense;
 import ru.homyakin.seeker.game.item.models.ItemObject;
-import ru.homyakin.seeker.game.item.models.ItemProgressionVersion;
 import ru.homyakin.seeker.game.item.models.ItemRarity;
 import ru.homyakin.seeker.game.item.models.Modifier;
 import ru.homyakin.seeker.game.personage.models.PersonageSlot;
@@ -286,7 +285,6 @@ class ReferencePowerCalculatorTest {
             speed,
             baseThreat,
             impact,
-            ItemProgressionVersion.V1,
             Map.of()
         );
         return new Item(object, modifier, rarity, 0);

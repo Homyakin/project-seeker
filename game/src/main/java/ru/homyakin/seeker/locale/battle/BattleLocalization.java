@@ -12,13 +12,13 @@ import ru.homyakin.seeker.game.battle.skill.SkillRank;
 import ru.homyakin.seeker.game.battle.skill.active_impl.ActiveEnum;
 import ru.homyakin.seeker.game.battle.skill.scaling.ScalingCooldowns;
 import ru.homyakin.seeker.game.battle.skill.scaling.ScalingSkillMath;
-import ru.homyakin.seeker.game.battle.skill.scaling.SkillFormulaVersion;
+import ru.homyakin.seeker.game.battle.skill.SkillType;
+import ru.homyakin.seeker.game.personage.power.PowerDisplaySnapshot;
 import ru.homyakin.seeker.game.item.models.AttackType;
 import ru.homyakin.seeker.game.item.models.DefenseType;
 import ru.homyakin.seeker.game.item.models.Item;
 import ru.homyakin.seeker.infrastructure.Icons;
 import ru.homyakin.seeker.locale.Language;
-import ru.homyakin.seeker.locale.LocaleUtils;
 import ru.homyakin.seeker.locale.Resources;
 import ru.homyakin.seeker.locale.common.CommonLocalization;
 import ru.homyakin.seeker.utils.StringNamedTemplate;
@@ -31,11 +31,13 @@ public class BattleLocalization {
     }
 
     public static String battleStats(Language language, BattlePersonage personage, List<Item> ignoredEquippedItems) {
-        return battleStats(language, personage);
+        return battleStats(language, personage, PowerDisplaySnapshot.forEquipment(ignoredEquippedItems)
+            .map(PowerDisplaySnapshot::value).orElse(0));
     }
 
     public static String battleStats(Language language, BattlePersonage personage) {
-        return battleStats(language, personage, LocaleUtils.legacyPowerForDisplay((int) personage.legacyPower()));
+        return battleStats(language, personage,
+            personage.battlePersonageStats().displayedPower().map(PowerDisplaySnapshot::value).orElse(0));
     }
 
     public static String battleStats(Language language, BattlePersonage personage, int displayedPower) {
@@ -139,90 +141,39 @@ public class BattleLocalization {
     }
 
     public static String skillGeneralDescription(Language language, ActiveEnum activeEnum) {
-        return skillGeneralDescription(language, activeEnum, SkillFormulaVersion.LEGACY_SKILLS_V1);
-    }
-
-    public static String skillGeneralDescription(
-        Language language,
-        ActiveEnum activeEnum,
-        SkillFormulaVersion formulaVersion
-    ) {
-        return resources.getOrDefault(language, resource -> {
-            final var entry = skillEntry(resource, activeEnum);
-            return switch (formulaVersion) {
-                case LEGACY_SKILLS_V1 -> entry.description();
-                case SCALING_SKILLS_V1, SCALING_SKILLS_V2, SCALING_SKILLS_V3 ->
-                    scalingGeneralDescription(entry, formulaVersion);
-            };
-        });
+        return resources.getOrDefault(language, resource -> skillEntry(resource, activeEnum).scalingGeneral());
     }
 
     public static String skillDescription(Language language, ActiveEnum activeEnum, int points) {
-        return skillDescription(language, activeEnum, points, SkillFormulaVersion.LEGACY_SKILLS_V1);
+        return skillDescription(language, activeEnum, points, SkillType.PROPORTIONAL);
     }
 
     public static String skillDescription(
         Language language,
         ActiveEnum activeEnum,
         int points,
-        SkillFormulaVersion formulaVersion
+        SkillType type
     ) {
         final var rank = SkillRank.forPoints(points);
         final var entry = skillEntry(language, activeEnum);
-        var description = switch (formulaVersion) {
-            case LEGACY_SKILLS_V1 -> legacySkillDescription(entry, rank);
-            case SCALING_SKILLS_V1, SCALING_SKILLS_V2, SCALING_SKILLS_V3 -> ScalingSkillPresentation.description(
-                activeEnum,
-                points,
-                formulaVersion,
-                scalingDescription(entry, formulaVersion),
-                schedule -> cooldown(language, schedule)
+        var description = type == SkillType.FIXED ? fixedSkillDescription(entry, rank)
+            : ScalingSkillPresentation.description(
+                activeEnum, points, entry.scaling(), schedule -> cooldown(language, schedule)
             );
-        };
-        if (formulaVersion.isScaling() && points > ScalingSkillMath.effectivePoints(points)) {
+        if (type == SkillType.PROPORTIONAL && points > ScalingSkillMath.effectivePoints(points)) {
             description += StringNamedTemplate.format(
                 resources.getOrDefault(language, BattleResource::battleStatsSkillExcess),
-                Map.of(
-                    "effective_points", ScalingSkillMath.effectivePoints(points),
-                    "skill_points", points
-                )
+                Map.of("effective_points", ScalingSkillMath.effectivePoints(points), "skill_points", points)
             );
         }
         return StringNamedTemplate.format(
             resources.getOrDefault(language, BattleResource::battleStatsSkillLine),
-            Map.of(
-                "skill_name", entry.name(),
-                "skill_rank", rankLabel(rank),
-                "skill_points", points,
-                "skill_description", description
-            )
+            Map.of("skill_name", entry.name(), "skill_rank", rankLabel(rank),
+                "skill_points", points, "skill_description", description)
         );
     }
 
-    private static String scalingGeneralDescription(
-        BattleResource.SkillEntry entry,
-        SkillFormulaVersion version
-    ) {
-        if (version == SkillFormulaVersion.SCALING_SKILLS_V3 && entry.scalingV3General() != null) {
-            return entry.scalingV3General();
-        }
-        if (version.isV2OrLater() && entry.scalingV2General() != null) {
-            return entry.scalingV2General();
-        }
-        return entry.scalingGeneral();
-    }
-
-    private static String scalingDescription(BattleResource.SkillEntry entry, SkillFormulaVersion version) {
-        if (version == SkillFormulaVersion.SCALING_SKILLS_V3 && entry.scalingV3() != null) {
-            return entry.scalingV3();
-        }
-        if (version.isV2OrLater() && entry.scalingV2() != null) {
-            return entry.scalingV2();
-        }
-        return entry.scaling();
-    }
-
-    private static String legacySkillDescription(BattleResource.SkillEntry entry, SkillRank rank) {
+    private static String fixedSkillDescription(BattleResource.SkillEntry entry, SkillRank rank) {
         return switch (rank) {
             case FIRST -> entry.first();
             case SECOND -> entry.second();
@@ -316,7 +267,7 @@ public class BattleLocalization {
                 language,
                 snapshot.code(),
                 snapshot.points(),
-                snapshot.formulaVersion()
+                snapshot.type()
             ))
             .collect(Collectors.joining("\n", "", "\n"));
     }

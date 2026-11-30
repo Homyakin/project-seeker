@@ -6,8 +6,6 @@ import ru.homyakin.seeker.game.battle.BattlePersonage;
 
 /** The agreed sum of personal permanent-equipment assessments, independent of input order. */
 public final class PveEquipmentPowerSum {
-    public static final String VERSION = "EQUIPMENT_POWER_SUM_V1";
-
     private PveEquipmentPowerSum() {
     }
 

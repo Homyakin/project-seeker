@@ -10,29 +10,25 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
 import ru.homyakin.seeker.game.battle.CombatRules;
 import ru.homyakin.seeker.game.item.catalog.EquipmentCatalogLoader;
-import ru.homyakin.seeker.game.item.catalog.EquipmentCatalogVersion;
 import ru.homyakin.seeker.game.item.models.AttackType;
 import ru.homyakin.seeker.game.item.models.DefenseType;
 import ru.homyakin.seeker.game.item.models.Item;
 import ru.homyakin.seeker.game.item.models.ItemAttack;
 import ru.homyakin.seeker.game.item.models.ItemDefense;
 import ru.homyakin.seeker.game.item.models.ItemObject;
-import ru.homyakin.seeker.game.item.models.ItemProgressionVersion;
 import ru.homyakin.seeker.game.item.models.ItemRarity;
 import ru.homyakin.seeker.game.personage.models.PersonageSlot;
 
 class EquipmentPowerCalculatorTest {
-    @ParameterizedTest
-    @EnumSource(value = EquipmentCatalogVersion.class, names = {"SCALING_V3", "SCALING_V4", "SCALING_V5"})
-    void catalogAndEnhancedKitsRetainPreviousArithmeticBitForBit(EquipmentCatalogVersion version) {
-        final var objects = EquipmentCatalogLoader.loadValidated(version).itemObjects().stream()
+
+    @Test
+    void catalogAndEnhancedKitsRetainPreviousArithmeticBitForBit() {
+        final var objects = EquipmentCatalogLoader.loadValidated().itemObjects().stream()
             .collect(Collectors.toMap(ItemObject::code, object -> object));
         for (final var level : List.of(0, 1, 10, 60)) {
-            final var kit = PowerDisplayVersion.REFERENCE_V1_ITEM_CODES.stream()
+            final var kit = PowerDisplayService.REFERENCE_ITEM_CODES.stream()
                 .map(code -> new Item(objects.get(code), Optional.empty(), ItemRarity.COMMON, level))
                 .toList();
             assertPreviousArithmetic(kit);
@@ -51,7 +47,7 @@ class EquipmentPowerCalculatorTest {
             Double.doubleToLongBits(0x1.2689baf62a341p18),
             Double.doubleToLongBits(power.unscaled())
         );
-        Assertions.assertEquals(1_000, PowerDisplayVersion.REFERENCE_V1.referenceValue(reference));
+        Assertions.assertEquals(1_000, PowerDisplayService.displayedValue(reference));
         final var ordinary = EquipmentPowerCalculator.calculate(List.of(item(
             120, 500, 20, 25, 0.8,
             List.of(new ItemAttack(AttackType.SLASH, 1, 1, 75)), Optional.empty()
@@ -184,7 +180,7 @@ class EquipmentPowerCalculatorTest {
     ) {
         return new Item(new ItemObject(
             "equipment-power-test", Set.of(PersonageSlot.MAIN_HAND), attacks, defense,
-            health, critChance, dodgeChance, critMultiplier, speed, 0, 0, ItemProgressionVersion.V1, Map.of()
+            health, critChance, dodgeChance, critMultiplier, speed, 0, 0, Map.of()
         ), Optional.empty(), ItemRarity.COMMON, 0);
     }
 }

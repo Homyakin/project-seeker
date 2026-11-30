@@ -12,7 +12,6 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mockito;
 import ru.homyakin.seeker.common.models.GroupId;
 import ru.homyakin.seeker.game.battle.EventBattleLogService;
-import ru.homyakin.seeker.game.battle.PlayerCombatConfig;
 import ru.homyakin.seeker.game.event.anomaly.action.AnomalyBattleService;
 import ru.homyakin.seeker.game.event.anomaly.entity.Anomaly;
 import ru.homyakin.seeker.game.event.anomaly.entity.AnomalyConfig;
@@ -46,7 +45,7 @@ class AnomalyBattleCompletionGuardTest {
     private final AnomalyGvgStorage ratings = Mockito.mock();
     private final AnomalyStorage anomalies = Mockito.mock();
     private final AnomalyBattleService service = Mockito.spy(new AnomalyBattleService(
-        participants, personages, loadouts, logs, events, config, ratings, anomalies, new PlayerCombatConfig()
+        participants, personages, loadouts, logs, events, config, ratings, anomalies
     ));
 
     @Test

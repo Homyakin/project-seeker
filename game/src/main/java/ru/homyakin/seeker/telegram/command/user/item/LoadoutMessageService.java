@@ -7,7 +7,6 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 import ru.homyakin.seeker.game.battle.BattlePersonage;
-import ru.homyakin.seeker.game.battle.PlayerCombatConfig;
 import ru.homyakin.seeker.game.event.models.EventType;
 import ru.homyakin.seeker.game.item.DefaultItemProvider;
 import ru.homyakin.seeker.game.item.ItemService;
@@ -27,7 +26,6 @@ public class LoadoutMessageService {
     private final ItemService itemService;
     private final GetPersonageSettingsCommand getPersonageSettingsCommand;
     private final TelegramSender telegramSender;
-    private final PlayerCombatConfig playerCombatConfig;
     private final DefaultItemProvider defaultItemProvider;
 
     public LoadoutMessageService(
@@ -35,14 +33,12 @@ public class LoadoutMessageService {
         ItemService itemService,
         GetPersonageSettingsCommand getPersonageSettingsCommand,
         TelegramSender telegramSender,
-        PlayerCombatConfig playerCombatConfig,
         DefaultItemProvider defaultItemProvider
     ) {
         this.loadoutService = loadoutService;
         this.itemService = itemService;
         this.getPersonageSettingsCommand = getPersonageSettingsCommand;
         this.telegramSender = telegramSender;
-        this.playerCombatConfig = playerCombatConfig;
         this.defaultItemProvider = defaultItemProvider;
     }
 
@@ -60,7 +56,7 @@ public class LoadoutMessageService {
                 .toList();
             final var combatItems = itemService.itemsWithDefaults(wornItems, defaults);
             final var battlePersonage = new BattlePersonage(
-                combatItems, loadout.battlePosition(), Map.of(), playerCombatConfig.version()
+                combatItems, loadout.battlePosition(), Map.of()
             );
             battlePersonage.setTargetingTactic(loadout.targetingTactic());
             battleStatsByLoadoutId.put(loadout.id(), battlePersonage);
@@ -92,7 +88,7 @@ public class LoadoutMessageService {
                 .chatId(user.id())
                 .messageId(messageId)
                 .text(ItemLocalization.loadoutDetail(
-                    user.language(), loadout, inventory, compactItems, playerCombatConfig.version(),
+                    user.language(), loadout, inventory, compactItems,
                     defaultItemProvider.defaultsBySlot()
                 ))
                 .keyboard(InlineKeyboards.loadoutDetailKeyboard(user.language(), loadout.id()))
@@ -108,7 +104,7 @@ public class LoadoutMessageService {
                 .chatId(user.id())
                 .messageId(messageId)
                 .text(ItemLocalization.initCreateLoadout(
-                    user.language(), inventory, compactItems, playerCombatConfig.version(), defaultItemProvider.defaultsBySlot()
+                    user.language(), inventory, compactItems, defaultItemProvider.defaultsBySlot()
                 ))
                 .keyboard(InlineKeyboards.cancelCreateLoadoutKeyboard(user.language()))
                 .build()

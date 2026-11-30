@@ -1,7 +1,6 @@
 package ru.homyakin.seeker.telegram.command.user.item;
 
 import org.springframework.stereotype.Component;
-import ru.homyakin.seeker.game.battle.PlayerCombatConfig;
 import ru.homyakin.seeker.game.item.DefaultItemProvider;
 import ru.homyakin.seeker.game.item.ItemService;
 import ru.homyakin.seeker.game.personage.settings.action.GetPersonageSettingsCommand;
@@ -19,7 +18,6 @@ public class InventoryExecutor extends CommandExecutor<Inventory> {
     private final TelegramSender telegramSender;
     private final ItemService itemService;
     private final GetPersonageSettingsCommand getPersonageSettingsCommand;
-    private final PlayerCombatConfig playerCombatConfig;
     private final DefaultItemProvider defaultItemProvider;
 
     public InventoryExecutor(
@@ -27,14 +25,12 @@ public class InventoryExecutor extends CommandExecutor<Inventory> {
         TelegramSender telegramSender,
         ItemService itemService,
         GetPersonageSettingsCommand getPersonageSettingsCommand,
-        PlayerCombatConfig playerCombatConfig,
         DefaultItemProvider defaultItemProvider
     ) {
         this.userService = userService;
         this.telegramSender = telegramSender;
         this.itemService = itemService;
         this.getPersonageSettingsCommand = getPersonageSettingsCommand;
-        this.playerCombatConfig = playerCombatConfig;
         this.defaultItemProvider = defaultItemProvider;
     }
 
@@ -55,7 +51,7 @@ public class InventoryExecutor extends CommandExecutor<Inventory> {
                 .keyboard(InlineKeyboards.compactInventoryKeyboard(user.language(), page, totalPages));
         } else {
             builder
-                .text(ItemLocalization.equipment(user.language(), items, playerCombatConfig.version(), defaults))
+                .text(ItemLocalization.equipment(user.language(), items, defaults))
                 .keyboard(InlineKeyboards.inventoryKeyboard(user.language()));
         }
 

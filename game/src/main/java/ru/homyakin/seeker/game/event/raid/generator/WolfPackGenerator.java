@@ -3,7 +3,6 @@ package ru.homyakin.seeker.game.event.raid.generator;
 import ru.homyakin.seeker.game.battle.BattlePersonage;
 import ru.homyakin.seeker.game.battle.Position;
 import ru.homyakin.seeker.game.battle.skill.active_impl.ActiveEnum;
-import ru.homyakin.seeker.game.battle.skill.scaling.SkillFormulaVersion;
 import ru.homyakin.seeker.game.event.pve.GeneratedPveEnemies;
 import ru.homyakin.seeker.game.event.pve.PveCharacteristicScaling;
 import ru.homyakin.seeker.game.event.pve.PveEquipmentPowerSum;
@@ -49,46 +48,9 @@ public class WolfPackGenerator implements RaidBattlePersonageGenerator {
     @Override
     public GeneratedPveEnemies generateCalibrated(
         List<BattlePersonage> personages,
-        double powerBonus,
-        SkillFormulaVersion formulaVersion
+        double powerBonus
     ) {
-        RaidBattlePersonageGenerator.validateInputs(personages, powerBonus, formulaVersion);
-        if (formulaVersion == SkillFormulaVersion.SCALING_SKILLS_V3) {
-            return generateEquipmentCalibrated(personages, powerBonus, formulaVersion);
-        }
-        int wolfsCount = personages.size();
-        final double groupSizeScaling;
-        if (personages.size() <= 13) {
-            groupSizeScaling = 1.0 + MathUtils.log(2.2, wolfsCount) * 0.045;
-        } else {
-            groupSizeScaling = 1.1 + MathUtils.log(10, wolfsCount - 13) * 0.045;
-        }
-        final var targetPower = personages.stream()
-            .mapToDouble(BattlePersonage::legacyPower)
-            .sum() * powerBonus * groupSizeScaling;
-        final var calibration = PveCharacteristicScaling.search(
-            targetPower,
-            PveCharacteristicScaling.maxMultiplier(
-                BASE_ATTACK, BASE_DEFENSE, BASE_HEALTH,
-                BASE_ALPHA_ATTACK, BASE_ALPHA_DEFENSE, BASE_ALPHA_HEALTH
-            ),
-            multiplier -> totalRaidPower(wolfsCount, multiplier, formulaVersion)
-        );
-        final var characteristicsMultiplier = calibration.multiplier();
-
-        final var wolfPack = new ArrayList<BattlePersonage>();
-        wolfPack.add(alpha(characteristicsMultiplier, formulaVersion));
-        for (int i = 0; i < wolfsCount; i++) {
-            wolfPack.add(wolf(characteristicsMultiplier, formulaVersion));
-        }
-        return new GeneratedPveEnemies(wolfPack, calibration);
-    }
-
-    private GeneratedPveEnemies generateEquipmentCalibrated(
-        List<BattlePersonage> personages,
-        double powerBonus,
-        SkillFormulaVersion formulaVersion
-    ) {
+        RaidBattlePersonageGenerator.validateInputs(personages, powerBonus);
         final int wolfCount = personages.size();
         final double groupSizeScaling;
         if (wolfCount <= 13) {
@@ -107,9 +69,9 @@ public class WolfPackGenerator implements RaidBattlePersonageGenerator {
                 BASE_ALPHA_ATTACK, BASE_ALPHA_DEFENSE, BASE_ALPHA_HEALTH
             ),
             multiplier -> RandomUtils.withSeed(0, () -> PveEquipmentPowerSum.sum(
-                equipmentPack(wolfCount, multiplier, formulaVersion)))
+                equipmentPack(wolfCount, multiplier)))
         );
-        final var diagnostics = new PveScalingDiagnostics(PveEquipmentPowerSum.VERSION, participantAssessment, Map.of(
+        final var diagnostics = new PveScalingDiagnostics(participantAssessment, Map.of(
             "enemyCount", (double) wolfCount + 1,
             "wolfCount", (double) wolfCount,
             "alphaCount", 1.0,
@@ -118,25 +80,20 @@ public class WolfPackGenerator implements RaidBattlePersonageGenerator {
             "encounterCorrection", EQUIPMENT_POWER_CALIBRATION_CORRECTION
         ));
         return new GeneratedPveEnemies(
-            equipmentPack(wolfCount, calibration.multiplier(), formulaVersion), calibration, Optional.of(diagnostics)
+            equipmentPack(wolfCount, calibration.multiplier()), calibration, Optional.of(diagnostics)
         );
     }
 
-    private List<BattlePersonage> equipmentPack(int wolfCount, double multiplier, SkillFormulaVersion formulaVersion) {
+    private List<BattlePersonage> equipmentPack(int wolfCount, double multiplier) {
         final var pack = new ArrayList<BattlePersonage>();
-        pack.add(alpha(multiplier, formulaVersion));
+        pack.add(alpha(multiplier));
         for (int index = 0; index < wolfCount; ++index) {
-            pack.add(wolf(multiplier, formulaVersion));
+            pack.add(wolf(multiplier));
         }
         return pack;
     }
 
-    private double totalRaidPower(int wolfsCount, double characteristicsMultiplier, SkillFormulaVersion formulaVersion) {
-        return alpha(characteristicsMultiplier, formulaVersion).legacyPower()
-            + wolf(characteristicsMultiplier, formulaVersion).legacyPower() * wolfsCount;
-    }
-
-    private BattlePersonage alpha(double characteristicsMultiplier, SkillFormulaVersion formulaVersion) {
+    private BattlePersonage alpha(double characteristicsMultiplier) {
         return BattlePersonage.forCombat(
             List.of(
                 new Item(
@@ -170,12 +127,11 @@ public class WolfPackGenerator implements RaidBattlePersonageGenerator {
             ),
             Position.FRONT,
             PersonageEffects.EMPTY,
-            Optional.empty(),
-            formulaVersion
+            Optional.empty()
         );
     }
 
-    private BattlePersonage wolf(double characteristicsMultiplier, SkillFormulaVersion formulaVersion) {
+    private BattlePersonage wolf(double characteristicsMultiplier) {
         return BattlePersonage.forCombat(
             List.of(
                 new Item(
@@ -211,8 +167,7 @@ public class WolfPackGenerator implements RaidBattlePersonageGenerator {
             ),
             Position.FRONT,
             PersonageEffects.EMPTY,
-            Optional.empty(),
-            formulaVersion
+            Optional.empty()
         );
     }
 

@@ -23,8 +23,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.postgresql.ds.PGSimpleDataSource;
 import org.springframework.aop.support.AopUtils;
@@ -41,13 +39,9 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 import ru.homyakin.seeker.game.battle.Battle;
 import ru.homyakin.seeker.game.battle.BattlePersonage;
-import ru.homyakin.seeker.game.battle.BattleTempoVersion;
-import ru.homyakin.seeker.game.battle.PlayerCombatConfig;
 import ru.homyakin.seeker.game.battle.Position;
 import ru.homyakin.seeker.game.battle.skill.active_impl.ActiveEnum;
-import ru.homyakin.seeker.game.battle.skill.scaling.SkillFormulaVersion;
 import ru.homyakin.seeker.game.item.catalog.EquipmentCatalogLoader;
-import ru.homyakin.seeker.game.item.catalog.EquipmentCatalogVersion;
 import ru.homyakin.seeker.game.item.catalog.EquipmentReleaseConfig;
 import ru.homyakin.seeker.game.item.catalog.EquipmentReleaseCoordinator;
 import ru.homyakin.seeker.game.item.catalog.ItemModifiersToml;
@@ -61,23 +55,20 @@ import ru.homyakin.seeker.game.personage.PersonageConfig;
 import ru.homyakin.seeker.game.personage.PersonageDao;
 import ru.homyakin.seeker.game.personage.models.effect.PersonageEffects;
 import ru.homyakin.seeker.game.personage.power.PowerDisplayService;
-import ru.homyakin.seeker.game.personage.power.PowerDisplayVersion;
 import ru.homyakin.seeker.utils.JsonUtils;
 
 /** Only creates disposable schemas in an explicitly supplied test database; never starts the bot. */
 @EnabledIfEnvironmentVariable(named = "SEEKER_POSTGRES_TEST_URL", matches = ".+")
 class EquipmentReleasePostgresIntegrationTest {
     private static final String RELEASE = "homyakin.seeker.equipment-release.";
-    private static final String COMBAT = "homyakin.seeker.player-combat.";
-    private static final String DISPLAY = "homyakin.seeker.power-display.version";
     private static final List<String> SNAPSHOT_TABLES = List.of(
         "item", "item_object", "item_modifier", "item_catalog_release",
         "item_object_catalog_lifecycle_backup", "item_modifier_catalog_lifecycle_backup", "personage"
     );
 
     private final JsonUtils jsonUtils = new JsonUtils();
-    private final ItemObjectsToml previousObjects = load("game-data/item_objects_catalog.toml", ItemObjectsToml::load);
-    private final ItemModifiersToml previousModifiers = load("game-data/item_modifiers_catalog.toml", ItemModifiersToml::load);
+    private final ItemObjectsToml previousObjects = load("game-data/bootstrap/item_objects.toml", ItemObjectsToml::load);
+    private final ItemModifiersToml previousModifiers = load("game-data/bootstrap/item_modifiers.toml", ItemModifiersToml::load);
     private String schema;
     private PGSimpleDataSource adminDataSource;
     private PGSimpleDataSource schemaDataSource;
@@ -167,67 +158,13 @@ class EquipmentReleasePostgresIntegrationTest {
         Assertions.assertEquals(active, snapshot());
     }
 
-    @ParameterizedTest(name = "active={0}, incompatible {1}={2}")
-    @MethodSource("incompatibleRuntimes")
-    void incompatibleRuntimeDoesNotMutateAnyCatalogOrOwnedItem(
-        boolean alreadyActive,
-        String property,
-        String value
-    ) throws Exception {
-        seedLegacyAndMigrate();
-        if (alreadyActive) {
-            prepare(settings(true));
-        }
-        final var before = snapshot();
-        final var incompatible = settings(!alreadyActive);
-        incompatible.put(property, value);
-
-        Assertions.assertThrows(IllegalStateException.class, () -> prepare(incompatible));
-
-        Assertions.assertEquals(before, snapshot());
-    }
-
-    static Stream<Arguments> incompatibleRuntimes() {
-        return Stream.of(false, true).flatMap(active -> Stream.of(
-            Arguments.of(active, COMBAT + "version", "LEGACY_SKILLS_V1"),
-            Arguments.of(active, COMBAT + "version", "SCALING_SKILLS_V2"),
-            Arguments.of(active, COMBAT + "tempo-version", "BASELINE_V1"),
-            Arguments.of(active, DISPLAY, "LEGACY_V1")
-        ));
-    }
-
-    @Test
-    void staleDefaultsCannotOverwriteAnActiveFifthRelease() throws Exception {
-        seedLegacyAndMigrate();
-        prepare(settings(true));
-        final var before = snapshot();
-
-        Assertions.assertThrows(IllegalStateException.class, () -> prepare(Map.of()));
-
-        Assertions.assertEquals(before, snapshot());
-    }
-
     @Test
     void anotherActiveCatalogRequiresAnExplicitUpgradeProcedure() throws Exception {
         seedLegacyAndMigrate();
-        final var historical = settings(false);
-        historical.put(RELEASE + "catalog-version", "SCALING_V4");
-        historical.put(COMBAT + "version", "SCALING_SKILLS_V2");
-        historical.put(COMBAT + "tempo-version", "BASELINE_V1");
-        try (final var context = runtime(historical)) {
-            context.getBean(EquipmentReleaseCoordinator.class).prepare(
-                previousObjects.itemObjects(), previousModifiers.modifiers()
-            );
-            // Model an already active historical V4, not permission for startup to activate it now.
-            context.getBean(ItemCatalogService.class).activateRelease(EquipmentCatalogVersion.SCALING_V4);
-        }
-        final var activeFourth = snapshot();
-        prepare(historical);
-        Assertions.assertEquals(activeFourth, snapshot());
-
+        jdbc.update("INSERT INTO item_catalog_release(code,status) VALUES ('previous-active-catalog','ACTIVE')");
+        final var before = snapshot();
         Assertions.assertThrows(IllegalStateException.class, () -> prepare(settings(true)));
-
-        Assertions.assertEquals(activeFourth, snapshot());
+        Assertions.assertEquals(before, snapshot());
     }
 
     @ParameterizedTest(name = "fresh={0}: activation failure rolls back the whole coordinator transaction")
@@ -264,44 +201,65 @@ class EquipmentReleasePostgresIntegrationTest {
         assertActiveCatalog();
     }
 
+    @Test
+    void storageTransitionInvalidatesShownEnhancementEvenWhenEveryBaseStatAlreadyMatches() throws Exception {
+        final var itemIds = seedLegacyAndMigrate();
+        final var currentHalberd = EquipmentCatalogLoader.loadValidated().itemObjects().stream()
+            .filter(item -> item.code().equals("halberd")).findFirst().orElseThrow();
+        final long itemId = itemIds.getFirst();
+        final long shownRevision;
+        final int shownLevel;
+        try (final var context = runtime(settings(false))) {
+            context.getBean(ItemObjectDao.class).save(currentHalberd, true);
+            // Model an old stored object whose numeric values already match the one current catalog.
+            jdbc.update("UPDATE item_object SET progression_version='LEGACY' WHERE code='halberd'");
+            final var item = context.getBean(ItemDao.class).getById(itemId).orElseThrow();
+            shownRevision = item.enhanceRevision();
+            shownLevel = item.enhanceLevel();
+        }
+        final var identities = itemIdentities();
+
+        prepare(settings(false));
+
+        Assertions.assertEquals(identities, itemIdentities());
+        try (final var context = runtime(settings(false))) {
+            final var items = context.getBean(ItemDao.class);
+            final var item = items.getById(itemId).orElseThrow();
+            Assertions.assertEquals(currentHalberd, item.object());
+            Assertions.assertEquals(shownLevel, item.enhanceLevel());
+            Assertions.assertEquals(shownRevision + 1, item.enhanceRevision());
+            Assertions.assertFalse(items.applyStormEnhance(
+                itemId, item.personageId().orElseThrow(), shownLevel, shownRevision, shownLevel + 1
+            ));
+        }
+        final var staged = snapshot();
+        prepare(settings(false));
+        Assertions.assertEquals(staged, snapshot());
+    }
+
     private void assertDatabaseEquipmentUsesBoundRuntime(List<Long> itemIds) {
         try (final var context = runtime(settings(false))) {
             final var itemDao = context.getBean(ItemDao.class);
             final var items = itemIds.stream().map(id -> itemDao.getById(id).orElseThrow())
                 .filter(item -> item.isEquipped()).map(item -> item.toItem()).toList();
-            final var combat = context.getBean(PlayerCombatConfig.class);
             final var display = context.getBean(PowerDisplayService.class);
-            Assertions.assertEquals(SkillFormulaVersion.SCALING_SKILLS_V3, combat.version());
-            Assertions.assertEquals(BattleTempoVersion.ACCELERATED_V1, combat.tempoVersion());
-            Assertions.assertEquals(PowerDisplayVersion.REFERENCE_V1, display.version());
             final var player = BattlePersonage.forCombat(
-                items, Position.FRONT, PersonageEffects.EMPTY, Optional.of("DB player"), combat.version()
+                items, Position.FRONT, PersonageEffects.EMPTY, Optional.of("DB player")
             );
             final var opponent = BattlePersonage.forCombat(
-                items, Position.FRONT, PersonageEffects.EMPTY, Optional.of("DB opponent"), combat.version()
+                items, Position.FRONT, PersonageEffects.EMPTY, Optional.of("DB opponent")
             );
             Assertions.assertTrue(player.skillSnapshots().stream().anyMatch(skill -> skill.code() == ActiveEnum.HIT_AND_RUN));
-            Assertions.assertTrue(player.skillSnapshots().stream().allMatch(skill -> skill.formulaVersion() == combat.version()));
             Assertions.assertEquals(display.value(items), player.battlePersonageStats().displayedPower().orElseThrow().value());
-
-            final var battle = new Battle(2_026_110_711L).process(
-                List.of(player), List.of(opponent), 200, combat.tempoVersion()
-            );
-
-            Assertions.assertEquals(BattleTempoVersion.ACCELERATED_V1, battle.initState().tempoVersion());
-            Assertions.assertEquals(combat.tempoVersion(), player.battleTempoVersion());
-            Assertions.assertEquals(combat.tempoVersion(), opponent.battleTempoVersion());
+            final var battle = new Battle(2_026_110_711L).process(List.of(player), List.of(opponent), 200);
             Assertions.assertTrue(battle.rounds() < 200);
             Assertions.assertNotEquals(player.isAlive(), opponent.isAlive());
             Assertions.assertFalse(battle.actionLog().events().isEmpty());
-            Assertions.assertTrue(battle.initState().personagesById().values().stream()
-                .flatMap(personage -> personage.skills().stream())
-                .allMatch(skill -> skill.formulaVersion() == SkillFormulaVersion.SCALING_SKILLS_V3));
         }
     }
 
     private void assertActiveCatalog() {
-        final var catalog = EquipmentCatalogLoader.loadValidated(EquipmentCatalogVersion.SCALING_V5);
+        final var catalog = EquipmentCatalogLoader.loadValidated();
         Assertions.assertEquals("ACTIVE", releaseStatus());
         assertAvailability(catalog.itemObjects().size(), catalog.modifiers().size());
         final var objects = new ItemObjectDao(schemaDataSource, jsonUtils);
@@ -385,13 +343,7 @@ class EquipmentReleasePostgresIntegrationTest {
     }
 
     private static Map<String, Object> settings(boolean activate) {
-        final var settings = new LinkedHashMap<String, Object>();
-        settings.put(RELEASE + "catalog-version", "SCALING_V5");
-        settings.put(RELEASE + "activate-on-startup", activate);
-        settings.put(COMBAT + "version", "SCALING_SKILLS_V3");
-        settings.put(COMBAT + "tempo-version", "ACCELERATED_V1");
-        settings.put(DISPLAY, "REFERENCE_V1");
-        return settings;
+        return Map.of(RELEASE + "activate-on-startup", activate);
     }
 
     private List<Long> seedLegacyAndMigrate() throws Exception {
@@ -414,7 +366,7 @@ class EquipmentReleasePostgresIntegrationTest {
                     .param("crit", object.critChance()).param("dodge", object.dodgeChance())
                     .param("multiplier", object.critMultiplier()).param("speed", object.speed())
                     .param("threat", object.baseThreat()).param("impact", object.impact())
-                    .param("progression", object.progressionVersion().name())
+                    .param("progression", "LEGACY")
                     .param("attack_type", attack.map(value -> value.attackType().name()).orElse(null))
                     .param("range", attack.map(value -> value.maxRange()).orElse(null))
                     .param("attack", attack.map(value -> value.attack()).orElse(null))
@@ -516,7 +468,7 @@ class EquipmentReleasePostgresIntegrationTest {
 
     @Configuration(proxyBeanMethods = false)
     @EnableTransactionManagement(proxyTargetClass = true)
-    @EnableConfigurationProperties({EquipmentReleaseConfig.class, PlayerCombatConfig.class})
+    @EnableConfigurationProperties(EquipmentReleaseConfig.class)
     @Import({
         ItemObjectDao.class, ItemModifierDao.class, ItemCatalogLifecycleDao.class,
         ItemCatalogService.class, ItemDao.class, EquipmentReleaseCoordinator.class, PowerDisplayService.class

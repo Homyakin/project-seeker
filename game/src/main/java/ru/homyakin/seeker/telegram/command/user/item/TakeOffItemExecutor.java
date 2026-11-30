@@ -1,7 +1,6 @@
 package ru.homyakin.seeker.telegram.command.user.item;
 
 import org.springframework.stereotype.Component;
-import ru.homyakin.seeker.game.battle.PlayerCombatConfig;
 import ru.homyakin.seeker.game.item.ItemService;
 import ru.homyakin.seeker.game.item.errors.TakeOffItemError;
 import ru.homyakin.seeker.game.personage.PersonageService;
@@ -17,20 +16,17 @@ public class TakeOffItemExecutor extends CommandExecutor<TakeOffItem> {
     private final PersonageService personageService;
     private final TelegramSender telegramSender;
     private final ItemService itemService;
-    private final PlayerCombatConfig playerCombatConfig;
 
     public TakeOffItemExecutor(
         UserService userService,
         PersonageService personageService,
         TelegramSender telegramSender,
-        ItemService itemService,
-        PlayerCombatConfig playerCombatConfig
+        ItemService itemService
     ) {
         this.userService = userService;
         this.personageService = personageService;
         this.telegramSender = telegramSender;
         this.itemService = itemService;
-        this.playerCombatConfig = playerCombatConfig;
     }
 
     @Override
@@ -43,7 +39,7 @@ public class TakeOffItemExecutor extends CommandExecutor<TakeOffItem> {
                     case TakeOffItemError.AlreadyTakenOff _ -> ItemLocalization.alreadyTakenOff(user.language());
                     case TakeOffItemError.NotEnoughSpaceInBag _ -> ItemLocalization.notEnoughSpaceInBag(user.language());
                 },
-                item -> ItemLocalization.successTakeOff(user.language(), item, playerCombatConfig.version())
+                item -> ItemLocalization.successTakeOff(user.language(), item)
             );
         telegramSender.send(
             SendMessageBuilder.builder()

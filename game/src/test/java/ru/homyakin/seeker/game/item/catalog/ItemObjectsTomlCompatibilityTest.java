@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test;
 import ru.homyakin.seeker.game.item.models.AttackType;
 import ru.homyakin.seeker.game.item.models.ItemAttack;
 import ru.homyakin.seeker.game.item.models.ItemObject;
-import ru.homyakin.seeker.game.item.models.ItemProgressionVersion;
 
 class ItemObjectsTomlCompatibilityTest {
     @Test
@@ -35,7 +34,6 @@ class ItemObjectsTomlCompatibilityTest {
             object.attacks()
         );
         Assertions.assertEquals(0, object.impact());
-        Assertions.assertEquals(ItemProgressionVersion.LEGACY, object.progressionVersion());
     }
 
     @Test
@@ -74,7 +72,6 @@ class ItemObjectsTomlCompatibilityTest {
             object.attacks()
         );
         Assertions.assertEquals(7, object.impact());
-        Assertions.assertEquals(ItemProgressionVersion.V1, object.progressionVersion());
     }
 
     @Test

@@ -11,7 +11,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import ru.homyakin.seeker.game.battle.BattlePersonage;
-import ru.homyakin.seeker.game.battle.skill.scaling.SkillFormulaVersion;
 import ru.homyakin.seeker.game.event.models.EventType;
 import ru.homyakin.seeker.game.item.DefaultItemProvider;
 import ru.homyakin.seeker.game.item.loadout.action.EquipmentLoadoutService;
@@ -41,33 +40,22 @@ public class ItemLocalization {
         resources.add(language, resource);
     }
 
-    public static String fullItem(Language requestedlanguage, PersonageItem item) {
-        return fullItem(requestedlanguage, item, SkillFormulaVersion.LEGACY_SKILLS_V1);
-    }
-
     public static String fullItem(
         Language requestedlanguage,
-        PersonageItem item,
-        SkillFormulaVersion skillFormulaVersion
+        PersonageItem item
     ) {
-        return fullItem(requestedlanguage, item, "", skillFormulaVersion);
-    }
-
-    public static String fullItem(Language requestedlanguage, PersonageItem item, String optionalCommand) {
-        return fullItem(requestedlanguage, item, optionalCommand, SkillFormulaVersion.LEGACY_SKILLS_V1);
+        return fullItem(requestedlanguage, item, "");
     }
 
     public static String fullItem(
         Language requestedlanguage,
         PersonageItem item,
-        String optionalCommand,
-        SkillFormulaVersion skillFormulaVersion
+        String optionalCommand
     ) {
         return fullItem(
             requestedlanguage,
             item,
             optionalCommand,
-            skillFormulaVersion,
             item.object()
                 .slots()
                 .stream()
@@ -81,7 +69,6 @@ public class ItemLocalization {
         Language requestedlanguage,
         PersonageItem item,
         String optionalCommand,
-        SkillFormulaVersion skillFormulaVersion,
         String slots
     ) {
         final var itemLanguage = item.getItemLanguage(requestedlanguage);
@@ -92,7 +79,7 @@ public class ItemLocalization {
         params.put("item", itemText(itemLanguage, item));
         params.put("optional_command", optionalCommand);
         params.put("characteristics", itemCharacteristics(itemLanguage, item));
-        params.put("modifier_skill", modifierSkill(itemLanguage, item, skillFormulaVersion));
+        params.put("modifier_skill", modifierSkill(itemLanguage, item));
         params.put("slots", slots);
         return StringNamedTemplate.format(
             resources.getOrDefault(itemLanguage, ItemResource::fullItem),
@@ -102,14 +89,6 @@ public class ItemLocalization {
 
     public static String fullItem(Language requestedlanguage, Item item) {
         return fullItem(requestedlanguage, toDisplayItem(item));
-    }
-
-    public static String fullItem(
-        Language requestedlanguage,
-        Item item,
-        SkillFormulaVersion skillFormulaVersion
-    ) {
-        return fullItem(requestedlanguage, toDisplayItem(item), skillFormulaVersion);
     }
 
     public static String fullItemForShopSlot(Language requestedlanguage, PersonageItem item, PersonageSlot shopSlot) {
@@ -122,23 +101,10 @@ public class ItemLocalization {
         PersonageSlot shopSlot,
         String optionalCommand
     ) {
-        return fullItemForShopSlot(
-            requestedlanguage, item, shopSlot, optionalCommand, SkillFormulaVersion.LEGACY_SKILLS_V1
-        );
-    }
-
-    public static String fullItemForShopSlot(
-        Language requestedlanguage,
-        PersonageItem item,
-        PersonageSlot shopSlot,
-        String optionalCommand,
-        SkillFormulaVersion skillFormulaVersion
-    ) {
         return fullItem(
             requestedlanguage,
             item,
             optionalCommand,
-            skillFormulaVersion,
             slotIcons(item, shopSlot)
         ).trim();
     }
@@ -193,24 +159,19 @@ public class ItemLocalization {
     }
 
     public static String equipment(Language language, Inventory inventory) {
-        return equipment(language, inventory, SkillFormulaVersion.LEGACY_SKILLS_V1);
-    }
-
-    public static String equipment(Language language, Inventory inventory, SkillFormulaVersion skillFormulaVersion) {
-        return equipment(language, inventory, skillFormulaVersion, DefaultItemProvider.legacy().defaultsBySlot());
+        return equipment(language, inventory, new DefaultItemProvider().defaultsBySlot());
     }
 
     public static String equipment(
         Language language,
         Inventory inventory,
-        SkillFormulaVersion skillFormulaVersion,
         Map<PersonageSlot, Item> defaultsBySlot
     ) {
         final var sortedItems = inventory.items().stream().sorted(ItemLocalization::itemComparator).toList();
         final var params = new HashMap<String, Object>();
         params.put(
             "equipped_items_and_free_slots",
-            String.join("\n", buildEquipmentSlotLines(language, sortedItems, false, skillFormulaVersion, defaultsBySlot))
+            String.join("\n", buildEquipmentSlotLines(language, sortedItems, false, defaultsBySlot))
         );
         params.put("battle_stats_command", CommandType.BATTLE_STATS.getText());
         return StringNamedTemplate.format(
@@ -220,10 +181,6 @@ public class ItemLocalization {
     }
 
     public static String bag(Language language, Inventory inventory, int page) {
-        return bag(language, inventory, page, SkillFormulaVersion.LEGACY_SKILLS_V1);
-    }
-
-    public static String bag(Language language, Inventory inventory, int page, SkillFormulaVersion skillFormulaVersion) {
         final var params = new HashMap<String, Object>();
         params.put("max_items_in_bag", inventory.maxBagSize());
         final var bagItems = inventory.items().stream()
@@ -233,7 +190,7 @@ public class ItemLocalization {
         final var pageItems = PageUtils.pageSlice(bagItems, page);
         final var itemsInBagBuilder = new StringBuilder();
         for (final var item : pageItems) {
-            itemsInBagBuilder.append(itemInBag(language, item, skillFormulaVersion)).append("\n");
+            itemsInBagBuilder.append(itemInBag(language, item)).append("\n");
         }
         params.put("items_in_bag_count", bagItems.size());
         params.put("items_in_bag", itemsInBagBuilder.toString());
@@ -251,7 +208,7 @@ public class ItemLocalization {
     }
 
     public static String compactInventory(Language language, Inventory inventory, int page) {
-        return compactInventory(language, inventory, page, DefaultItemProvider.legacy().defaultsBySlot());
+        return compactInventory(language, inventory, page, new DefaultItemProvider().defaultsBySlot());
     }
 
     public static String compactInventory(
@@ -265,7 +222,7 @@ public class ItemLocalization {
         params.put(
             "equipped_items_and_free_slots",
             String.join("\n", buildEquipmentSlotLines(
-                language, sortedItems, true, SkillFormulaVersion.LEGACY_SKILLS_V1, defaultsBySlot
+                language, sortedItems, true, defaultsBySlot
             ))
         );
         params.put("max_items_in_bag", inventory.maxBagSize());
@@ -380,18 +337,8 @@ public class ItemLocalization {
         Inventory inventory,
         boolean compactItems
     ) {
-        return loadoutDetail(language, loadout, inventory, compactItems, SkillFormulaVersion.LEGACY_SKILLS_V1);
-    }
-
-    public static String loadoutDetail(
-        Language language,
-        EquipmentLoadout loadout,
-        Inventory inventory,
-        boolean compactItems,
-        SkillFormulaVersion skillFormulaVersion
-    ) {
         return loadoutDetail(
-            language, loadout, inventory, compactItems, skillFormulaVersion, DefaultItemProvider.legacy().defaultsBySlot()
+            language, loadout, inventory, compactItems, new DefaultItemProvider().defaultsBySlot()
         );
     }
 
@@ -400,7 +347,6 @@ public class ItemLocalization {
         EquipmentLoadout loadout,
         Inventory inventory,
         boolean compactItems,
-        SkillFormulaVersion skillFormulaVersion,
         Map<PersonageSlot, Item> defaultsBySlot
     ) {
         final var ownedById = inventory.items().stream()
@@ -419,7 +365,7 @@ public class ItemLocalization {
             }
         }
         final var lines = new ArrayList<>(buildSlotLines(
-            language, wornItems, compactItems, false, skillFormulaVersion, defaultsBySlot
+            language, wornItems, compactItems, false, defaultsBySlot
         ));
         lines.addAll(missingLines);
         final var params = new HashMap<String, Object>();
@@ -511,18 +457,13 @@ public class ItemLocalization {
         return resources.getOrDefault(language, ItemResource::backToDefaultLoadoutsButton);
     }
 
-    public static String initCreateLoadout(Language language, Inventory inventory, boolean compactItems) {
-        return initCreateLoadout(language, inventory, compactItems, SkillFormulaVersion.LEGACY_SKILLS_V1);
-    }
-
     public static String initCreateLoadout(
         Language language,
         Inventory inventory,
-        boolean compactItems,
-        SkillFormulaVersion skillFormulaVersion
+        boolean compactItems
     ) {
         return initCreateLoadout(
-            language, inventory, compactItems, skillFormulaVersion, DefaultItemProvider.legacy().defaultsBySlot()
+            language, inventory, compactItems, new DefaultItemProvider().defaultsBySlot()
         );
     }
 
@@ -530,7 +471,6 @@ public class ItemLocalization {
         Language language,
         Inventory inventory,
         boolean compactItems,
-        SkillFormulaVersion skillFormulaVersion,
         Map<PersonageSlot, Item> defaultsBySlot
     ) {
         final var wornItems = inventory.items().stream()
@@ -540,7 +480,7 @@ public class ItemLocalization {
             resources.getOrDefault(language, ItemResource::initCreateLoadout),
             Collections.singletonMap(
                 "items", String.join("\n", buildSlotLines(
-                    language, wornItems, compactItems, false, skillFormulaVersion, defaultsBySlot
+                    language, wornItems, compactItems, false, defaultsBySlot
                 ))
             )
         );
@@ -690,12 +630,8 @@ public class ItemLocalization {
     }
 
     public static String successPutOn(Language language, PutOnItemResult result) {
-        return successPutOn(language, result, SkillFormulaVersion.LEGACY_SKILLS_V1);
-    }
-
-    public static String successPutOn(Language language, PutOnItemResult result, SkillFormulaVersion skillFormulaVersion) {
         final var params = new HashMap<String, Object>();
-        params.put("item", fullItem(language, result.item(), skillFormulaVersion));
+        params.put("item", fullItem(language, result.item()));
         if (result.takenOffItems().isEmpty()) {
             return StringNamedTemplate.format(
                 resources.getOrDefault(language, ItemResource::successPutOn),
@@ -705,7 +641,7 @@ public class ItemLocalization {
         params.put(
             "taken_off_items",
             result.takenOffItems().stream()
-                .map(item -> fullItem(language, item, skillFormulaVersion))
+                .map(item -> fullItem(language, item))
                 .collect(Collectors.joining("\n"))
         );
         return StringNamedTemplate.format(
@@ -715,22 +651,18 @@ public class ItemLocalization {
     }
 
     public static String successTakeOff(Language language, PersonageItem item) {
-        return successTakeOff(language, item, SkillFormulaVersion.LEGACY_SKILLS_V1);
-    }
-
-    public static String successTakeOff(Language language, PersonageItem item, SkillFormulaVersion skillFormulaVersion) {
         return StringNamedTemplate.format(
             resources.getOrDefault(language, ItemResource::successTakeOff),
-            Collections.singletonMap("item", fullItem(language, item, skillFormulaVersion))
+            Collections.singletonMap("item", fullItem(language, item))
         );
     }
 
-    private static String itemInBag(Language language, PersonageItem item, SkillFormulaVersion skillFormulaVersion) {
-        return fullItem(language, item, item.putOnCommand(), skillFormulaVersion);
+    private static String itemInBag(Language language, PersonageItem item) {
+        return fullItem(language, item, item.putOnCommand());
     }
 
-    private static String equippedItem(Language language, PersonageItem item, SkillFormulaVersion skillFormulaVersion) {
-        return fullItem(language, item, item.takeOffCommand(), skillFormulaVersion);
+    private static String equippedItem(Language language, PersonageItem item) {
+        return fullItem(language, item, item.takeOffCommand());
     }
 
     private static String personageFreeSlot(Language language, PersonageSlot slot) {
@@ -744,7 +676,6 @@ public class ItemLocalization {
         Language language,
         List<PersonageItem> items,
         boolean compact,
-        SkillFormulaVersion skillFormulaVersion,
         Map<PersonageSlot, Item> defaultsBySlot
     ) {
         return buildSlotLines(
@@ -752,7 +683,6 @@ public class ItemLocalization {
             items.stream().filter(PersonageItem::isEquipped).toList(),
             compact,
             true,
-            skillFormulaVersion,
             defaultsBySlot
         );
     }
@@ -762,7 +692,6 @@ public class ItemLocalization {
         List<PersonageItem> wornItems,
         boolean compact,
         boolean withTakeOffCommand,
-        SkillFormulaVersion skillFormulaVersion,
         Map<PersonageSlot, Item> defaultsBySlot
     ) {
         final var equipped = wornItems.stream()
@@ -791,9 +720,9 @@ public class ItemLocalization {
                                         withTakeOffCommand ? item.takeOffCommand() : ""
                                     ));
                                 } else if (withTakeOffCommand) {
-                                    lines.add(equippedItem(language, item, skillFormulaVersion));
+                                    lines.add(equippedItem(language, item));
                                 } else {
-                                    lines.add(fullItem(language, item, skillFormulaVersion));
+                                    lines.add(fullItem(language, item));
                                 }
                             }
                         });
@@ -805,7 +734,7 @@ public class ItemLocalization {
                                 if (code == null || shownDefaultItemCodes.add(code)) {
                                     lines.add(
                                         compact ? shortItem(language, toDisplayItem(item))
-                                            : fullItem(language, item, skillFormulaVersion)
+                                            : fullItem(language, item)
                                     );
                                 }
                             },
@@ -836,8 +765,7 @@ public class ItemLocalization {
 
     private static String modifierSkill(
         Language language,
-        PersonageItem item,
-        SkillFormulaVersion skillFormulaVersion
+        PersonageItem item
     ) {
         if (item.modifier().isEmpty() || item.toItem().skillPoints() == 0) {
             return "";
@@ -850,8 +778,7 @@ public class ItemLocalization {
                 BattleLocalization.skillDescription(
                     language,
                     modifier.activeEnum(),
-                    item.toItem().skillPoints(),
-                    skillFormulaVersion
+                    item.toItem().skillPoints()
                 )
             )
         );

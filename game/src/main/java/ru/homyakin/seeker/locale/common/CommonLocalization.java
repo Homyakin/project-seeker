@@ -130,7 +130,7 @@ public class CommonLocalization {
     ) {
         return fullProfile(
             language, personage, currentEvents, groupPassiveEffects, equippedCharacteristics,
-            Integer.toString(LocaleUtils.legacyPowerForDisplay(power))
+            Integer.toString(power)
         );
     }
 

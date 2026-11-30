@@ -10,7 +10,6 @@ import ru.homyakin.seeker.game.battle.GroupBattleStats;
 import ru.homyakin.seeker.game.battle.Battle;
 import ru.homyakin.seeker.game.battle.BattlePersonage;
 import ru.homyakin.seeker.game.battle.EventBattleLogService;
-import ru.homyakin.seeker.game.battle.PlayerCombatConfig;
 import ru.homyakin.seeker.game.event.launched.LaunchedEvent;
 import ru.homyakin.seeker.game.event.launched.LaunchedEventService;
 import ru.homyakin.seeker.game.event.models.EventResult;
@@ -38,7 +37,6 @@ import java.util.UUID;
 
 @Component
 public class ProcessWorldRaidBattleCommand {
-    private final PlayerCombatConfig playerCombatConfig;
     private final GetOrLaunchWorldRaidCommand getOrLaunchWorldRaidCommand;
     private final PersonageEventService personageEventService;
     private final EquipmentLoadoutService loadoutService;
@@ -67,8 +65,7 @@ public class ProcessWorldRaidBattleCommand {
         GroupStatsService groupStatsService,
         PersonageStatsService personageStatsService,
         WorldRaidConfig config,
-        EventBattleLogService eventBattleLogService,
-        PlayerCombatConfig playerCombatConfig
+        EventBattleLogService eventBattleLogService
     ) {
         this.getOrLaunchWorldRaidCommand = getOrLaunchWorldRaidCommand;
         this.personageEventService = personageEventService;
@@ -83,7 +80,6 @@ public class ProcessWorldRaidBattleCommand {
         this.personageStatsService = personageStatsService;
         this.config = config;
         this.eventBattleLogService = eventBattleLogService;
-        this.playerCombatConfig = playerCombatConfig;
     }
 
     @Transactional
@@ -95,7 +91,7 @@ public class ProcessWorldRaidBattleCommand {
         final var participants = personageEventService.getWorldRaidParticipants(launchedEvent.id());
         final var personageTeam = toBattlePersonages(participants);
         final var enemies = battleGenerator.generate(raid);
-        final var result = battle.process(enemies, personageTeam, playerCombatConfig.tempoVersion());
+        final var result = battle.process(enemies, personageTeam);
         eventBattleLogService.save(launchedEvent.id(), result);
         final var remainedInfo = battleGenerator.remainedInfo(raid.info(), enemies, result.personageStats());
         final var doesParticipantsWin = !result.firstWin();
@@ -150,8 +146,7 @@ public class ProcessWorldRaidBattleCommand {
                     combatGear.items(),
                     combatGear.battlePosition(),
                     personage.effects(),
-                    Optional.of(LocaleUtils.personageNameWithBadge(personage)),
-                    playerCombatConfig.version()
+                    Optional.of(LocaleUtils.personageNameWithBadge(personage))
                 );
                 battlePersonage.setTargetingTactic(combatGear.targetingTactic());
                 return battlePersonage;

@@ -1,0 +1,20 @@
+{
+  "outcome": "PASS",
+  "catalogs": {
+    "item_objects": {
+      "allDataEqualExceptRemovedProgressionMetadata": true,
+      "entries": 63,
+      "canonicalSha256": "90ecef5d74f6241961790eabedf80c9eb4724a0737d15afb76b7e64c7e321f97"
+    },
+    "item_modifiers": {
+      "allDataEqualExceptRemovedProgressionMetadata": true,
+      "entries": 15,
+      "canonicalSha256": "74a297b501ecf6d94458d925c8c79a301fa313a1b8c9dbe94a1ffc8ea30718a2"
+    },
+    "default_items": {
+      "allDataEqualExceptRemovedProgressionMetadata": true,
+      "entries": 7,
+      "canonicalSha256": "9ed8a91e6350c5ed1253de7e8c8df9c18798fa8e9f91f9db1b9915250dff129a"
+    }
+  }
+}

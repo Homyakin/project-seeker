@@ -13,7 +13,6 @@ import ru.homyakin.seeker.game.item.models.AttackType;
 import ru.homyakin.seeker.game.item.models.Item;
 import ru.homyakin.seeker.game.item.models.ItemAttack;
 import ru.homyakin.seeker.game.item.models.ItemObject;
-import ru.homyakin.seeker.game.item.models.ItemProgressionVersion;
 import ru.homyakin.seeker.game.item.models.ItemRarity;
 
 class BattleContextBackwardMovementTest {
@@ -82,7 +81,7 @@ class BattleContextBackwardMovementTest {
         fixture.context().moveTowardEnemy(fixture.personage());
         fixture.context().moveTowardEnemy(fixture.personage());
         final int from = fixture.personage().currentPosition();
-        fixture.personage().applyVersionedSkillDamage(
+        fixture.personage().applyProportionalSkillDamage(
             fixture.personage().health(),
             fixture.personage().health(),
             fixture.opponent()
@@ -132,7 +131,6 @@ class BattleContextBackwardMovementTest {
                     100,
                     10,
                     0,
-                    ItemProgressionVersion.V1,
                     Map.of()
                 ),
                 Optional.empty(),

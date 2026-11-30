@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -18,11 +17,9 @@ public class BattleContext {
     private final List<BattleLine> lines;
     private final Map<UUID, BattlePersonage> firstAliveTeam;
     private final Map<UUID, BattlePersonage> secondAliveTeam;
-    private final VersionedTeamSkillState firstTeamSkillState = new VersionedTeamSkillState();
-    private final VersionedTeamSkillState secondTeamSkillState = new VersionedTeamSkillState();
+    private final TeamSkillState firstTeamSkillState = new TeamSkillState();
+    private final TeamSkillState secondTeamSkillState = new TeamSkillState();
     private final BattleRandom random;
-    private final boolean scalingSkillOrder;
-    private final BattleTempoVersion tempoVersion;
 
     public BattleContext(List<BattlePersonage> firstTeam, List<BattlePersonage> secondTeam) {
         this(firstTeam, secondTeam, new DefaultBattleRandom());
@@ -33,21 +30,7 @@ public class BattleContext {
         List<BattlePersonage> secondTeam,
         BattleRandom random
     ) {
-        this(firstTeam, secondTeam, random, BattleTempoVersion.BASELINE_V1);
-    }
-
-    BattleContext(
-        List<BattlePersonage> firstTeam,
-        List<BattlePersonage> secondTeam,
-        BattleRandom random,
-        BattleTempoVersion tempoVersion
-    ) {
         this.random = random;
-        this.tempoVersion = Objects.requireNonNull(tempoVersion, "Battle tempo version must be specified");
-        Stream.concat(firstTeam.stream(), secondTeam.stream())
-            .forEach(personage -> personage.setBattleTempoVersion(tempoVersion));
-        this.scalingSkillOrder = firstTeam.stream().anyMatch(BattlePersonage::usesScalingCombatRules)
-            || secondTeam.stream().anyMatch(BattlePersonage::usesScalingCombatRules);
         this.firstAliveTeam = new LinkedHashMap<>();
         for (final var p : firstTeam) {
             if (p.isAlive()) {
@@ -111,7 +94,7 @@ public class BattleContext {
         return secondAliveTeam;
     }
 
-    VersionedTeamSkillState teamSkillState(BattlePersonage teamMember) {
+    TeamSkillState teamSkillState(BattlePersonage teamMember) {
         if (teamMember.advanceDirection() == BattleAdvanceDirection.TOWARD_SECOND_TEAM) {
             return firstTeamSkillState;
         }
@@ -120,14 +103,6 @@ public class BattleContext {
 
     BattleRandom random() {
         return random;
-    }
-
-    boolean usesScalingSkillOrder() {
-        return scalingSkillOrder;
-    }
-
-    public BattleTempoVersion tempoVersion() {
-        return tempoVersion;
     }
 
     /**

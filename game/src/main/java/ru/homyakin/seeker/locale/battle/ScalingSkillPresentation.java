@@ -8,7 +8,6 @@ import ru.homyakin.seeker.game.battle.skill.active_impl.ActiveEnum;
 import ru.homyakin.seeker.game.battle.skill.scaling.NonNegativeRational;
 import ru.homyakin.seeker.game.battle.skill.scaling.ScalingCooldowns;
 import ru.homyakin.seeker.game.battle.skill.scaling.ScalingSkillMath;
-import ru.homyakin.seeker.game.battle.skill.scaling.SkillFormulaVersion;
 import ru.homyakin.seeker.utils.StringNamedTemplate;
 
 final class ScalingSkillPresentation {
@@ -18,7 +17,6 @@ final class ScalingSkillPresentation {
     static String description(
         ActiveEnum skill,
         int points,
-        SkillFormulaVersion version,
         String template,
         Function<ScalingCooldowns.CooldownSchedule, String> cooldownFormatter
     ) {
@@ -38,17 +36,15 @@ final class ScalingSkillPresentation {
             }
             case DOUBLE_ATTACK -> params.put(
                 "effect_percent",
-                coefficientPercent(points, version.isV2OrLater() ? 100 : 50)
+                coefficientPercent(points, 100)
             );
             case BERSERK -> params.put("effect_percent", percent(multiplier, 25));
             case HIT_AND_RUN -> {
                 params.put(
                     "cooldown",
-                    cooldownFormatter.apply(ScalingCooldowns.hitAndRun(version, points).orElseThrow())
+                    cooldownFormatter.apply(ScalingCooldowns.hitAndRun(points).orElseThrow())
                 );
-                if (version == SkillFormulaVersion.SCALING_SKILLS_V3) {
-                    params.put("chance_percent", ScalingSkillMath.hitAndRunV3Chance(points) / 100);
-                }
+                params.put("chance_percent", ScalingSkillMath.hitAndRunChance(points) / 100);
             }
             case BLEEDING -> params.put("effect_percent", percent(multiplier, 25));
             case KNOCKBACK, RETREAT -> params.put("effect_percent", percent(multiplier, 50));
@@ -57,23 +53,21 @@ final class ScalingSkillPresentation {
             case FEINT -> params.put("effect_percent", percent(multiplier, 50));
             case GUARD -> params.put(
                 "cooldown",
-                cooldownFormatter.apply(ScalingCooldowns.guardOrPenetration(version, points).orElseThrow())
+                cooldownFormatter.apply(ScalingCooldowns.guardOrPenetration(points).orElseThrow())
             );
             case PENETRATION -> {
                 params.put(
                     "cooldown",
-                    cooldownFormatter.apply(ScalingCooldowns.guardOrPenetration(version, points).orElseThrow())
+                    cooldownFormatter.apply(ScalingCooldowns.guardOrPenetration(points).orElseThrow())
                 );
-                if (version.isV2OrLater()) {
-                    params.put("effect_percent", coefficientPercent(points, 12));
-                }
+                params.put("effect_percent", coefficientPercent(points, 12));
             }
             case ACCUMULATION -> params.put(
                 "effect_percent",
-                coefficientPercent(points, version.isV2OrLater() ? 28 : 25)
+                coefficientPercent(points, 28)
             );
             case TEMPO_BREAK -> {
-                final int denominator = version.isV2OrLater() ? 5 : 20;
+                final int denominator = 5;
                 params.put("effect_percent", percent(multiplier, 100));
                 params.put(
                     "effect_at_100",
