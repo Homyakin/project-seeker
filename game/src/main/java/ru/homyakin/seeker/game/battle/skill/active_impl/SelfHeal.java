@@ -5,13 +5,11 @@ import java.util.List;
 import ru.homyakin.seeker.game.battle.BattleContext;
 import ru.homyakin.seeker.game.battle.BattleEvent;
 import ru.homyakin.seeker.game.battle.BattlePersonage;
-import ru.homyakin.seeker.game.battle.skill.HealthPowerSkill;
-import ru.homyakin.seeker.game.battle.skill.SkillPowerInputs;
 import ru.homyakin.seeker.game.battle.skill.SkillRank;
 import ru.homyakin.seeker.game.battle.skill.TurnSkill;
 import ru.homyakin.seeker.utils.RandomUtils;
 
-public class SelfHeal implements TurnSkill.TurnEndSkill, HealthPowerSkill {
+public class SelfHeal implements TurnSkill.TurnEndSkill {
     private static final int CHANCE = 50;
     private static final int COOLDOWN = 2;
     private final SkillRank rank;
@@ -27,21 +25,6 @@ public class SelfHeal implements TurnSkill.TurnEndSkill, HealthPowerSkill {
             case FOURTH -> 25;
             case FIFTH -> 30;
         };
-    }
-
-    @Override
-    public double skillPowerRating(SkillPowerInputs inputs) {
-        final double procsPerTurn = 1.0 / (COOLDOWN + 100.0 / CHANCE);
-        final double healPerTurn = heal * procsPerTurn;
-
-        // Защита от деления на ноль или отрицательного знаменателя
-        final double netDps = inputs.expectedDamagePerTurn() - healPerTurn;
-        if (netDps <= 0) {
-            // Хил перекрывает весь урон — персонаж почти бессмертен
-            return inputs.maxHealth();
-        }
-
-        return inputs.maxHealth() * healPerTurn / netDps;
     }
 
     @Override

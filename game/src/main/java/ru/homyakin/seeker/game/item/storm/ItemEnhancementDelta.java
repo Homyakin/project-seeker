@@ -25,7 +25,7 @@ public record ItemEnhancementDelta(
         if (currentLevel < 0) {
             throw new IllegalArgumentException("Enhance level must be non-negative: " + currentLevel);
         }
-        final int nextLevel = Math.incrementExact(currentLevel);
+        final int nextLevel = currentLevel + 1;
         final var current = new Item(object, Optional.empty(), ItemRarity.COMMON, currentLevel);
         final var next = new Item(object, Optional.empty(), ItemRarity.COMMON, nextLevel);
         final var currentAttacks = current.itemAttacks();

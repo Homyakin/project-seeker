@@ -49,17 +49,6 @@ public class ItemDao {
             .optional();
     }
 
-    public Optional<PersonageItem> getOwnedByIdForUpdate(long id, PersonageId personageId) {
-        return jdbcClient.sql(SELECT_SQL + """
-                WHERE i.id = :id AND i.personage_id = :personage_id
-                FOR UPDATE OF i
-                """)
-            .param("id", id)
-            .param("personage_id", personageId.value())
-            .query(this::mapRow)
-            .optional();
-    }
-
     public Inventory getByPersonageId(PersonageId personageId) {
         final var items = jdbcClient.sql(SELECT_SQL + " WHERE i.personage_id = :personage_id")
             .param("personage_id", personageId.value())
@@ -116,20 +105,10 @@ public class ItemDao {
             .update();
     }
 
-    public void applyStormEnhance(
-        long id,
-        PersonageId personageId,
-        int nextLevel
-    ) {
-        jdbcClient.sql("""
-                UPDATE item
-                SET enhance_level = :next_level
-                WHERE id = :id
-                  AND personage_id = :personage_id
-                """)
+    public void updateEnhanceLevel(long id, int enhanceLevel) {
+        jdbcClient.sql("UPDATE item SET enhance_level = :enhance_level WHERE id = :id")
             .param("id", id)
-            .param("personage_id", personageId.value())
-            .param("next_level", nextLevel)
+            .param("enhance_level", enhanceLevel)
             .update();
     }
 

@@ -35,7 +35,7 @@ class TurnExecutionTest {
         );
         final var defeatedBeforeOrder = personage(50, 1, 1_000, 0);
 
-        final var result = new Battle(CENTERED_RANDOM).process(
+        final var result = new Battle(CENTERED_RANDOM, true).process(
             List.of(firstMover),
             List.of(defeatedBeforeOrder),
             1
@@ -70,7 +70,7 @@ class TurnExecutionTest {
             1
         ));
         final var context = new BattleContext(List.of(target), List.of(source), CENTERED_RANDOM);
-        final var log = new BattleActionLog();
+        final var log = new BattleActionLog(true);
 
         target.move(context, log, 1);
 
@@ -98,7 +98,7 @@ class TurnExecutionTest {
             List.of(counterAttacker),
             CENTERED_RANDOM
         );
-        final var log = new BattleActionLog();
+        final var log = new BattleActionLog(true);
 
         attacker.move(context, log, 1);
 

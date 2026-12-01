@@ -52,15 +52,6 @@ public class AnomalySafePveGenerator {
         AnomalyPveTemplate template,
         List<BattlePersonage> players
     ) {
-        if (template == null) {
-            throw new IllegalArgumentException("Anomaly template must be specified");
-        }
-        if (players == null || players.isEmpty() || players.size() > 5) {
-            throw new IllegalArgumentException("Anomaly party must contain between one and five players");
-        }
-        if (players.stream().anyMatch(java.util.Objects::isNull)) {
-            throw new IllegalArgumentException("Anomaly party must not contain null players");
-        }
         final int enemyCount = enemyCount(players.size());
         final double targetPower = players.stream().mapToDouble(BattlePersonage::combatAssessment).sum()
             * SAFE_POWER_RATIO;

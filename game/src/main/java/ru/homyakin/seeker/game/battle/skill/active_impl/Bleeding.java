@@ -8,13 +8,11 @@ import ru.homyakin.seeker.game.battle.BattleContext;
 import ru.homyakin.seeker.game.battle.BattleEvent;
 import ru.homyakin.seeker.game.battle.BattlePersonage;
 import ru.homyakin.seeker.game.battle.effect.PeriodicDamageEffect;
-import ru.homyakin.seeker.game.battle.skill.AttackPowerSkill;
 import ru.homyakin.seeker.game.battle.skill.DamageDealSkill;
-import ru.homyakin.seeker.game.battle.skill.SkillPowerInputs;
 import ru.homyakin.seeker.game.battle.skill.SkillRank;
 import ru.homyakin.seeker.utils.RandomUtils;
 
-public class Bleeding implements DamageDealSkill.OnHitSkill, AttackPowerSkill {
+public class Bleeding implements DamageDealSkill.OnHitSkill {
     private static final int CHANCE = 60;
     private static final int TURNS = 4;
     private static final int COOLDOWN = 4;
@@ -32,12 +30,6 @@ public class Bleeding implements DamageDealSkill.OnHitSkill, AttackPowerSkill {
             case FOURTH -> 20;
             case FIFTH -> 25;
         };
-    }
-
-    @Override
-    public double skillPowerRating(SkillPowerInputs inputs) {
-        double avgHitsPerProc = COOLDOWN + (100.0 / CHANCE);
-        return attack * TURNS * (1 - inputs.dodgeChancePercent() / 100.0) / avgHitsPerProc;
     }
 
     @Override

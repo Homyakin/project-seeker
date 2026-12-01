@@ -40,24 +40,8 @@ public final class ScalingCooldowns {
             }
         }
 
-        public Activation activate(Phase phase) {
-            final var cooldown = phase.secondNext() ? secondCooldown : firstCooldown;
-            return new Activation(cooldown, phase.next());
-        }
-
         public boolean alternates() {
             return firstCooldown != secondCooldown;
         }
-    }
-
-    public record Phase(boolean secondNext) {
-        public static final Phase INITIAL = new Phase(false);
-
-        public Phase next() {
-            return new Phase(!secondNext);
-        }
-    }
-
-    public record Activation(int cooldown, Phase nextPhase) {
     }
 }

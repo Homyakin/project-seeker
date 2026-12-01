@@ -35,7 +35,7 @@ class MobilitySkillsBattleTest {
         final var random = new MobilityRandom(threshold);
         final var context = new BattleContext(List.of(source), List.of(target), random);
         final int before = source.currentPosition();
-        final var log = new BattleActionLog();
+        final var log = new BattleActionLog(true);
 
         source.move(context, log, 1);
 
@@ -57,7 +57,7 @@ class MobilitySkillsBattleTest {
         final var random = new MobilityRandom(roll);
         final var context = new BattleContext(List.of(source), List.of(target), random);
         final int before = source.currentPosition();
-        final var log = new BattleActionLog();
+        final var log = new BattleActionLog(true);
 
         source.move(context, log, 1);
 
@@ -83,7 +83,7 @@ class MobilitySkillsBattleTest {
             context.moveBackward(source, 1);
             final int before = source.currentPosition();
             Assertions.assertEquals(2, source.distanceTo(target));
-            final var log = new BattleActionLog();
+            final var log = new BattleActionLog(true);
 
             source.move(context, log, 1);
 
@@ -116,7 +116,7 @@ class MobilitySkillsBattleTest {
         final var target = target(Position.FRONT);
         final var context = new BattleContext(List.of(source), List.of(target), new MobilityRandom(6_000));
         context.moveBackward(source, 1);
-        final var log = new BattleActionLog();
+        final var log = new BattleActionLog(true);
 
         source.move(context, log, 1);
 
@@ -135,7 +135,7 @@ class MobilitySkillsBattleTest {
         }
         final var random = new MobilityRandom(6_001);
         final var context = new BattleContext(List.of(source), targets, random);
-        final var log = new BattleActionLog();
+        final var log = new BattleActionLog(true);
 
         source.move(context, log, 1);
 
@@ -171,7 +171,7 @@ class MobilitySkillsBattleTest {
         final var target = target(Position.FRONT);
         final var random = new MobilityRandom(6_001, 6_000);
         final var context = new BattleContext(List.of(source), List.of(target), random);
-        final var log = new BattleActionLog();
+        final var log = new BattleActionLog(true);
 
         source.move(context, log, 1);
         Assertions.assertEquals(0, source.scalingSkills().cooldown(ActiveEnum.HIT_AND_RUN));
@@ -212,7 +212,7 @@ class MobilitySkillsBattleTest {
         final var target = personage(Position.FRONT, HEALTH, attacks(3), 100, Map.of());
         final var context = new BattleContext(List.of(source), List.of(target), new MobilityRandom(6_000));
         final int before = source.currentPosition();
-        final var log = new BattleActionLog();
+        final var log = new BattleActionLog(true);
 
         source.move(context, log, 1);
 
@@ -265,7 +265,7 @@ class MobilitySkillsBattleTest {
         final var target = target(Position.FRONT);
         final var random = new MobilityRandom();
         final var context = new BattleContext(List.of(source), List.of(target), random);
-        final var log = new BattleActionLog();
+        final var log = new BattleActionLog(true);
 
         source.move(context, log, 1);
 
@@ -282,7 +282,7 @@ class MobilitySkillsBattleTest {
         final var target = target(Position.FRONT);
         final var context = new BattleContext(List.of(source), List.of(target), new MobilityRandom());
         context.moveBackward(source, 2);
-        final var log = new BattleActionLog();
+        final var log = new BattleActionLog(true);
 
         source.move(context, log, 1);
 
@@ -328,7 +328,7 @@ class MobilitySkillsBattleTest {
         final var context = new BattleContext(List.of(source), List.of(target), new MobilityRandom(6_000));
         context.moveBackward(source, 1);
         final int before = source.currentPosition();
-        final var log = new BattleActionLog();
+        final var log = new BattleActionLog(true);
 
         source.move(context, log, 1);
 
@@ -348,7 +348,7 @@ class MobilitySkillsBattleTest {
         final var target = personage(Position.FRONT, dodged ? HEALTH : 50, attacks(3), dodged ? 100 : 0, Map.of());
         final var context = new BattleContext(List.of(source), List.of(target), new MobilityRandom());
         context.moveBackward(source, 1);
-        final var log = new BattleActionLog();
+        final var log = new BattleActionLog(true);
 
         source.move(context, log, 1);
 
@@ -383,7 +383,7 @@ class MobilitySkillsBattleTest {
         final var far = target(Position.BACK);
         final var close = target(Position.FRONT);
         final var context = new BattleContext(List.of(source), List.of(far, close), new MobilityRandom());
-        final var log = new BattleActionLog();
+        final var log = new BattleActionLog(true);
 
         for (int turn = 1; turn <= 4; turn++) {
             source.move(context, log, turn);

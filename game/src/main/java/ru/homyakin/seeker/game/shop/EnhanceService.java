@@ -2,14 +2,12 @@ package ru.homyakin.seeker.game.shop;
 
 import io.vavr.control.Either;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import ru.homyakin.seeker.game.item.ItemService;
 import ru.homyakin.seeker.game.item.models.ItemRarity;
 import ru.homyakin.seeker.game.item.models.PersonageItem;
 import ru.homyakin.seeker.game.item.storm.ItemEnhancementDelta;
 import ru.homyakin.seeker.game.item.storm.StormEnhanceConfig;
 import ru.homyakin.seeker.game.item.storm.StormEnhanceOutcomePicker;
-import ru.homyakin.seeker.game.item.storm.StormEnhanceTechnicalLimit;
 import ru.homyakin.seeker.game.models.Money;
 import ru.homyakin.seeker.game.personage.PersonageService;
 import ru.homyakin.seeker.game.personage.models.PersonageId;
@@ -21,6 +19,7 @@ import ru.homyakin.seeker.game.shop.models.EnhanceAction;
 import ru.homyakin.seeker.game.shop.models.EnhanceOutcome;
 import ru.homyakin.seeker.game.shop.models.EnhanceResult;
 import ru.homyakin.seeker.game.shop.models.StormEnhanceAction;
+import ru.homyakin.seeker.game.shop.models.StormEnhanceOutcome;
 import ru.homyakin.seeker.game.shop.models.StormEnhanceResult;
 
 import java.util.Optional;
@@ -31,7 +30,6 @@ public class EnhanceService {
     private final PersonageService personageService;
     private final ShopConfig config;
     private final StormEnhanceConfig stormEnhanceConfig;
-    private final StormEnhanceTechnicalLimit stormEnhanceTechnicalLimit;
     private final StormEnhanceOutcomePicker stormEnhanceOutcomePicker;
 
     public EnhanceService(
@@ -39,14 +37,12 @@ public class EnhanceService {
         PersonageService personageService,
         ShopConfig config,
         StormEnhanceConfig stormEnhanceConfig,
-        StormEnhanceTechnicalLimit stormEnhanceTechnicalLimit,
         StormEnhanceOutcomePicker stormEnhanceOutcomePicker
     ) {
         this.itemService = itemService;
         this.personageService = personageService;
         this.config = config;
         this.stormEnhanceConfig = stormEnhanceConfig;
-        this.stormEnhanceTechnicalLimit = stormEnhanceTechnicalLimit;
         this.stormEnhanceOutcomePicker = stormEnhanceOutcomePicker;
     }
 
@@ -58,10 +54,8 @@ public class EnhanceService {
         return Either.right(availableAction(item.get()));
     }
 
-    @Transactional
     public Either<AddModifierError, EnhanceResult> enhance(PersonageId personageId, long itemId) {
-        personageService.lockForItemChange(personageId);
-        final var item = itemService.getPersonageItemForUpdate(personageId, itemId);
+        final var item = itemService.getPersonageItem(personageId, itemId);
         if (item.isEmpty()) {
             return Either.left(AddModifierError.NoSuchItem.INSTANCE);
         }
@@ -86,21 +80,15 @@ public class EnhanceService {
             .map(enhanced -> new EnhanceResult(availableAction(enhanced), outcome));
     }
 
-    @Transactional
     public Either<StormEnhanceError, StormEnhanceResult> stormEnhance(
         PersonageId personageId,
         long itemId
     ) {
-        personageService.lockForItemChange(personageId);
-        final var item = itemService.getPersonageItemForUpdate(personageId, itemId);
+        final var item = itemService.getPersonageItem(personageId, itemId);
         if (item.isEmpty()) {
             return Either.left(StormEnhanceError.NoSuchItem.INSTANCE);
         }
         final var currentLevel = item.get().enhanceLevel();
-        final var maxLevel = stormEnhanceTechnicalLimit.maxStateLevel(item.get().object());
-        if (currentLevel >= maxLevel) {
-            return Either.left(new StormEnhanceError.TechnicalLimitReached(maxLevel));
-        }
         final var cost = stormEnhanceConfig.costForLevel(currentLevel, item.get().object().slots());
         final var probabilities = stormEnhanceConfig.probabilitiesForLevel(currentLevel);
         final var takeResult = personageService.tryTakeStormShards(personageId, cost);
@@ -108,31 +96,29 @@ public class EnhanceService {
             return Either.left(new StormEnhanceError.NotEnoughStormShards(cost));
         }
         final var outcome = stormEnhanceOutcomePicker.pick(probabilities);
-        final var nextLevel = switch (outcome) {
-            case SUCCESS -> Math.incrementExact(currentLevel);
-            case FAILURE -> currentLevel;
-            case ROLLBACK -> Math.max(0, currentLevel - 1);
+        return switch (outcome) {
+            case SUCCESS -> {
+                final var enhanced = itemService.stormEnhance(item.get());
+                yield Either.right(new StormEnhanceResult(availableAction(enhanced), StormEnhanceOutcome.SUCCESS));
+            }
+            case FAILURE -> Either.right(new StormEnhanceResult(availableAction(item.get()), StormEnhanceOutcome.FAILURE));
+            case ROLLBACK -> {
+                final var rolledBack = itemService.stormEnhanceRollback(item.get());
+                yield Either.right(new StormEnhanceResult(availableAction(rolledBack), StormEnhanceOutcome.ROLLBACK));
+            }
         };
-        final var enhanced = itemService.applyStormEnhance(item.get(), nextLevel);
-        return Either.right(new StormEnhanceResult(availableAction(enhanced), outcome));
     }
 
     private AvailableAction availableAction(PersonageItem item) {
         final Optional<EnhanceAction> rarityAction = item.rarity() == ItemRarity.LEGENDARY
             ? Optional.empty()
             : Optional.of(new EnhanceAction.Enhance(enhancePrice(item)));
-        final var maxLevel = stormEnhanceTechnicalLimit.maxStateLevel(item.object());
-        final Optional<StormEnhanceAction> stormAction;
-        if (item.enhanceLevel() >= maxLevel) {
-            stormAction = Optional.empty();
-        } else {
-            stormAction = Optional.of(new StormEnhanceAction(
-                stormEnhanceConfig.costForLevel(item.enhanceLevel(), item.object().slots()),
-                stormEnhanceConfig.probabilitiesForLevel(item.enhanceLevel()),
-                ItemEnhancementDelta.next(item.object(), item.enhanceLevel()),
-                item.enhanceLevel() + 1
-            ));
-        }
+        final Optional<StormEnhanceAction> stormAction = Optional.of(new StormEnhanceAction(
+            stormEnhanceConfig.costForLevel(item.enhanceLevel(), item.object().slots()),
+            stormEnhanceConfig.probabilitiesForLevel(item.enhanceLevel()),
+            ItemEnhancementDelta.next(item.object(), item.enhanceLevel()),
+            item.enhanceLevel() + 1
+        ));
         return new AvailableAction(rarityAction, stormAction, item);
     }
 

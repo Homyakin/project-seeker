@@ -17,7 +17,6 @@ public final class StormEnhanceSlotCoefficients {
         PersonageSlot.HELMET, 4,
         PersonageSlot.GLOVES, 4
     );
-    private static final int MAX_QUARTERS = QUARTERS.values().stream().mapToInt(Integer::intValue).sum();
 
     private StormEnhanceSlotCoefficients() {
     }
@@ -37,7 +36,4 @@ public final class StormEnhanceSlotCoefficients {
             .sum();
     }
 
-    public static int maxQuarters() {
-        return MAX_QUARTERS;
-    }
 }

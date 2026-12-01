@@ -8,9 +8,11 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import ru.homyakin.seeker.game.item.models.AttackType;
+import ru.homyakin.seeker.game.item.models.Item;
 import ru.homyakin.seeker.game.item.models.ItemAttack;
 import ru.homyakin.seeker.game.item.models.ItemObject;
-import ru.homyakin.seeker.game.item.storm.ItemProgression;
+import ru.homyakin.seeker.game.item.models.ItemRarity;
+import ru.homyakin.seeker.game.item.storm.ItemEnhancementDelta;
 
 class EquipmentCatalogBalanceTest {
     private static final LoadedEquipmentCatalog CATALOG = EquipmentCatalogLoader.load();
@@ -49,32 +51,35 @@ class EquipmentCatalogBalanceTest {
         final var crossbow = objects.get("crossbow");
         final var sword = objects.get("two_handed_sword");
         final var commandStaff = objects.get("command_staff");
-        Assertions.assertTrue(ItemProgression.maxSupportedLevel(halberd) >= 75);
 
         for (int level = 0; level <= 75; level++) {
-            final var state = ItemProgression.state(halberd, level);
-            final var attack = state.attacks().getFirst();
-            final var crossbowAttack = ItemProgression.state(crossbow, level).attacks().getFirst();
-            final var swordAttack = ItemProgression.state(sword, level).attacks().getFirst();
-            final var commandAttack = ItemProgression.state(commandStaff, level).attacks().getFirst();
+            final var item = item(halberd, level);
+            final var attack = item.itemAttacks().getFirst();
+            final var crossbowAttack = item(crossbow, level).itemAttacks().getFirst();
+            final var swordAttack = item(sword, level).itemAttacks().getFirst();
+            final var commandAttack = item(commandStaff, level).itemAttacks().getFirst();
             final var label = "halberd +" + level;
             Assertions.assertEquals(List.of(new ItemAttack(AttackType.PIERCE, 1, 2, 420 + 7 * level)),
-                state.attacks(), label);
+                item.itemAttacks(), label);
             Assertions.assertTrue(attack.attack() > crossbowAttack.attack(), label);
             Assertions.assertTrue(attack.attack() < swordAttack.attack(), label);
             Assertions.assertTrue(attack.attack() < commandAttack.attack(), label);
-            Assertions.assertEquals(0, state.health(), label);
-            Assertions.assertTrue(state.defense().isEmpty(), label);
+            Assertions.assertEquals(0, item.health(), label);
+            Assertions.assertTrue(item.itemDefense().isEmpty(), label);
             if (level < 75) {
                 Assertions.assertEquals(
-                    new ItemProgression.Delta(0,
-                        List.of(new ItemProgression.AttackDelta(AttackType.PIERCE, 1, 2, 7)),
+                    new ItemEnhancementDelta(Optional.empty(),
+                        List.of(new ItemEnhancementDelta.AttackDelta(AttackType.PIERCE, 1, 2, 7)),
                         Optional.empty()),
-                    ItemProgression.transition(halberd, level), label
+                    ItemEnhancementDelta.next(halberd, level), label
                 );
             }
         }
-        Assertions.assertEquals(945, ItemProgression.state(halberd, 75).attacks().getFirst().attack());
+        Assertions.assertEquals(945, item(halberd, 75).itemAttacks().getFirst().attack());
+    }
+
+    private static Item item(ItemObject object, int level) {
+        return new Item(object, Optional.empty(), ItemRarity.COMMON, level);
     }
 
     private static Map<String, ItemObject> objectsByCode(LoadedEquipmentCatalog catalog) {

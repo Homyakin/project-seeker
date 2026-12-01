@@ -1,7 +1,6 @@
 package ru.homyakin.seeker.game.event.anomaly.generator;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
@@ -9,7 +8,6 @@ import java.util.Set;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -99,29 +97,6 @@ class AnomalyFormationTest {
             Assertions.assertTrue(actualLine.firstTeam());
             Assertions.assertTrue(actualLine.personageIds().contains(id));
             Assertions.assertEquals(expectedPositions.get(i), actualLine.position());
-        }
-    }
-
-    @Test
-    void rejectsInvalidInputsBeforeConsumingRandomness() {
-        final var valid = List.of(player());
-        final var withNull = Arrays.asList(player(), null);
-        final var oversized = IntStream.range(0, 6).mapToObj(_ -> player()).toList();
-        final List<Runnable> invalid = List.of(
-            () -> generator.generate(null, valid),
-            () -> generator.generate(AnomalyPveTemplate.ASH_WIND, null),
-            () -> generator.generate(AnomalyPveTemplate.ASH_WIND, List.of()),
-            () -> generator.generate(AnomalyPveTemplate.ASH_WIND, oversized),
-            () -> generator.generate(AnomalyPveTemplate.ASH_WIND, withNull)
-        );
-        for (final var action : invalid) {
-            final var next = RandomUtils.withSeed(202611150019L, () -> {
-                Assertions.assertThrows(IllegalArgumentException.class, action::run);
-                return RandomUtils.getInInterval(0, Integer.MAX_VALUE - 1);
-            });
-            Assertions.assertEquals(
-                RandomUtils.withSeed(202611150019L, () -> RandomUtils.getInInterval(0, Integer.MAX_VALUE - 1)), next
-            );
         }
     }
 

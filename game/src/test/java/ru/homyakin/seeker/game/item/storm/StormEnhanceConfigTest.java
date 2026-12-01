@@ -123,17 +123,12 @@ public class StormEnhanceConfigTest {
     }
 
     @Test
-    void Given_DefaultConfig_When_MaxPriceLevel_Then_UsesAllKnownSlotsAndRejectsNextAttempt() {
+    void Given_DefaultConfig_When_HighLevel_Then_PriceMatchesSlotFormula() {
         final var config = new StormEnhanceConfig();
 
-        Assertions.assertEquals(75, config.maxPriceSupportedStateLevel());
         Assertions.assertEquals(
             1_854_603_075,
             config.costForLevel(74, EnumSet.allOf(PersonageSlot.class)).value()
-        );
-        Assertions.assertThrows(
-            ArithmeticException.class,
-            () -> config.costForLevel(75, Set.of(PersonageSlot.SHOES))
         );
     }
 
@@ -148,13 +143,13 @@ public class StormEnhanceConfigTest {
     }
 
     @Test
-    void Given_InvalidRationalMultiplier_When_CostForLevel_Then_Throws() {
+    void Given_InvalidRationalMultiplier_When_Activated_Then_Throws() {
         final var config = new StormEnhanceConfig();
         config.setCostMultiplierNumerator(4);
 
         Assertions.assertThrows(
             IllegalStateException.class,
-            () -> config.costForLevel(0, Set.of(PersonageSlot.SHOES))
+            config::activate
         );
     }
 

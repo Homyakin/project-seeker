@@ -88,6 +88,5 @@ rollbackStormEnhance = """\
 Штормовое усиление не удалось — уровень упал до +${enhance_level}. Осколки потрачены.
 
 ${enhance_item_info}"""
-stormEnhanceTechnicalLimit = "Предмет достиг технической границы усиления. Осколки не потрачены."
 notBrokenItem = "Предмет не нуждается в починке."
 emptyEnhance = "Нет доступных улучшений."

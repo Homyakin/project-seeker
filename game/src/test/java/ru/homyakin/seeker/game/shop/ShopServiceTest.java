@@ -50,7 +50,7 @@ class ShopServiceTest {
 
     @Test
     void buyItemWithObject_whenObjectMissing_returnsInvalidItemObject() {
-        Mockito.when(itemObjectDao.getByIdForShare(99)).thenReturn(Optional.empty());
+        Mockito.when(itemObjectDao.getById(99)).thenReturn(Optional.empty());
 
         final var result = shopService.buyItemWithObject(personageId, 99);
 
@@ -61,7 +61,7 @@ class ShopServiceTest {
     @Test
     void buyItemWithObject_whenNotEnoughMoney_returnsRequiredPrice() {
         final var catalogObject = CatalogTestUtils.catalogObject(1, PersonageSlot.MAIN_HAND);
-        Mockito.when(itemObjectDao.getByIdForShare(1)).thenReturn(Optional.of(catalogObject));
+        Mockito.when(itemObjectDao.getById(1)).thenReturn(Optional.of(catalogObject));
         Mockito.when(personageService.getByIdForce(personageId))
             .thenReturn(PersonageUtils.withId(personageId).addMoney(Money.from(50)));
 
@@ -82,7 +82,7 @@ class ShopServiceTest {
         final var personage = PersonageUtils.withId(personageId).addMoney(Money.from(500));
         final var expectedItem = Mockito.mock(PersonageItem.class);
 
-        Mockito.when(itemObjectDao.getByIdForShare(2)).thenReturn(Optional.of(catalogObject));
+        Mockito.when(itemObjectDao.getById(2)).thenReturn(Optional.of(catalogObject));
         Mockito.when(personageService.getByIdForce(personageId)).thenReturn(personage);
         Mockito.when(personageService.takeMoney(personage, Money.from(200))).thenReturn(personage);
         Mockito.when(itemService.generateItemForPersonage(Mockito.eq(personage), Mockito.eq(catalogObject)))
@@ -101,7 +101,7 @@ class ShopServiceTest {
         final var personage = PersonageUtils.withId(personageId).addMoney(Money.from(500));
         final var personageAfterPay = personage.addMoney(Money.from(-100));
 
-        Mockito.when(itemObjectDao.getByIdForShare(1)).thenReturn(Optional.of(catalogObject));
+        Mockito.when(itemObjectDao.getById(1)).thenReturn(Optional.of(catalogObject));
         Mockito.when(personageService.getByIdForce(personageId)).thenReturn(personage);
         Mockito.when(personageService.takeMoney(personage, Money.from(100))).thenReturn(personageAfterPay);
         Mockito.when(itemService.generateItemForPersonage(personageAfterPay, catalogObject))
@@ -120,7 +120,7 @@ class ShopServiceTest {
         final var personage = PersonageUtils.withId(personageId).addMoney(Money.from(500));
         final var expectedItem = Mockito.mock(PersonageItem.class);
 
-        Mockito.when(itemObjectDao.getByIdForShare(1)).thenReturn(Optional.of(catalogObject));
+        Mockito.when(itemObjectDao.getById(1)).thenReturn(Optional.of(catalogObject));
         Mockito.when(personageService.getByIdForce(personageId)).thenReturn(personage);
         Mockito.when(personageService.takeMoney(Mockito.any(), Mockito.any())).thenReturn(personage);
         Mockito.when(itemService.generateItemForPersonage(Mockito.any(), Mockito.any(CatalogItemObject.class)))
@@ -146,9 +146,7 @@ class ShopServiceTest {
         Assertions.assertTrue(result.isRight());
         Assertions.assertEquals(List.of("Raid", "PvP"), result.get().affectedLoadoutNames());
         Mockito.verify(equipmentLoadoutService).removeItemFromLoadouts(personageId, 7L);
-        final var lockOrder = Mockito.inOrder(personageService, itemService);
-        lockOrder.verify(personageService).lockForItemChange(personageId);
-        lockOrder.verify(itemService).removeItem(personageId, 7L);
+        Mockito.verify(itemService).removeItem(personageId, 7L);
     }
 
     @Test

@@ -52,7 +52,7 @@ public class WorldRaidBattleGenerator {
     private List<WorldRaidPersonage> materializePersonages(WorldRaidTemplateBattleInfo info) {
         final var result = new ArrayList<WorldRaidPersonage>();
         for (final var template : info.personageTemplatesOrEmpty()) {
-            final var personage = template.toPersonage();
+            final var personage = template.personage();
             for (int i = 0; i < template.count(); i++) {
                 result.add(personage);
             }

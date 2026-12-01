@@ -13,6 +13,7 @@ public class Battle {
     private record Mover(BattlePersonage personage, Map<UUID, BattlePersonage> enemyAliveTeam) { }
 
     private final BattleRandom random;
+    private final boolean traceEnabled;
 
     public Battle() {
         this(new DefaultBattleRandom());
@@ -23,7 +24,12 @@ public class Battle {
     }
 
     Battle(BattleRandom random) {
+        this(random, false);
+    }
+
+    Battle(BattleRandom random, boolean traceEnabled) {
         this.random = random;
+        this.traceEnabled = traceEnabled;
     }
 
     public BattleResult process(List<BattlePersonage> firstTeam, List<BattlePersonage> secondTeam) {
@@ -40,7 +46,7 @@ public class Battle {
         }
         final var battleMap = new BattleContext(firstTeam, secondTeam, random);
         final var initState = captureInitState(battleMap, firstTeam, secondTeam);
-        final var actionLog = new BattleActionLog();
+        final var actionLog = new BattleActionLog(traceEnabled);
 
         final var firstAliveTeam = battleMap.firstAliveTeam();
         final var secondAliveTeam = battleMap.secondAliveTeam();

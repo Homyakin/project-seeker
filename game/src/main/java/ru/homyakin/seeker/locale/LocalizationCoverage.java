@@ -11,8 +11,6 @@ import ru.homyakin.seeker.infrastructure.init.saving_models.Badges;
 import ru.homyakin.seeker.infrastructure.init.saving_models.PersonalQuests;
 import ru.homyakin.seeker.infrastructure.init.saving_models.Raids;
 import ru.homyakin.seeker.infrastructure.init.saving_models.WorldRaids;
-import ru.homyakin.seeker.game.item.catalog.ItemModifiersToml;
-import ru.homyakin.seeker.game.item.catalog.ItemObjectsToml;
 import ru.homyakin.seeker.game.item.models.ItemObject;
 import ru.homyakin.seeker.game.item.models.Modifier;
 import ru.homyakin.seeker.infrastructure.init.saving_models.Items;
@@ -78,16 +76,8 @@ public class LocalizationCoverage {
         addLocalizedInfo(badges.badge(), TranslateType.BADGES);
     }
 
-    public static void addCatalogItemObjectsInfo(ItemObjectsToml itemObjects) {
-        addLocalizedInfo(itemObjects.item(), TranslateType.ITEM_OBJECTS);
-    }
-
     public static void addCatalogItemObjectsInfo(List<ItemObject> itemObjects) {
         addLocalizedInfo(itemObjects, TranslateType.ITEM_OBJECTS);
-    }
-
-    public static void addCatalogItemModifiersInfo(ItemModifiersToml itemModifiers) {
-        addLocalizedInfo(itemModifiers.modifier(), TranslateType.ITEM_MODIFIERS);
     }
 
     public static void addCatalogItemModifiersInfo(List<Modifier> itemModifiers) {

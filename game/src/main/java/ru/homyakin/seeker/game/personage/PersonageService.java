@@ -201,12 +201,13 @@ public class PersonageService {
     }
 
     public Personage addStormShards(Personage personage, StormShards stormShards) {
-        personageDao.addStormShards(personage.id(), stormShards);
-        return getByIdForce(personage.id());
+        final var updatedPersonage = personage.addStormShards(stormShards);
+        personageDao.update(updatedPersonage);
+        return updatedPersonage;
     }
 
     public void addStormShards(PersonageId personageId, StormShards stormShards) {
-        personageDao.addStormShards(personageId, stormShards);
+        addStormShards(getByIdForce(personageId), stormShards);
     }
 
     public void addStormShardsBatch(Map<PersonageId, StormShards> shardsMap) {
@@ -332,18 +333,10 @@ public class PersonageService {
     }
 
     public Either<NotEnoughStormShards, Success> tryTakeStormShards(PersonageId personageId, StormShards stormShards) {
-        if (stormShards.value() < 0) {
-            throw new IllegalArgumentException("Storm shard amount must be non-negative: " + stormShards.value());
-        }
-        return personageDao.trySubtractStormShards(personageId, stormShards)
-            ? Either.right(Success.INSTANCE)
-            : Either.left(new NotEnoughStormShards(stormShards));
-    }
-
-    public void lockForItemChange(PersonageId personageId) {
-        if (!personageDao.lockForItemChange(personageId)) {
-            throw new IllegalStateException("Personage not found: " + personageId.value());
-        }
+        final var personage = getByIdForce(personageId);
+        return personage.takeStormShards(stormShards)
+            .peek(personageDao::update)
+            .map(_ -> Success.INSTANCE);
     }
 
     public Personage takeMoney(Personage personage, Money money) {

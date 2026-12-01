@@ -6,12 +6,10 @@ import ru.homyakin.seeker.game.battle.BattleContext;
 import ru.homyakin.seeker.game.battle.BattleEvent;
 import ru.homyakin.seeker.game.battle.BattlePersonage;
 import ru.homyakin.seeker.game.battle.skill.DamageDealSkill;
-import ru.homyakin.seeker.game.battle.skill.MovePowerSkill;
-import ru.homyakin.seeker.game.battle.skill.SkillPowerInputs;
 import ru.homyakin.seeker.game.battle.skill.SkillRank;
 import ru.homyakin.seeker.utils.RandomUtils;
 
-public class Retreat implements DamageDealSkill.OnCritReceiveSkill, MovePowerSkill {
+public class Retreat implements DamageDealSkill.OnCritReceiveSkill {
     private static final int RANGE = 1;
     private final SkillRank rank;
     private final int chance;
@@ -25,11 +23,6 @@ public class Retreat implements DamageDealSkill.OnCritReceiveSkill, MovePowerSki
             case FOURTH -> 40;
             case FIFTH -> 50;
         };
-    }
-
-    @Override
-    public double skillPowerRating(SkillPowerInputs inputs) {
-        return 0;
     }
 
     @Override

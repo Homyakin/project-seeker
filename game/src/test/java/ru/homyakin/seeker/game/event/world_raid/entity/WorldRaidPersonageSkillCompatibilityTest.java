@@ -65,13 +65,19 @@ class WorldRaidPersonageSkillCompatibilityTest {
             1_200, 17, 9, 1.75, 340, 23,
             List.of(new WorldRaidPersonage.AttackTemplate(AttackType.PIERCE, 3, 140)),
             List.of(new WorldRaidPersonage.DefenseTemplate(DefenseType.LEATHER, 75)), Position.BACK);
+        final var template = new WorldRaidTemplateBattleInfo(List.of(
+            new WorldRaidTemplateBattleInfo.PersonageTemplate(2, expected)));
         final var json = new JsonUtils();
-        final var encoded = json.mapToPostgresJson(expected).getValue();
-        final var restored = json.fromString(encoded, WorldRaidPersonage.class);
+        final var encoded = json.mapToPostgresJson(template).getValue();
+        final var restoredTemplate = json.fromString(encoded, WorldRaidTemplateBattleInfo.class);
+        final var launched = new WorldRaidBattleGenerator().launchedFromTemplate(restoredTemplate);
+        final var restored = launched.personagesOrEmpty().getFirst();
         final var personage = new BattlePersonage(restored, restored.position());
         final var skill = personage.skillSnapshots().getFirst();
 
         Assertions.assertAll(
+            () -> Assertions.assertEquals(template, restoredTemplate),
+            () -> Assertions.assertEquals(List.of(expected, expected), launched.personagesOrEmpty()),
             () -> Assertions.assertEquals(expected, restored),
             () -> Assertions.assertFalse(encoded.contains("version")),
             () -> Assertions.assertEquals(ActiveEnum.PRECISE_STRIKE, skill.code()),

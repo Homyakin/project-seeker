@@ -5,13 +5,11 @@ import java.util.List;
 import ru.homyakin.seeker.game.battle.BattleContext;
 import ru.homyakin.seeker.game.battle.BattleEvent;
 import ru.homyakin.seeker.game.battle.BattlePersonage;
-import ru.homyakin.seeker.game.battle.skill.AttackPowerSkill;
 import ru.homyakin.seeker.game.battle.skill.DamageDealSkill;
-import ru.homyakin.seeker.game.battle.skill.SkillPowerInputs;
 import ru.homyakin.seeker.game.battle.skill.SkillRank;
 import ru.homyakin.seeker.utils.RandomUtils;
 
-public class PreciseStrike implements DamageDealSkill.OnMissSkill, AttackPowerSkill {
+public class PreciseStrike implements DamageDealSkill.OnMissSkill {
     private static final int CHANCE = 50;
     private final SkillRank rank;
     private final int attack;
@@ -25,12 +23,6 @@ public class PreciseStrike implements DamageDealSkill.OnMissSkill, AttackPowerSk
             case FOURTH -> 25;
             case FIFTH -> 30;
         };
-    }
-
-    @Override
-    public double skillPowerRating(SkillPowerInputs inputs) {
-        // OnMiss fires when the foe dodges; mirror-match proxy uses own dodge as enemy dodge rate.
-        return attack * (CHANCE / 100.0) * (inputs.dodgeChancePercent() / 100.0);
     }
 
     @Override

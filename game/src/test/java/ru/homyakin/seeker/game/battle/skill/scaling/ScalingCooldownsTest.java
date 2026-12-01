@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import ru.homyakin.seeker.game.battle.skill.scaling.ScalingCooldowns.CooldownSchedule;
-import ru.homyakin.seeker.game.battle.skill.scaling.ScalingCooldowns.Phase;
 
 class ScalingCooldownsTest {
     @ParameterizedTest
@@ -23,8 +22,6 @@ class ScalingCooldownsTest {
     void nonPositiveHitAndRunPointsHaveNoSchedule(int points) {
         Assertions.assertTrue(ScalingCooldowns.hitAndRun(points).isEmpty());
     }
-
-
 
     @ParameterizedTest
     @CsvSource({
@@ -45,36 +42,8 @@ class ScalingCooldownsTest {
     @Test
     void zeroPointsHaveNoCooldownSchedule() {
         Assertions.assertTrue(ScalingCooldowns.hitAndRun(0).isEmpty());
-        Assertions.assertTrue(ScalingCooldowns.hitAndRun(0).isEmpty());
+        Assertions.assertTrue(ScalingCooldowns.guardOrPenetration(0).isEmpty());
         Assertions.assertTrue(ScalingCooldowns.guardOrPenetration(-1).isEmpty());
-    }
-
-    @Test
-    void alternatingPhaseStartsWithLowerValueAndAdvancesOnlyOnActivation() {
-        final var schedule = ScalingCooldowns.guardOrPenetration(3).orElseThrow();
-        final var initial = Phase.INITIAL;
-
-        final var first = schedule.activate(initial);
-        final var second = schedule.activate(first.nextPhase());
-        final var third = schedule.activate(second.nextPhase());
-
-        Assertions.assertEquals(5, first.cooldown());
-        Assertions.assertEquals(6, second.cooldown());
-        Assertions.assertEquals(5, third.cooldown());
-        Assertions.assertTrue(third.nextPhase().secondNext());
-        Assertions.assertFalse(initial.secondNext());
-    }
-
-    @Test
-    void sharedPhaseAdvancesEvenWhenCurrentOwnersScheduleIsFixed() {
-        final var fixedOwner = ScalingCooldowns.guardOrPenetration(4).orElseThrow();
-        final var alternatingOwner = ScalingCooldowns.guardOrPenetration(3).orElseThrow();
-
-        final var first = fixedOwner.activate(Phase.INITIAL);
-        final var second = alternatingOwner.activate(first.nextPhase());
-
-        Assertions.assertEquals(5, first.cooldown());
-        Assertions.assertEquals(6, second.cooldown());
     }
 
     private static void assertSchedule(CooldownSchedule schedule, int first, int second) {

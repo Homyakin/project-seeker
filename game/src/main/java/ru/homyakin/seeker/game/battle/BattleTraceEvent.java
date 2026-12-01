@@ -9,7 +9,7 @@ import ru.homyakin.seeker.game.battle.skill.scaling.AttackAccess;
 import ru.homyakin.seeker.game.item.models.AttackType;
 
 /**
- * Detailed in-memory trace used by deterministic battle verification.
+ * Detailed in-memory trace enabled explicitly by deterministic battle tests.
  *
  * <p>These records deliberately do not implement {@link BattleEvent}: they are not part of the persisted battle
  * log or the replay protocol.</p>

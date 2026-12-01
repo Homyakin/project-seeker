@@ -42,7 +42,7 @@ class ForcedMovementRegressionTest {
         final int from = firstTeam ? 4 : 1;
         final int to = firstTeam ? 3 : 2;
         Assertions.assertEquals(from, fixture.mover().currentPosition());
-        final var log = new BattleActionLog();
+        final var log = new BattleActionLog(true);
 
         fixture.attacker().move(fixture.context(), log, ROUND);
 

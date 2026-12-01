@@ -47,13 +47,6 @@ public class ItemObjectDao {
             .optional();
     }
 
-    public Optional<CatalogItemObject> getByIdForShare(int id) {
-        return jdbcClient.sql(GET_BY_ID_FOR_SHARE_SQL)
-            .param("id", id)
-            .query(this::mapRow)
-            .optional();
-    }
-
     public List<CatalogItemObject> listBySlot(PersonageSlot slot) {
         return jdbcClient.sql(LIST_BY_SLOT_SQL)
             .param("slot_id", slot.id)
@@ -132,15 +125,10 @@ public class ItemObjectDao {
         SELECT * FROM item_object
         WHERE :slot_id = ANY(personage_slot_ids)
         ORDER BY random() LIMIT 1
-        FOR SHARE
         """;
 
     private static final String GET_BY_ID_SQL = """
         SELECT * FROM item_object WHERE id = :id
-        """;
-
-    private static final String GET_BY_ID_FOR_SHARE_SQL = """
-        SELECT * FROM item_object WHERE id = :id FOR SHARE
         """;
 
     private static final String LIST_BY_SLOT_SQL = """

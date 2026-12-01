@@ -409,7 +409,7 @@ public class CommandParser {
         return CommandType.getFromString(text)
             .map(commandType -> switch (commandType) {
                 case SELECT_LANGUAGE -> GroupSelectLanguage.from(callback);
-                case JOIN_EVENT, JOIN_RAID -> JoinRaid.from(callback);
+                case JOIN_RAID -> JoinRaid.from(callback);
                 case DECLINE_DUEL -> DeclineDuel.from(callback);
                 case ACCEPT_DUEL -> AcceptDuel.from(callback);
                 case SELECT_HELP -> SelectHelp.from(callback);

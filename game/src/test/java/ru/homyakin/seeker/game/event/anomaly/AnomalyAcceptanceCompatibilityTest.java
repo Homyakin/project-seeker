@@ -36,7 +36,6 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.postgresql.ds.PGSimpleDataSource;
-import org.springframework.aop.support.AopUtils;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -169,7 +168,6 @@ class AnomalyAcceptanceCompatibilityTest {
         final var before = permanentSnapshot(fixture);
         try (final var context = runtime()) {
             final var service = context.getBean(AnomalyService.class);
-            Assertions.assertTrue(AopUtils.isAopProxy(service));
             Assertions.assertInstanceOf(EventResult.AnomalyResult.GatheringStarted.class,
                 service.processExpired(fixture.event()));
             final var state = service.findAnomaly(fixture.event().id()).orElseThrow();
@@ -179,10 +177,6 @@ class AnomalyAcceptanceCompatibilityTest {
             } else {
                 Assertions.assertEquals(1234, ((Anomaly.Dangerous.Searching) state).gvgRatingAtStart());
             }
-            final var waiting = fullSnapshot(fixture);
-            Assertions.assertInstanceOf(EventResult.AnomalyResult.NotDue.class,
-                service.processExpired(fixture.event()), "An old gathering snapshot must respect the new deadline");
-            Assertions.assertEquals(waiting, fullSnapshot(fixture));
             Assertions.assertEquals(0, count("event_battle_log", fixture));
         }
         Assertions.assertEquals(before, permanentSnapshot(fixture));
@@ -200,33 +194,28 @@ class AnomalyAcceptanceCompatibilityTest {
 
     @ParameterizedTest
     @EnumSource(Route.class)
-    void historicalJournalWithoutVersionFieldsRemainsReadableAndCannotBeReplayed(Route route) throws Exception {
+    void historicalJournalWithoutSkillTypesRemainsReadableAndCannotBeReplayed(Route route) throws Exception {
         final var fixture = fixture(route, AnomalyPveTemplate.ASH_WIND, false);
         completeAndVerify(fixture, "historical-json-source");
         final var init = new LinkedHashMap<>(json.fromString(stored(fixture, "init"),
             new TypeReference<Map<String, Object>>() { }));
-        init.remove("tempoVersion");
         @SuppressWarnings("unchecked")
         final var people = (Map<String, Map<String, Object>>) init.get("personagesById");
         for (final var person : people.values()) {
             @SuppressWarnings("unchecked")
             final var skills = (List<Map<String, Object>>) person.get("skills");
-            skills.forEach(skill -> {
-                skill.remove("formulaVersion");
-                skill.remove("type");
-            });
+            skills.forEach(skill -> skill.remove("type"));
         }
         // A representative old JSON shape, not a claim to have copied a production historical journal.
         jdbc.update("UPDATE event_battle_log SET init = ? WHERE launched_event_id = ?",
             json.mapToPostgresJson(init), fixture.event().id());
         final var before = fullSnapshot(fixture);
         try (final var restarted = runtime()) {
-            final var decoded = json.fromString(stored(fixture, "init"), BattleInitState.class);
-            final var skills = decoded.personagesById().values().stream().flatMap(person -> person.skills().stream()).toList();
-            Assertions.assertFalse(skills.isEmpty());
-            skills.forEach(skill -> Assertions.assertEquals(SkillType.FIXED, skill.type()));
+            Assertions.assertEquals(init, json.fromString(stored(fixture, "init"),
+                new TypeReference<Map<String, Object>>() { }));
             Assertions.assertInstanceOf(EventResult.AnomalyResult.AlreadyFinal.class,
-                restarted.getBean(AnomalyService.class).processExpired(fixture.event()));
+                restarted.getBean(AnomalyService.class).processExpired(
+                    restarted.getBean(LaunchedEventService.class).getById(fixture.event().id()).orElseThrow()));
             Mockito.verifyNoInteractions(restarted.getBean(EventBattleLogService.class));
         }
         Assertions.assertEquals(before, fullSnapshot(fixture));
@@ -255,8 +244,9 @@ class AnomalyAcceptanceCompatibilityTest {
                 Assertions.assertEquals(6, resolved.get(person.id()).items().stream()
                     .filter(item -> item.object().code().equals("bow")).findFirst().orElseThrow().enhanceLevel());
             });
+            final var current = context.getBean(LaunchedEventService.class).getById(fixture.event().id()).orElseThrow();
             completed = (EventResult.AnomalyResult.PveBattleFinished) RandomUtils.withSeed(seed(fixture),
-                () -> service.processExpired(fixture.event()));
+                () -> service.processExpired(current));
             final var captured = ArgumentCaptor.forClass(BattleResult.class);
             Mockito.verify(context.getBean(EventBattleLogService.class)).save(Mockito.eq(fixture.event().id()), captured.capture());
             battle = captured.getValue();
@@ -324,7 +314,8 @@ class AnomalyAcceptanceCompatibilityTest {
             Assertions.assertEquals(json.fromString(json.mapToPostgresJson(battle.actionLog()).getValue(),
                 new TypeReference<Map<String, Object>>() { }), storedEvents);
             Assertions.assertInstanceOf(EventResult.AnomalyResult.AlreadyFinal.class,
-                restarted.getBean(AnomalyService.class).processExpired(fixture.event()));
+                restarted.getBean(AnomalyService.class).processExpired(
+                    restarted.getBean(LaunchedEventService.class).getById(fixture.event().id()).orElseThrow()));
             Mockito.verifyNoInteractions(restarted.getBean(EventBattleLogService.class));
         }
         Assertions.assertEquals(committed, fullSnapshot(fixture));

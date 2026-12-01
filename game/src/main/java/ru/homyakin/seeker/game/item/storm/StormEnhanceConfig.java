@@ -42,10 +42,6 @@ public class StormEnhanceConfig {
         if (currentLevel < 0) {
             throw new IllegalArgumentException("Invalid enhance level: " + currentLevel);
         }
-        final var maxStateLevel = maxPriceSupportedStateLevel();
-        if (currentLevel >= maxStateLevel) {
-            throw new ArithmeticException("Storm enhance price is not supported at level: " + currentLevel);
-        }
         final var quarters = StormEnhanceSlotCoefficients.quarters(slots);
         final var fraction = priceFraction(currentLevel, quarters);
         final var rounded = roundHalfUp(fraction.numerator(), fraction.denominator());
@@ -55,25 +51,6 @@ public class StormEnhanceConfig {
         return StormShards.from(rounded.intValueExact());
     }
 
-    /**
-     * The maximum state level for which every known non-empty slot mask has a representable price.
-     * Attempts are allowed only below the returned level.
-     */
-    public int maxPriceSupportedStateLevel() {
-        validateCostConfiguration();
-        var fraction = priceFraction(0, StormEnhanceSlotCoefficients.maxQuarters());
-        for (int level = 0; level < Integer.MAX_VALUE; level++) {
-            if (!roundsToSupportedCost(fraction.numerator(), fraction.denominator())) {
-                return level;
-            }
-            fraction = new PriceFraction(
-                fraction.numerator().multiply(BigInteger.valueOf(costMultiplierNumerator)),
-                fraction.denominator().multiply(BigInteger.valueOf(costMultiplierDenominator))
-            );
-        }
-        return Integer.MAX_VALUE;
-    }
-
     private PriceFraction priceFraction(int currentLevel, int slotQuarters) {
         final var numerator = BigInteger.valueOf(baseCost)
             .multiply(BigInteger.valueOf(slotQuarters))
@@ -81,11 +58,6 @@ public class StormEnhanceConfig {
         final var denominator = BigInteger.valueOf(4)
             .multiply(BigInteger.valueOf(costMultiplierDenominator).pow(currentLevel));
         return new PriceFraction(numerator, denominator);
-    }
-
-    private boolean roundsToSupportedCost(BigInteger numerator, BigInteger denominator) {
-        final var maximumDoubledPlusOne = BigInteger.valueOf(Integer.MAX_VALUE).shiftLeft(1).add(BigInteger.ONE);
-        return numerator.shiftLeft(1).compareTo(denominator.multiply(maximumDoubledPlusOne)) < 0;
     }
 
     private static BigInteger roundHalfUp(BigInteger numerator, BigInteger denominator) {

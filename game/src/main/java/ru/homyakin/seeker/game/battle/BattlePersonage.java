@@ -34,12 +34,8 @@ import java.util.function.Supplier;
 import ru.homyakin.seeker.game.battle.effect.PeriodicDamageEffect;
 import ru.homyakin.seeker.game.battle.effect.PersonageBattleEffects;
 import ru.homyakin.seeker.game.battle.effect.TemporaryMaxRangeBonus;
-import ru.homyakin.seeker.game.battle.skill.AttackPowerSkill;
 import ru.homyakin.seeker.game.battle.skill.ActiveSkill;
 import ru.homyakin.seeker.game.battle.skill.DamageDealSkill;
-import ru.homyakin.seeker.game.battle.skill.HealthPowerSkill;
-import ru.homyakin.seeker.game.battle.skill.ItemSkill;
-import ru.homyakin.seeker.game.battle.skill.SkillPowerInputs;
 import ru.homyakin.seeker.game.battle.skill.TurnSkill;
 import ru.homyakin.seeker.game.battle.skill.active_impl.ActiveEnum;
 import ru.homyakin.seeker.game.battle.skill.active_impl.SkillMapper;
@@ -85,7 +81,6 @@ public class BattlePersonage {
     private final int impactStrength;
     private int health;
     private final Set<AttackType> attackTypes = EnumSet.noneOf(AttackType.class);
-    private final List<ItemSkill> itemSkills = new ArrayList<>();
     private final Map<ActiveEnum, ActiveSkill> fixedSkillsByCode = new EnumMap<>(ActiveEnum.class);
     private final ScalingSkillBook scalingSkills;
     private final Map<UUID, ScalingBleedingEffect> scalingBleedings = new TreeMap<>();
@@ -285,7 +280,6 @@ public class BattlePersonage {
                     scalingSkillPoints.put(entry.getKey(), entry.getValue());
                 } else {
                     final var skill = SkillMapper.map(entry.getKey(), entry.getValue());
-                    itemSkills.add(skill);
                     fixedSkillsByCode.put(entry.getKey(), skill);
                 }
                 builtSkillSnapshots.add(new BattleSkillInitSnapshot(entry.getKey(), entry.getValue(), skillType));
@@ -1118,28 +1112,8 @@ public class BattlePersonage {
         final var dodgeProbability = dodgeChance / 100.0;
         final var hitChanceMultiplier = Math.max(1, 1 - dodgeProbability);
 
-        final double expectedDamagePerTurn = effectiveDamage
-            * avgDamageTakenMultiplier
-            * hitChanceMultiplier;
-        final var skillInputs = new SkillPowerInputs(
-            dodgeChance,
-            critChance,
-            slotOneAttackSum,
-            maxHealth,
-            expectedDamagePerTurn
-        );
-        double offensiveDps = 0;
-        double hpBonus = 0;
-        for (var skill : itemSkills) {
-            if (skill instanceof HealthPowerSkill) {
-                hpBonus += skill.skillPowerRating(skillInputs);
-            } else if (skill instanceof AttackPowerSkill) {
-                offensiveDps += skill.skillPowerRating(skillInputs);
-            }
-        }
-
-        final var healthFactor = Math.max(1, assessmentBaseMaxHealth + hpBonus);
-        final var damageFactor = Math.max(1, effectiveDamage + offensiveDps);
+        final double healthFactor = Math.max(1, assessmentBaseMaxHealth);
+        final var damageFactor = Math.max(1, effectiveDamage);
         final var speedFactor = Math.max(1, speed);
 
         return healthFactor * damageFactor / avgDamageTakenMultiplier / hitChanceMultiplier

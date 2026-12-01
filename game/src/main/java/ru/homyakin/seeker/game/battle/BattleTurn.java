@@ -38,16 +38,18 @@ final class BattleTurn {
         int round
     ) {
         self.beginTurn();
-        final long turnId = log.nextTurnId();
+        final long turnId = log.traceEnabled() ? log.nextTurnId() : 0;
         final int ownTurn = self.battlePersonageStats().turnsCount();
         final int turnStartLine = self.currentPosition();
-        log.addTrace(new BattleTraceEvent.TurnStarted(
-            turnId,
-            self.id(),
-            ownTurn,
-            turnStartLine,
-            round
-        ));
+        if (log.traceEnabled()) {
+            log.addTrace(new BattleTraceEvent.TurnStarted(
+                turnId,
+                self.id(),
+                ownTurn,
+                turnStartLine,
+                round
+            ));
+        }
         if (!self.isAlive()) {
             traceTurnFinished(log, self, turnId, ownTurn, turnStartLine, false, round);
             return false;
@@ -80,7 +82,7 @@ final class BattleTurn {
             return enemyTeam.values().stream().noneMatch(BattlePersonage::isAlive);
         }
 
-        final long attemptId = log.nextAttemptId();
+        final long attemptId = log.traceEnabled() ? log.nextAttemptId() : 0;
         final var interception = interceptWithGuard(
             selection.target(),
             selection.candidates(),
@@ -137,15 +139,6 @@ final class BattleTurn {
         final boolean dischargeMarked = self.scalingSkills().has(ActiveEnum.ACCUMULATION)
             && accumulationChargesBefore == 3
             && primaryAttackType.filter(type -> savedAttack.getOrDefault(type, 0) > 0).isPresent();
-        final Map<AttackType, Integer> dischargeBasis = dischargeMarked
-            ? Map.of(primaryAttackType.orElseThrow(), savedAttack.get(primaryAttackType.orElseThrow()))
-            : Map.of();
-        final int dischargeCoefficientNumerator = dischargeMarked
-            ? multiplier(self, ActiveEnum.ACCUMULATION)
-            : 0;
-        final int dischargeCoefficientDenominator = dischargeMarked
-            ? accumulationDenominator(self)
-            : 1;
 
         final boolean critical = self.criticalSucceeds(context.random());
         final var rolledAttack = critical ? self.applyCriticalMultiplier(savedAttack) : savedAttack;
@@ -188,7 +181,6 @@ final class BattleTurn {
         );
 
         updateAccumulation(self, savedAttack, primaryAttackType.orElse(null), dischargeMarked, log, round);
-        final int accumulationChargesAfter = self.scalingSkills().accumulationCharges();
         updateAttemptThreat(
             self,
             finalTarget,
@@ -201,33 +193,44 @@ final class BattleTurn {
         if (hitAndRunUsed && self.isAlive()) {
             moveBackward(self, self, ActiveEnum.HIT_AND_RUN, context, log, round);
         }
-        final int lineAfterRetreat = self.currentPosition();
-        log.addTrace(new BattleTraceEvent.NormalAttackAttempt(
-            turnId,
-            attemptId,
-            self.id(),
-            ownTurn,
-            selection.target().id(),
-            finalTarget.id(),
-            access,
-            selection.ordinaryRange(),
-            distance,
-            savedAttack,
-            critical,
-            dodged,
-            attemptOutcome.normalDamage(),
-            !finalTarget.isAlive(),
-            dischargeMarked,
-            dischargeBasis,
-            dischargeCoefficientNumerator,
-            dischargeCoefficientDenominator,
-            attemptOutcome.dischargeDamage(),
-            accumulationChargesBefore,
-            accumulationChargesAfter,
-            lineBeforeRetreat,
-            lineAfterRetreat,
-            round
-        ));
+        if (log.traceEnabled()) {
+            final Map<AttackType, Integer> dischargeBasis = dischargeMarked
+                ? Map.of(primaryAttackType.orElseThrow(), savedAttack.get(primaryAttackType.orElseThrow()))
+                : Map.of();
+            final int dischargeCoefficientNumerator = dischargeMarked
+                ? multiplier(self, ActiveEnum.ACCUMULATION)
+                : 0;
+            final int dischargeCoefficientDenominator = dischargeMarked
+                ? accumulationDenominator(self)
+                : 1;
+
+            log.addTrace(new BattleTraceEvent.NormalAttackAttempt(
+                turnId,
+                attemptId,
+                self.id(),
+                ownTurn,
+                selection.target().id(),
+                finalTarget.id(),
+                access,
+                selection.ordinaryRange(),
+                distance,
+                savedAttack,
+                critical,
+                dodged,
+                attemptOutcome.normalDamage(),
+                !finalTarget.isAlive(),
+                dischargeMarked,
+                dischargeBasis,
+                dischargeCoefficientNumerator,
+                dischargeCoefficientDenominator,
+                attemptOutcome.dischargeDamage(),
+                accumulationChargesBefore,
+                self.scalingSkills().accumulationCharges(),
+                lineBeforeRetreat,
+                self.currentPosition(),
+                round
+            ));
+        }
         if (self.isAlive()) {
             applySelfHeal(self, context, log, round);
             log.addAll(self.applyFixedTurnEndSkill(ActiveEnum.SELF_HEAL, context, round));
@@ -1177,16 +1180,18 @@ final class BattleTurn {
         boolean actionPerformed,
         int round
     ) {
-        log.addTrace(new BattleTraceEvent.TurnFinished(
-            turnId,
-            self.id(),
-            ownTurn,
-            startLineIndex,
-            self.currentPosition(),
-            actionPerformed,
-            self.isAlive(),
-            round
-        ));
+        if (log.traceEnabled()) {
+            log.addTrace(new BattleTraceEvent.TurnFinished(
+                turnId,
+                self.id(),
+                ownTurn,
+                startLineIndex,
+                self.currentPosition(),
+                actionPerformed,
+                self.isAlive(),
+                round
+            ));
+        }
     }
 
     private static void finishTurn(

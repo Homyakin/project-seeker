@@ -3,11 +3,14 @@ package ru.homyakin.seeker.game.item.catalog;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Function;
+import ru.homyakin.seeker.game.item.models.Item;
 import ru.homyakin.seeker.game.item.models.ItemObject;
+import ru.homyakin.seeker.game.item.models.ItemRarity;
 import ru.homyakin.seeker.game.item.models.Modifier;
 import ru.homyakin.seeker.game.item.modifier.ModifierCompatibility;
-import ru.homyakin.seeker.game.item.storm.ItemProgression;
+import ru.homyakin.seeker.game.item.storm.ItemEnhancementDelta;
 import ru.homyakin.seeker.game.personage.models.PersonageSlot;
 import ru.homyakin.seeker.locale.WordForm;
 
@@ -80,13 +83,13 @@ public final class EquipmentCatalogValidator {
 
     private static void validateProgression(ItemObject item) {
         for (int level = 0; level <= MAX_VALIDATION_LEVEL; level++) {
-            ItemProgression.state(item, level);
+            new Item(item, Optional.empty(), ItemRarity.COMMON, level).visibleCharacteristics();
             if (level == MAX_VALIDATION_LEVEL) {
                 continue;
             }
-            final var delta = ItemProgression.transition(item, level);
+            final var delta = ItemEnhancementDelta.next(item, level);
             if (item.health() > 0) {
-                require(delta.health() > 0, "Health must grow at every validated level: " + item.code());
+                require(delta.health().orElseThrow() > 0, "Health must grow at every validated level: " + item.code());
             }
             require(delta.attacks().stream().allMatch(attack -> attack.attack() > 0),
                 "Attack must grow at every validated level: " + item.code());

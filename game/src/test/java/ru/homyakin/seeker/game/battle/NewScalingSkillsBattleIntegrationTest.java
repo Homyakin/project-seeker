@@ -31,7 +31,7 @@ class NewScalingSkillsBattleIntegrationTest {
             List.of(originalTarget, guard),
             NewScalingSkillsBattleIntegrationTest::centeredRoll
         );
-        final var log = new BattleActionLog();
+        final var log = new BattleActionLog(true);
 
         for (int round = 1; round <= 7; round++) {
             attacker.move(context, log, round);
@@ -138,7 +138,7 @@ class NewScalingSkillsBattleIntegrationTest {
             List.of(farTarget, frontTarget),
             NewScalingSkillsBattleIntegrationTest::centeredRoll
         );
-        final var log = new BattleActionLog();
+        final var log = new BattleActionLog(true);
 
         for (int round = 1; round <= 7; round++) {
             attacker.move(context, log, round);
@@ -195,7 +195,7 @@ class NewScalingSkillsBattleIntegrationTest {
             List.of(closeTarget),
             NewScalingSkillsBattleIntegrationTest::centeredRoll
         );
-        final var log = new BattleActionLog();
+        final var log = new BattleActionLog(true);
 
         attacker.move(context, log, 1);
 
@@ -229,7 +229,7 @@ class NewScalingSkillsBattleIntegrationTest {
             List.of(target),
             NewScalingSkillsBattleIntegrationTest::centeredRoll
         );
-        final var log = new BattleActionLog();
+        final var log = new BattleActionLog(true);
 
         for (int round = 1; round <= 4; round++) {
             attacker.move(context, log, round);
@@ -296,7 +296,7 @@ class NewScalingSkillsBattleIntegrationTest {
             return centeredRoll(sequence, minimum, maximum);
         };
         final var context = new BattleContext(List.of(attacker), List.of(target), fourthAttemptDodge);
-        final var log = new BattleActionLog();
+        final var log = new BattleActionLog(true);
 
         for (int round = 1; round <= 4; round++) {
             attacker.move(context, log, round);

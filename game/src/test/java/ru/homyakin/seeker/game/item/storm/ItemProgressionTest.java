@@ -20,7 +20,7 @@ import ru.homyakin.seeker.game.personage.models.PersonageSlot;
 class ItemProgressionTest {
 
     @Test
-    void valueAtLevelCoversZeroLegacyAndNewCatalogBoundaries() {
+    void valueAtLevelCoversZeroAndGrowthRoundingBoundaries() {
         Assertions.assertAll(
             () -> Assertions.assertEquals(0, ItemProgression.valueAtLevel(0, 0)),
             () -> Assertions.assertEquals(0, ItemProgression.valueAtLevel(0, Integer.MAX_VALUE)),
@@ -30,8 +30,10 @@ class ItemProgressionTest {
             () -> Assertions.assertEquals(60, ItemProgression.valueAtLevel(60, 0)),
             () -> Assertions.assertEquals(119, ItemProgression.valueAtLevel(60, 59)),
             () -> Assertions.assertEquals(120, ItemProgression.valueAtLevel(60, 60)),
-            () -> Assertions.assertEquals(0, ItemProgression.transitionIncrease(59, 30)),
-            () -> Assertions.assertEquals(1, ItemProgression.transitionIncrease(60, 30))
+            () -> Assertions.assertEquals(Optional.of(0), ItemEnhancementDelta.next(
+                object(List.of(), Optional.empty(), 59), 30).health()),
+            () -> Assertions.assertEquals(Optional.of(1), ItemEnhancementDelta.next(
+                object(List.of(), Optional.empty(), 60), 30).health())
         );
     }
 
@@ -60,7 +62,7 @@ class ItemProgressionTest {
     }
 
     @Test
-    void stateGrowsEveryAttackPartIndependentlyAndPreservesKeys() {
+    void itemGrowsEveryAttackPartIndependentlyAndPreservesKeys() {
         final var object = object(
             List.of(
                 new ItemAttack(AttackType.SLASH, 1, 1, 60),
@@ -70,24 +72,24 @@ class ItemProgressionTest {
             90
         );
 
-        final var state = ItemProgression.state(object, 1);
+        final var enhanced = item(object, 1);
 
-        Assertions.assertEquals(92, state.health());
+        Assertions.assertEquals(92, enhanced.health());
         Assertions.assertEquals(
             List.of(
                 new ItemAttack(AttackType.SLASH, 1, 1, 61),
                 new ItemAttack(AttackType.MAGICAL, 2, 3, 92)
             ),
-            state.attacks()
+            enhanced.itemAttacks()
         );
         Assertions.assertEquals(
             Optional.of(new ItemDefense(DefenseType.ARCANE, 153)),
-            state.defense()
+            enhanced.itemDefense()
         );
     }
 
     @Test
-    void transitionIsTheDifferenceOfAdjacentStatesAndCanBeReversedExactly() {
+    void enhancementDeltaIsTheDifferenceOfAdjacentItemsAndCanBeReversedExactly() {
         final var object = object(
             List.of(
                 new ItemAttack(AttackType.PIERCE, 1, 2, 70),
@@ -96,45 +98,46 @@ class ItemProgressionTest {
             Optional.of(new ItemDefense(DefenseType.PLATE, 130)),
             170
         );
-        final var current = ItemProgression.state(object, 7);
-        final var next = ItemProgression.state(object, 8);
-        final var delta = ItemProgression.transition(object, 7);
+        final var current = item(object, 7);
+        final var next = item(object, 8);
+        final var delta = ItemEnhancementDelta.next(object, 7);
 
-        Assertions.assertEquals(next.health(), current.health() + delta.health());
-        Assertions.assertEquals(current.health(), next.health() - delta.health());
-        for (int i = 0; i < current.attacks().size(); i++) {
+        Assertions.assertEquals(next.health(), current.health() + delta.health().orElseThrow());
+        Assertions.assertEquals(current.health(), next.health() - delta.health().orElseThrow());
+        for (int i = 0; i < current.itemAttacks().size(); i++) {
             Assertions.assertEquals(
-                next.attacks().get(i).attack(),
-                current.attacks().get(i).attack() + delta.attacks().get(i).attack()
+                next.itemAttacks().get(i).attack(),
+                current.itemAttacks().get(i).attack() + delta.attacks().get(i).attack()
             );
             Assertions.assertEquals(
-                current.attacks().get(i).attack(),
-                next.attacks().get(i).attack() - delta.attacks().get(i).attack()
+                current.itemAttacks().get(i).attack(),
+                next.itemAttacks().get(i).attack() - delta.attacks().get(i).attack()
             );
         }
         Assertions.assertEquals(
-            next.defense().orElseThrow().defense(),
-            current.defense().orElseThrow().defense() + delta.defense().orElseThrow().defense()
+            next.itemDefense().orElseThrow().defense(),
+            current.itemDefense().orElseThrow().defense() + delta.defense().orElseThrow().defense()
         );
         Assertions.assertEquals(
-            current.defense().orElseThrow().defense(),
-            next.defense().orElseThrow().defense() - delta.defense().orElseThrow().defense()
+            current.itemDefense().orElseThrow().defense(),
+            next.itemDefense().orElseThrow().defense() - delta.defense().orElseThrow().defense()
         );
     }
 
     @Test
-    void transitionIncreasesTelescopeToTheDirectState() {
+    void enhancementIncreasesTelescopeToTheDirectItem() {
         final var base = 73;
         final var startLevel = 11;
         final var endLevel = 84;
+        final var object = object(List.of(), Optional.empty(), base);
         var transitionSum = 0;
         for (int level = startLevel; level < endLevel; level++) {
-            transitionSum += ItemProgression.transitionIncrease(base, level);
+            transitionSum += ItemEnhancementDelta.next(object, level).health().orElseThrow();
         }
 
         Assertions.assertEquals(
-            ItemProgression.valueAtLevel(base, endLevel),
-            ItemProgression.valueAtLevel(base, startLevel) + transitionSum
+            item(object, endLevel).health(),
+            item(object, startLevel).health() + transitionSum
         );
     }
 
@@ -178,49 +181,19 @@ class ItemProgressionTest {
     }
 
     @Test
-    void invalidInputsAndOverflowFailExplicitly() {
-        final var noGrowthChannels = object(List.of(), Optional.empty(), 0);
-        final var duplicateAttackParts = object(
-            List.of(
-                new ItemAttack(AttackType.SLASH, 1, 2, 60),
-                new ItemAttack(AttackType.SLASH, 1, 2, 90)
-            ),
-            Optional.empty(),
-            0
-        );
-        final var zeroDefense = object(
-            List.of(),
-            Optional.of(new ItemDefense(DefenseType.CLOTH, 0)),
-            60
-        );
-
+    void invalidValuesAndUnrepresentableResultsFailExplicitly() {
         Assertions.assertAll(
             () -> Assertions.assertThrows(IllegalArgumentException.class,
                 () -> ItemProgression.valueAtLevel(-1, 0)),
             () -> Assertions.assertThrows(IllegalArgumentException.class,
                 () -> ItemProgression.valueAtLevel(1, -1)),
-            () -> Assertions.assertThrows(IllegalArgumentException.class,
-                () -> ItemProgression.state(null, 0)),
-            () -> Assertions.assertThrows(IllegalArgumentException.class,
-                () -> ItemProgression.state(noGrowthChannels, 0)),
-            () -> Assertions.assertThrows(IllegalArgumentException.class,
-                () -> ItemProgression.state(duplicateAttackParts, 0)),
-            () -> Assertions.assertThrows(IllegalArgumentException.class,
-                () -> ItemProgression.state(zeroDefense, 0)),
             () -> Assertions.assertThrows(ArithmeticException.class,
-                () -> ItemProgression.valueAtLevel(Integer.MAX_VALUE, 1)),
-            () -> Assertions.assertThrows(ArithmeticException.class,
-                () -> ItemProgression.transitionIncrease(1, Integer.MAX_VALUE))
+                () -> ItemProgression.valueAtLevel(Integer.MAX_VALUE, 1))
         );
     }
 
-    @Test
-    void maxSupportedLevelStopsBeforeOverflow() {
-        final var object = object(List.of(), Optional.empty(), Integer.MAX_VALUE);
-
-        Assertions.assertEquals(0, ItemProgression.maxSupportedLevel(object));
-        Assertions.assertEquals(Integer.MAX_VALUE, ItemProgression.state(object, 0).health());
-        Assertions.assertThrows(ArithmeticException.class, () -> ItemProgression.state(object, 1));
+    private static Item item(ItemObject object, int level) {
+        return new Item(object, Optional.empty(), ItemRarity.COMMON, level);
     }
 
     private static ItemObject object(

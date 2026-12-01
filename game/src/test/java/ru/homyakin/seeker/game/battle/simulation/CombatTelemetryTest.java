@@ -107,64 +107,6 @@ class CombatTelemetryTest {
     }
 
     @Test
-    void legacyEventsRecoverTargetSelectionsAndThreatInTheOriginalOrder() {
-        final var events = List.<BattleEvent>of(
-            new BattleEvent.DamageReceived(
-                SECOND,
-                FIRST,
-                new DamageRoll(Map.of(AttackType.SLASH, 20), false),
-                10,
-                90,
-                1
-            ),
-            new BattleEvent.SkillDamage(
-                FIRST,
-                SECOND,
-                ActiveEnum.COUNTER_ATTACK,
-                AttackType.BLUNT,
-                10,
-                90,
-                1
-            ),
-            new BattleEvent.PersonageHealed(FIRST, ActiveEnum.SELF_HEAL, 1, 91, 1),
-            new BattleEvent.AttackDodged(SECOND, FIRST, 2),
-            new BattleEvent.SkillDamage(
-                FIRST,
-                SECOND,
-                ActiveEnum.PRECISE_STRIKE,
-                AttackType.BLUNT,
-                90,
-                0,
-                2
-            ),
-            new BattleEvent.PersonageDefeated(FIRST, SECOND, 2),
-            new BattleEvent.DamageReceived(
-                FIRST,
-                SECOND,
-                new DamageRoll(Map.of(AttackType.BLUNT, 20), false),
-                10,
-                80,
-                3
-            )
-        );
-
-        final var result = CombatSimulator.summarizeEvents(initState(), events);
-
-        Assertions.assertAll(
-            () -> Assertions.assertEquals(1, result.firstTeam().targetSelections()),
-            () -> Assertions.assertEquals(5, result.firstTeam().threatGained()),
-            () -> Assertions.assertEquals(5, result.firstTeam().normalHitThreatDelta()),
-            () -> Assertions.assertEquals(5, result.firstTeam().threatLost()),
-            () -> Assertions.assertEquals(-5, result.firstTeam().damageTakenThreatDelta()),
-            () -> Assertions.assertEquals(2, result.secondTeam().targetSelections()),
-            () -> Assertions.assertEquals(55, result.secondTeam().threatGained()),
-            () -> Assertions.assertEquals(5, result.secondTeam().normalHitThreatDelta()),
-            () -> Assertions.assertEquals(50, result.secondTeam().killThreatDelta()),
-            () -> Assertions.assertEquals(0, result.secondTeam().threatLost())
-        );
-    }
-
-    @Test
     void markdownKeepsOriginalSummaryAndAddsCausalMetrics() {
         final var evaluated = new CombatSimulationReport.TeamMetrics(
             1,

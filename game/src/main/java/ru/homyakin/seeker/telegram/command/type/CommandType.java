@@ -13,7 +13,6 @@ public enum CommandType {
     CHANGE_LANGUAGE("/language", CheckType.EQUALS),
     SELECT_LANGUAGE("selectLanguage", CheckType.EQUALS),
     START("/start", CheckType.STARTS_WITH),
-    JOIN_EVENT("joinEvent", CheckType.EQUALS),
     JOIN_RAID("joinRaid", CheckType.EQUALS),
     GET_PROFILE("/me", CheckType.EQUALS),
     SHOW_HELP("/help", CheckType.EQUALS),

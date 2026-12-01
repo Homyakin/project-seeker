@@ -81,7 +81,6 @@ class ItemCatalogPostgresIntegrationTest {
         for (final var object : expected.itemObjects()) {
             final int id = jdbc.queryForObject("SELECT id FROM item_object WHERE code = ?", Integer.class, object.code());
             Assertions.assertEquals(object, objects.getById(id).orElseThrow().object());
-            Assertions.assertEquals(object, objects.getByIdForShare(id).orElseThrow().object());
         }
         for (final var modifier : expected.modifiers()) {
             final int id = jdbc.queryForObject("SELECT id FROM item_modifier WHERE code = ?", Integer.class, modifier.code());
@@ -188,7 +187,7 @@ class ItemCatalogPostgresIntegrationTest {
             jdbc.queryForObject("SELECT count(*) FROM item_modifier", Integer.class));
         final int objectId = jdbc.queryForObject("SELECT id FROM item_object WHERE code = ?", Integer.class, additionalItem.code());
         final int modifierId = jdbc.queryForObject("SELECT id FROM item_modifier WHERE code = ?", Integer.class, additionalModifier.code());
-        Assertions.assertEquals(additionalItem, objects.getByIdForShare(objectId).orElseThrow().object());
+        Assertions.assertEquals(additionalItem, objects.getById(objectId).orElseThrow().object());
         Assertions.assertTrue(objects.listBySlot(PersonageSlot.BODY).stream().anyMatch(value -> value.id() == objectId));
         Assertions.assertEquals(additionalModifier, modifiers.getById(modifierId).orElseThrow().modifier());
     }

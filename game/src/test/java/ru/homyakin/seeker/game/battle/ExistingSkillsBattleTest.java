@@ -220,7 +220,7 @@ class ExistingSkillsBattleTest {
             List.of(farTarget, deadFrontAnchor),
             SUCCESSFUL_RANDOM
         );
-        final var log = new BattleActionLog();
+        final var log = new BattleActionLog(true);
 
         attacker.move(context, log, 1);
 

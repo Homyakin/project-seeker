@@ -8,7 +8,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import ru.homyakin.seeker.game.group.entity.personage.GroupPersonageStorage;
 import ru.homyakin.seeker.game.item.database.ItemDao;
 import ru.homyakin.seeker.game.item.database.ItemObjectDao;
@@ -68,7 +67,6 @@ public class ItemService {
         return itemDao.getById(id);
     }
 
-    @Transactional
     public Either<GenerateItemError, PersonageItem> generateItemForPersonage(
         Personage personage,
         GenerateItemParams params
@@ -82,14 +80,11 @@ public class ItemService {
         return generateItemForPersonage(personage, params.rarity(), catalogModifier, catalogItemObject);
     }
 
-    @Transactional
     public Either<GenerateItemError, PersonageItem> generateItemForPersonage(
         Personage personage,
         CatalogItemObject object
     ) {
-        final var availableObject = itemObjectDao.getByIdForShare(object.id())
-            .orElseThrow(() -> new IllegalArgumentException("Item object is missing from the catalog"));
-        return generateItemForPersonage(personage, ItemRarity.COMMON, Optional.empty(), availableObject);
+        return generateItemForPersonage(personage, ItemRarity.COMMON, Optional.empty(), object);
     }
 
     private Either<GenerateItemError, PersonageItem> generateItemForPersonage(
@@ -211,10 +206,6 @@ public class ItemService {
             .filter(item -> item.personageId().map(it -> it.equals(personageId)).orElse(false));
     }
 
-    public Optional<PersonageItem> getPersonageItemForUpdate(PersonageId personageId, long itemId) {
-        return itemDao.getOwnedByIdForUpdate(itemId, personageId);
-    }
-
     public Optional<PersonageItem> removeItem(PersonageId personageId, long itemId) {
         return getPersonageItem(personageId, itemId)
             .map(_ -> {
@@ -274,18 +265,15 @@ public class ItemService {
         return Either.right(getById(item.id()).orElseThrow());
     }
 
-    public PersonageItem applyStormEnhance(PersonageItem item, int nextLevel) {
-        if (nextLevel < 0) {
-            throw new IllegalArgumentException("Enhance level must be non-negative: " + nextLevel);
-        }
-        final var personageId = item.personageId()
-            .orElseThrow(() -> new IllegalArgumentException("Storm enhanced item must have an owner"));
-        itemDao.applyStormEnhance(
-            item.id(),
-            personageId,
-            nextLevel
-        );
-        return getPersonageItem(personageId, item.id()).orElseThrow();
+    public PersonageItem stormEnhance(PersonageItem item) {
+        itemDao.updateEnhanceLevel(item.id(), item.enhanceLevel() + 1);
+        return getById(item.id()).orElseThrow();
+    }
+
+    public PersonageItem stormEnhanceRollback(PersonageItem item) {
+        final var nextLevel = Math.max(0, item.enhanceLevel() - 1);
+        itemDao.updateEnhanceLevel(item.id(), nextLevel);
+        return getById(item.id()).orElseThrow();
     }
 
     private PersonageSlot primarySlot(ItemObject object) {

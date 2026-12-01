@@ -1,14 +1,9 @@
 package ru.homyakin.seeker.game.event.anomaly;
 
-import java.sql.Connection;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 import javax.sql.DataSource;
 import liquibase.Contexts;
 import liquibase.LabelExpression;
@@ -81,20 +76,6 @@ class AnomalyMergeCompletionPostgresIntegrationTest {
 
     @ParameterizedTest
     @EnumSource(value = EventStatus.class, names = "LAUNCHED", mode = EnumSource.Mode.EXCLUDE)
-    void rejectsAHostWhoseCompletionWasCommittedAfterCandidateSelection(EventStatus finalStatus) {
-        final var pair = pair();
-        jdbc.update("UPDATE launched_event SET status_id = ? WHERE id = ?", finalStatus.id(), pair.host().launchedEventId());
-        final var before = snapshot(pair);
-
-        try (final var context = runtime()) {
-            Assertions.assertFalse(dao(context).tryMergeSearchingInto(pair.accepted(), pair.guest().launchedEventId()));
-        }
-
-        Assertions.assertEquals(before, snapshot(pair), "A stale candidate must not mutate either expedition");
-    }
-
-    @ParameterizedTest
-    @EnumSource(value = EventStatus.class, names = "LAUNCHED", mode = EnumSource.Mode.EXCLUDE)
     void rejectsACompletedGuestWithoutChangingTheHost(EventStatus finalStatus) {
         final var pair = pair();
         jdbc.update("UPDATE launched_event SET status_id = ? WHERE id = ?", finalStatus.id(), pair.guest().launchedEventId());
@@ -105,100 +86,6 @@ class AnomalyMergeCompletionPostgresIntegrationTest {
         }
 
         Assertions.assertEquals(before, snapshot(pair));
-    }
-
-    @Test
-    void waitsForHostCompletionBeforeTouchingEitherAnomaly() throws Exception {
-        final var pair = pair();
-        final var started = new CountDownLatch(1);
-        try (final var completion = source.getConnection();
-             final var context = runtime();
-             final var executor = Executors.newSingleThreadExecutor()) {
-            completion.setAutoCommit(false);
-            lock(completion, pair.host().launchedEventId());
-            final var match = executor.submit(() -> {
-                started.countDown();
-                return dao(context).tryMergeSearchingInto(pair.accepted(), pair.guest().launchedEventId());
-            });
-            try {
-                Assertions.assertTrue(started.await(5, TimeUnit.SECONDS));
-                Assertions.assertThrows(TimeoutException.class, () -> match.get(300, TimeUnit.MILLISECONDS),
-                    "The matcher must acquire the host parent lock before changing its anomaly");
-                assertAnomalyIsNotLockedByMatcher(completion, pair.host().launchedEventId());
-            } finally {
-                setStatus(completion, pair.host().launchedEventId(), EventStatus.SUCCESS);
-                completion.commit();
-            }
-            Assertions.assertFalse(match.get(5, TimeUnit.SECONDS));
-        }
-        assertSearching(pair.host());
-        assertSearching(pair.guest());
-        Assertions.assertEquals(EventStatus.LAUNCHED.id(), status(pair.guest()));
-        assertSeparateParticipants(pair);
-    }
-
-    @Test
-    void waitsForGuestCompletionAndRechecksItsCommittedStatus() throws Exception {
-        final var pair = pair();
-        final var started = new CountDownLatch(1);
-        try (final var completion = source.getConnection();
-             final var context = runtime();
-             final var executor = Executors.newSingleThreadExecutor()) {
-            completion.setAutoCommit(false);
-            lock(completion, pair.guest().launchedEventId());
-            final var match = executor.submit(() -> {
-                started.countDown();
-                return dao(context).tryMergeSearchingInto(pair.accepted(), pair.guest().launchedEventId());
-            });
-            try {
-                Assertions.assertTrue(started.await(5, TimeUnit.SECONDS));
-                Assertions.assertThrows(TimeoutException.class, () -> match.get(300, TimeUnit.MILLISECONDS));
-                assertAnomalyIsNotLockedByMatcher(completion, pair.host().launchedEventId());
-            } finally {
-                setStatus(completion, pair.guest().launchedEventId(), EventStatus.FAILED);
-                completion.commit();
-            }
-            Assertions.assertFalse(match.get(5, TimeUnit.SECONDS));
-        }
-        assertSearching(pair.host());
-        assertSearching(pair.guest());
-        Assertions.assertEquals(EventStatus.LAUNCHED.id(), status(pair.host()));
-        assertSeparateParticipants(pair);
-    }
-
-    @Test
-    void competingOppositeMatchesUseOneParentLockOrderWithoutDeadlock() throws Exception {
-        final var pair = pair();
-        final var reverse = pair.guest().matchWith(
-            pair.host().groupId(), pair.host().ownerPersonageId(), pair.host().launchedEventId()
-        );
-        final var ready = new CountDownLatch(2);
-        final var start = new CountDownLatch(1);
-        try (final var first = runtime();
-             final var second = runtime();
-             final var executor = Executors.newFixedThreadPool(2)) {
-            final var forward = executor.submit(() -> {
-                ready.countDown();
-                Assertions.assertTrue(start.await(5, TimeUnit.SECONDS));
-                return dao(first).tryMergeSearchingInto(pair.accepted(), pair.guest().launchedEventId());
-            });
-            final var backward = executor.submit(() -> {
-                ready.countDown();
-                Assertions.assertTrue(start.await(5, TimeUnit.SECONDS));
-                return dao(second).tryMergeSearchingInto(reverse, pair.host().launchedEventId());
-            });
-            Assertions.assertTrue(ready.await(5, TimeUnit.SECONDS));
-            start.countDown();
-            final var firstWon = forward.get(10, TimeUnit.SECONDS);
-            final var secondWon = backward.get(10, TimeUnit.SECONDS);
-            Assertions.assertNotEquals(firstWon, secondWon, "Exactly one merge can reserve a pair");
-        }
-        Assertions.assertEquals(1, List.of(status(pair.host()), status(pair.guest())).stream()
-            .filter(value -> value == EventStatus.CANCELED.id()).count());
-        Assertions.assertEquals(1, jdbc.queryForObject("""
-            SELECT count(DISTINCT launched_event_id) FROM personage_to_event
-            WHERE personage_id IN (?, ?)
-            """, Integer.class, pair.host().ownerPersonageId().value(), pair.guest().ownerPersonageId().value()));
     }
 
     @Test
@@ -263,54 +150,8 @@ class AnomalyMergeCompletionPostgresIntegrationTest {
         );
     }
 
-    private void assertSearching(Anomaly.Dangerous.Searching searching) {
-        Assertions.assertEquals(searching, new AnomalyPostgresDao(source, new JsonUtils())
-            .findByLaunchedEventId(searching.launchedEventId()).orElseThrow());
-    }
-
     private int status(Anomaly.Dangerous.Searching searching) {
         return jdbc.queryForObject("SELECT status_id FROM launched_event WHERE id = ?", Integer.class, searching.launchedEventId());
-    }
-
-    private void assertSeparateParticipants(Pair pair) {
-        for (final var expedition : List.of(pair.host(), pair.guest())) {
-            Assertions.assertEquals(expedition.launchedEventId(), jdbc.queryForObject(
-                "SELECT launched_event_id FROM personage_to_event WHERE personage_id = ?",
-                Long.class, expedition.ownerPersonageId().value()
-            ));
-        }
-    }
-
-    private static void lock(Connection connection, long eventId) throws Exception {
-        try (final var statement = connection.prepareStatement("SELECT id FROM launched_event WHERE id = ? FOR UPDATE")) {
-            statement.setLong(1, eventId);
-            try (final var result = statement.executeQuery()) {
-                Assertions.assertTrue(result.next());
-            }
-        }
-    }
-
-    private static void setStatus(Connection connection, long eventId, EventStatus status) throws Exception {
-        try (final var statement = connection.prepareStatement("UPDATE launched_event SET status_id = ? WHERE id = ?")) {
-            statement.setInt(1, status.id());
-            statement.setLong(2, eventId);
-            Assertions.assertEquals(1, statement.executeUpdate());
-        }
-    }
-
-    private static void assertAnomalyIsNotLockedByMatcher(Connection connection, long eventId) throws Exception {
-        final var savepoint = connection.setSavepoint();
-        try (final var statement = connection.prepareStatement(
-            "SELECT launched_event_id FROM anomaly WHERE launched_event_id = ? FOR UPDATE NOWAIT"
-        )) {
-            statement.setLong(1, eventId);
-            try (final var result = statement.executeQuery()) {
-                Assertions.assertTrue(result.next());
-            }
-        } finally {
-            connection.rollback(savepoint);
-            connection.releaseSavepoint(savepoint);
-        }
     }
 
     private AnnotationConfigApplicationContext runtime() {

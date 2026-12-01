@@ -97,7 +97,6 @@ public class ItemModifierDao {
         WHERE :slot_id = ANY(personage_slot_ids)
           AND type_id IN (:type_ids)
         ORDER BY random() LIMIT 1
-        FOR SHARE
         """;
 
     private static final String GET_BY_ID_SQL = """

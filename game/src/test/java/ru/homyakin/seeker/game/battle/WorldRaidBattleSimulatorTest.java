@@ -34,12 +34,12 @@ import java.util.stream.IntStream;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
- * Single-iteration world raid battle against {@code game-data/prod/world_raids_v4.toml}.
+ * Single-iteration world raid battle against {@code game-data/prod/world_raids.toml}.
  * Uses random catalog loadouts (same rules as {@link RaidWinrateTest}) and writes JSON battle logs like {@link BattleSimulator}.
  */
 @Disabled
 class WorldRaidBattleSimulatorTest {
-    private static final String WORLD_RAIDS_TOML_PATH = "game-data/prod/world_raids_v4.toml";
+    private static final String WORLD_RAIDS_TOML_PATH = "game-data/prod/world_raids.toml";
     private static final String ITEM_OBJECTS_TOML_PATH = "game-data/catalog/item_objects.toml";
     private static final int GROUP_SIZE = 180;
 

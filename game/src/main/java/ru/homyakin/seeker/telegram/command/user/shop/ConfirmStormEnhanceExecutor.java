@@ -38,8 +38,6 @@ public class ConfirmStormEnhanceExecutor extends CommandExecutor<ConfirmStormEnh
                     case StormEnhanceError.NoSuchItem _ -> ShopLocalization.noItemAtPersonage(user.language());
                     case StormEnhanceError.NotEnoughStormShards notEnough ->
                         ShopLocalization.notEnoughStormShards(user.language(), notEnough.required());
-                    case StormEnhanceError.TechnicalLimitReached _ ->
-                        ShopLocalization.stormEnhanceTechnicalLimit(user.language());
                 },
                 result -> switch (result.outcome()) {
                     case StormEnhanceOutcome.SUCCESS ->

@@ -9,9 +9,21 @@ import java.util.List;
 
 public final class BattleActionLog {
     private final List<BattleEvent> events = new ArrayList<>();
-    private final List<BattleTraceEvent> traceEvents = new ArrayList<>();
+    private final List<BattleTraceEvent> traceEvents;
     private long nextTurnId = 1;
     private long nextAttemptId = 1;
+
+    public BattleActionLog() {
+        this(false);
+    }
+
+    BattleActionLog(boolean traceEnabled) {
+        traceEvents = traceEnabled ? new ArrayList<>() : null;
+    }
+
+    boolean traceEnabled() {
+        return traceEvents != null;
+    }
 
     void add(BattleEvent event) {
         events.add(event);
@@ -44,6 +56,6 @@ public final class BattleActionLog {
 
     @JsonIgnore
     public List<BattleTraceEvent> traceEvents() {
-        return Collections.unmodifiableList(traceEvents);
+        return traceEnabled() ? Collections.unmodifiableList(traceEvents) : List.of();
     }
 }

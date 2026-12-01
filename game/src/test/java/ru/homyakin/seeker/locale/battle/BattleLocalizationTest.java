@@ -142,7 +142,7 @@ class BattleLocalizationTest {
             );
             case PENETRATION -> coefficientPercent(points, 12) + "% сохранённой атаки";
             case ACCUMULATION -> coefficientPercent(points, 28) + "% сохранённой атаки";
-            case TEMPO_BREAK -> "при L=100 — до " + ScalingSkillMath.roundHalfUpToInt(
+            case TEMPO_BREAK -> "При силе воздействия 100 — до " + ScalingSkillMath.roundHalfUpToInt(
                 NonNegativeRational.of(
                     ScalingSkillMath.multiplierNumerator(points) * 100L,
                     5

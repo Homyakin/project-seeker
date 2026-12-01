@@ -5,12 +5,10 @@ import java.util.List;
 import ru.homyakin.seeker.game.battle.BattleContext;
 import ru.homyakin.seeker.game.battle.BattleEvent;
 import ru.homyakin.seeker.game.battle.BattlePersonage;
-import ru.homyakin.seeker.game.battle.skill.AttackPowerSkill;
-import ru.homyakin.seeker.game.battle.skill.SkillPowerInputs;
 import ru.homyakin.seeker.game.battle.skill.SkillRank;
 import ru.homyakin.seeker.game.battle.skill.TurnSkill;
 
-public class Berserk implements TurnSkill.TurnStartSkill, AttackPowerSkill {
+public class Berserk implements TurnSkill.TurnStartSkill {
     private static final int PERCENT_HP = 30;
     private final SkillRank rank;
     private final int attack;
@@ -25,17 +23,6 @@ public class Berserk implements TurnSkill.TurnStartSkill, AttackPowerSkill {
             case FOURTH -> 25;
             case FIFTH -> 30;
         };
-    }
-
-    @Override
-    public double skillPowerRating(SkillPowerInputs inputs) {
-        final double totalFightTurns = inputs.maxHealth() / inputs.expectedDamagePerTurn();
-        final double turnsUntilActivation = inputs.maxHealth()
-            * (1.0 - PERCENT_HP / 100.0)
-            / inputs.expectedDamagePerTurn();
-        final double activeTurns = totalFightTurns - turnsUntilActivation;
-        final double extraDps = inputs.baseAttack() * (attack / 100.0);
-        return extraDps * activeTurns / totalFightTurns;
     }
 
     @Override

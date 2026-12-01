@@ -26,7 +26,7 @@ class PenetrationTargetLockBattleTest {
         final var farTarget = target(Position.BACK, LARGE_HEALTH, 3, 0);
         final var closeTarget = target(Position.FRONT, LARGE_HEALTH, 1, 0);
         final var context = context(attacker, List.of(farTarget, closeTarget));
-        final var log = new BattleActionLog();
+        final var log = new BattleActionLog(true);
 
         attacker.move(context, log, 1);
         Assertions.assertAll(
@@ -83,7 +83,7 @@ class PenetrationTargetLockBattleTest {
         final var farTarget = target(Position.BACK, LARGE_HEALTH, 3, 100);
         final var closeTarget = target(Position.FRONT, LARGE_HEALTH, 1, 0);
         final var context = context(attacker, List.of(farTarget, closeTarget));
-        final var log = new BattleActionLog();
+        final var log = new BattleActionLog(true);
 
         attacker.move(context, log, 1);
         attacker.move(context, log, 2);
@@ -137,7 +137,7 @@ class PenetrationTargetLockBattleTest {
         final var farTarget = target(Position.BACK, 650, 3, 0);
         final var closeTarget = target(Position.FRONT, LARGE_HEALTH, 1, 0);
         final var context = context(attacker, List.of(farTarget, closeTarget));
-        final var log = new BattleActionLog();
+        final var log = new BattleActionLog(true);
 
         attacker.move(context, log, 1);
         attacker.move(context, log, 2);
@@ -167,7 +167,7 @@ class PenetrationTargetLockBattleTest {
         final var farTarget = target(Position.BACK, LARGE_HEALTH, 3, 0);
         final var closeTarget = target(Position.FRONT, LARGE_HEALTH, 1, 0);
         final var context = context(attacker, List.of(farTarget, closeTarget));
-        final var log = new BattleActionLog();
+        final var log = new BattleActionLog(true);
 
         attacker.move(context, log, 1);
         context.enemyAliveTeam(attacker).remove(farTarget.id());

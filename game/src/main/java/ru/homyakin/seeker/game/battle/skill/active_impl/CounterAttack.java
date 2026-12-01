@@ -5,13 +5,11 @@ import java.util.List;
 import ru.homyakin.seeker.game.battle.BattleContext;
 import ru.homyakin.seeker.game.battle.BattleEvent;
 import ru.homyakin.seeker.game.battle.BattlePersonage;
-import ru.homyakin.seeker.game.battle.skill.AttackPowerSkill;
 import ru.homyakin.seeker.game.battle.skill.DamageDealSkill;
-import ru.homyakin.seeker.game.battle.skill.SkillPowerInputs;
 import ru.homyakin.seeker.game.battle.skill.SkillRank;
 import ru.homyakin.seeker.utils.RandomUtils;
 
-public class CounterAttack implements DamageDealSkill.OnDamageReceiveSkill, AttackPowerSkill {
+public class CounterAttack implements DamageDealSkill.OnDamageReceiveSkill {
     private static final int CHANCE = 50;
     private final SkillRank rank;
     private final int attack;
@@ -25,11 +23,6 @@ public class CounterAttack implements DamageDealSkill.OnDamageReceiveSkill, Atta
             case FOURTH -> 25;
             case FIFTH -> 30;
         };
-    }
-
-    @Override
-    public double skillPowerRating(SkillPowerInputs inputs) {
-        return attack * (CHANCE / 100.0) * (1.0 - inputs.dodgeChancePercent() / 100.0);
     }
 
     @Override

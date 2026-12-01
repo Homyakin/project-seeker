@@ -150,8 +150,11 @@ public class AnomalyMatchmaker {
             return Optional.empty();
         }
 
-        anomalyBattleService.fightAcceptedIfActive(hostEvent.id())
-            .ifPresent(notifyAnomalyBattleFinished::notify);
+        final var battleResult = anomalyBattleService.fight(
+            launchedEventService.getById(hostEvent.id()).orElse(hostEvent),
+            accepted
+        );
+        notifyAnomalyBattleFinished.notify(battleResult);
         logger.info(
             "Anomaly pool matched host {} (group {}) with guest {} (group {})",
             host.launchedEventId(),

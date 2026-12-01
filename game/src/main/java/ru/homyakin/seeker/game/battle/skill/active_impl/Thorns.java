@@ -7,12 +7,10 @@ import java.util.List;
 import ru.homyakin.seeker.game.battle.BattleContext;
 import ru.homyakin.seeker.game.battle.BattleEvent;
 import ru.homyakin.seeker.game.battle.BattlePersonage;
-import ru.homyakin.seeker.game.battle.skill.AttackPowerSkill;
 import ru.homyakin.seeker.game.battle.skill.DamageDealSkill;
-import ru.homyakin.seeker.game.battle.skill.SkillPowerInputs;
 import ru.homyakin.seeker.game.battle.skill.SkillRank;
 
-public class Thorns implements DamageDealSkill.OnDamageReceiveSkill, AttackPowerSkill {
+public class Thorns implements DamageDealSkill.OnDamageReceiveSkill {
     private final SkillRank rank;
     private final int attack;
 
@@ -25,11 +23,6 @@ public class Thorns implements DamageDealSkill.OnDamageReceiveSkill, AttackPower
             case FOURTH -> 12;
             case FIFTH -> 15;
         };
-    }
-
-    @Override
-    public double skillPowerRating(SkillPowerInputs inputs) {
-        return attack * (1.0 - inputs.dodgeChancePercent() / 100.0);
     }
 
     @Override

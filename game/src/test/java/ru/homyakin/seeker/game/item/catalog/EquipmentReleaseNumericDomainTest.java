@@ -19,9 +19,7 @@ import ru.homyakin.seeker.game.item.models.DefenseType;
 import ru.homyakin.seeker.game.item.models.Item;
 import ru.homyakin.seeker.game.item.models.ItemObject;
 import ru.homyakin.seeker.game.item.models.ItemRarity;
-import ru.homyakin.seeker.game.item.storm.ItemProgression;
 import ru.homyakin.seeker.game.item.storm.StormEnhanceConfig;
-import ru.homyakin.seeker.game.item.storm.StormEnhanceTechnicalLimit;
 import ru.homyakin.seeker.game.personage.models.PersonageSlot;
 
 /** Bounds only the selected equipment release, not arbitrary NPCs, effects or persisted out-of-range levels. */
@@ -38,13 +36,12 @@ class EquipmentReleaseNumericDomainTest {
         for (final var object : OBJECTS) {
             final var item = item(object, level);
             final var previous = item(object, Math.max(0, level - 1));
-            final var state = Assertions.assertDoesNotThrow(() -> ItemProgression.state(object, level), object.code());
             final var visible = Assertions.assertDoesNotThrow(item::visibleCharacteristics, object.code());
             Assertions.assertEquals(independentState(object.health(), level), item.health(), object.code());
-            Assertions.assertEquals(state.health(), visible.health(), object.code());
+            Assertions.assertEquals(item.health(), visible.health(), object.code());
             Assertions.assertTrue(item.health() >= previous.health(), object.code());
-            Assertions.assertEquals(state.attacks(), item.itemAttacks(), object.code());
-            Assertions.assertEquals(state.defense(), item.itemDefense(), object.code());
+            Assertions.assertEquals(object.attacks().size(), item.itemAttacks().size(), object.code());
+            Assertions.assertEquals(object.defense().isPresent(), item.itemDefense().isPresent(), object.code());
             for (int index = 0; index < object.attacks().size(); index++) {
                 final var part = item.itemAttacks().get(index);
                 final var before = previous.itemAttacks().get(index);
@@ -74,17 +71,11 @@ class EquipmentReleaseNumericDomainTest {
     }
 
     @Test
-    void actualPriceAndProgressionLimitsAllowState75AndRejectTheNextAttemptForEveryObject() {
+    void equipmentStatesAndPricesRemainReadableThroughReviewedLevels() {
         final var config = new StormEnhanceConfig();
-        final var technicalLimit = new StormEnhanceTechnicalLimit(config);
-        Assertions.assertEquals(MAX_LEVEL, config.maxPriceSupportedStateLevel());
         for (final var object : OBJECTS) {
-            Assertions.assertEquals(MAX_LEVEL, technicalLimit.maxStateLevel(object), object.code());
-            Assertions.assertDoesNotThrow(() -> ItemProgression.state(object, MAX_LEVEL), object.code());
+            Assertions.assertDoesNotThrow(() -> item(object, MAX_LEVEL).visibleCharacteristics(), object.code());
             Assertions.assertDoesNotThrow(() -> config.costForLevel(MAX_LEVEL - 1, object.slots()), object.code());
-            Assertions.assertThrows(
-                ArithmeticException.class, () -> config.costForLevel(MAX_LEVEL, object.slots()), object.code()
-            );
         }
     }
 

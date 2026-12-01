@@ -74,7 +74,6 @@ public class ShopService {
 
     @Transactional
     public Either<BuyItemError, PersonageItem> buyItem(PersonageId personageId, ShopItemType type) {
-        personageService.lockForItemChange(personageId);
         final var personage = personageService.getByIdForce(personageId);
         final var price = config.buyingPriceByType(type);
         if (personage.money().lessThan(price)) {
@@ -97,11 +96,10 @@ public class ShopService {
 
     @Transactional
     public Either<BuyItemError, PersonageItem> buyItemWithObject(PersonageId personageId, int objectId) {
-        final var catalogObject = itemObjectDao.getByIdForShare(objectId);
+        final var catalogObject = itemObjectDao.getById(objectId);
         if (catalogObject.isEmpty()) {
             return Either.left(BuyItemError.InvalidItemObject.INSTANCE);
         }
-        personageService.lockForItemChange(personageId);
         return buyItemWithObject(personageId, catalogObject.get());
     }
 
@@ -144,7 +142,6 @@ public class ShopService {
 
     @Transactional
     public Either<NoSuchItemAtPersonage, SoldItem> sellItem(PersonageId personageId, Long itemId) {
-        personageService.lockForItemChange(personageId);
         final var removeResult = itemService.removeItem(personageId, itemId);
         if (removeResult.isEmpty()) {
             return Either.left(NoSuchItemAtPersonage.INSTANCE);

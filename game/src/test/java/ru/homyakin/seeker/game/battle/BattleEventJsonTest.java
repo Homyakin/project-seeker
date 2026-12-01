@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import ru.homyakin.seeker.game.battle.skill.active_impl.ActiveEnum;
 import ru.homyakin.seeker.game.item.models.AttackType;
+import ru.homyakin.seeker.utils.JsonUtils;
 
 class BattleEventJsonTest {
     private static final JsonMapper MAPPER = JsonMapper.builder().build();
@@ -81,16 +82,29 @@ class BattleEventJsonTest {
     }
 
     @Test
-    void detailedTraceIsExcludedFromPersistedActionLogJson() throws Exception {
-        final var log = new BattleActionLog();
+    void detailedTraceIsExcludedWhileThreatAndTargetEventsRemainInPersistedJson() throws Exception {
+        final var log = new BattleActionLog(true);
         log.add(new BattleEvent.RoundStarted(1));
+        log.add(new BattleEvent.TargetSelected(FIRST, SECOND, SECOND, 3, 1));
+        log.add(new BattleEvent.ThreatChanged(
+            SECOND, FIRST, null, -8, 130, BattleEvent.ThreatReason.DAMAGE_TAKEN, 1
+        ));
+        log.add(new BattleEvent.AttackDodged(FIRST, SECOND, 1));
         log.addTrace(new BattleTraceEvent.TurnStarted(1, FIRST, 1, 0, 1));
 
         final var json = MAPPER.writeValueAsString(log);
         final var tree = MAPPER.readTree(json);
 
         Assertions.assertTrue(tree.has("events"));
-        Assertions.assertEquals(1, tree.get("events").size());
+        Assertions.assertEquals(4, tree.get("events").size());
+        Assertions.assertEquals("RoundStarted", tree.get("events").get(0).get("type").asText());
+        Assertions.assertEquals("TargetSelected", tree.get("events").get(1).get("type").asText());
+        Assertions.assertEquals("ThreatChanged", tree.get("events").get(2).get("type").asText());
+        Assertions.assertEquals("AttackDodged", tree.get("events").get(3).get("type").asText());
+        Assertions.assertTrue(json.contains("TargetSelected"));
+        Assertions.assertTrue(json.contains("ThreatChanged"));
+        Assertions.assertEquals(tree, MAPPER.readTree(new JsonUtils().mapToPostgresJson(log).getValue()));
+        Assertions.assertEquals(4, log.events().size());
         Assertions.assertFalse(tree.has("traceEvents"));
         Assertions.assertFalse(json.contains("\"turnId\""));
         Assertions.assertEquals(1, log.traceEvents().size());

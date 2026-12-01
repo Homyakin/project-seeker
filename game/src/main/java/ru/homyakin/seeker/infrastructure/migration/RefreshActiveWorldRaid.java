@@ -19,7 +19,7 @@ import ru.homyakin.seeker.infrastructure.init.saving_models.WorldRaids;
 import ru.homyakin.seeker.utils.JsonUtils;
 
 public final class RefreshActiveWorldRaid implements CustomTaskChange {
-    private static final String PRODUCTION_RAIDS_PATH = "game-data/prod/world_raids_v4.toml";
+    private static final String PRODUCTION_RAIDS_PATH = "game-data/prod/world_raids.toml";
     private ResourceAccessor resourceAccessor;
 
     @Override
