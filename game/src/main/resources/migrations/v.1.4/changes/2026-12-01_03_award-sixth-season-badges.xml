@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.6.xsd"
+>
+    <changeSet author="Codex" id="award-sixth-season-badges">
+        <preConditions onFail="HALT" onFailMessage="Run the season wipe release first so that the sixth-season badge is loaded.">
+            <sqlCheck expectedResult="1">
+                SELECT CASE
+                    WHEN EXISTS (SELECT 1 FROM badge WHERE code = 'sixth-season')
+                        OR (NOT EXISTS (SELECT 1 FROM personage) AND NOT EXISTS (SELECT 1 FROM pgroup))
+                    THEN 1 ELSE 0
+                END
+            </sqlCheck>
+        </preConditions>
+
+        <sql>
+            <![CDATA[
+            WITH season_window AS (
+                SELECT start_date AT TIME ZONE 'Europe/Moscow' AS starts_at,
+                       end_date AT TIME ZONE 'Europe/Moscow' AS ends_at
+                FROM season
+                WHERE number = 6 AND end_date IS NOT NULL
+            ), personage_points AS (
+                SELECT participation.personage_id,
+                       SUM(CASE WHEN event.type_id = 2 THEN 0.05 ELSE 1 END) AS points
+                FROM personage_to_event participation
+                JOIN launched_event launched ON launched.id = participation.launched_event_id
+                JOIN event ON event.id = launched.event_id
+                CROSS JOIN season_window season
+                WHERE launched.status_id IN (2, 3)
+                  AND (
+                      (event.type_id IN (1, 2)
+                          AND launched.end_date >= season.starts_at
+                          AND launched.end_date < season.ends_at)
+                      -- Completed anomalies may retain a future search deadline.
+                      -- Pending old anomalies were canceled by the season wipe.
+                      OR (event.type_id = 5
+                          AND launched.start_date >= season.starts_at
+                          AND launched.start_date < season.ends_at)
+                      OR (event.type_id = 3 AND EXISTS (
+                          SELECT 1 FROM world_raid_launched world
+                          WHERE world.launched_event_id = launched.id
+                            AND world.status_id IN (3, 4)
+                            AND world.end_date >= season.starts_at
+                            AND world.end_date < season.ends_at
+                      ))
+                  )
+                GROUP BY participation.personage_id
+            )
+            INSERT INTO personage_available_badge (personage_id, badge_id, is_active)
+            SELECT personage.personage_id, badge.id, false
+            FROM personage_points personage
+            CROSS JOIN badge
+            WHERE personage.points >= 20 AND badge.code = 'sixth-season'
+            ON CONFLICT (personage_id, badge_id) DO NOTHING;
+            ]]>
+        </sql>
+
+        <sql>
+            <![CDATA[
+            WITH pgroup_points AS (
+                SELECT participation.pgroup_id,
+                       SUM(CASE WHEN launched.status_id = 3 THEN 1 ELSE 0.5 END) AS points
+                FROM launched_event_to_pgroup participation
+                JOIN launched_event launched ON launched.id = participation.launched_event_id
+                JOIN event ON event.id = launched.event_id AND event.type_id = 1
+                JOIN season ON season.number = 6 AND season.end_date IS NOT NULL
+                WHERE launched.status_id IN (2, 3)
+                  AND launched.end_date >= season.start_date AT TIME ZONE 'Europe/Moscow'
+                  AND launched.end_date < season.end_date AT TIME ZONE 'Europe/Moscow'
+                GROUP BY participation.pgroup_id
+            )
+            INSERT INTO pgroup_to_badge (pgroup_id, badge_id)
+            SELECT pgroup.pgroup_id, badge.id
+            FROM pgroup_points pgroup
+            CROSS JOIN badge
+            WHERE pgroup.points >= 21 AND badge.code = 'sixth-season'
+            ON CONFLICT (pgroup_id, badge_id) DO NOTHING;
+            ]]>
+        </sql>
+    </changeSet>
+</databaseChangeLog>

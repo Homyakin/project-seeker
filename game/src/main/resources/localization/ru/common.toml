@@ -28,7 +28,6 @@ ${energy_icon}Энергия: ${energy_value}% ${time_icon}${remain_duration_for
 ${online_streak_icon}Дней подряд: ${online_streak}
 ${health_icon}Здоровье: ${health_value}
 ${power_icon}${power_label}: ${power_value}
-${power_approximation_note}
 ${attack_icon}${attack_value} ${defense_icon}${defense_value}
 
 ⚔️Боевые характеристики: ${battle_stats_command}

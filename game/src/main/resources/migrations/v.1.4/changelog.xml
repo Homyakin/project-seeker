@@ -41,5 +41,6 @@
     <include file="changes/2026-09-18_01_add-equipment-catalog-lifecycle.xml" relativeToChangelogFile="true"/>
     <include file="changes/2026-12-01_01_start-season-7.xml" relativeToChangelogFile="true"/>
     <include file="changes/2026-12-01_02_remove-catalog-transition.xml" relativeToChangelogFile="true"/>
+    <include file="changes/2026-12-01_03_award-sixth-season-badges.xml" relativeToChangelogFile="true"/>
 </databaseChangeLog>
 

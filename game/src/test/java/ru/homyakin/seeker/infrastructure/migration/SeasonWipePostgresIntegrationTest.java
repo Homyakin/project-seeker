@@ -34,6 +34,7 @@ import ru.homyakin.seeker.utils.JsonUtils;
 @EnabledIfEnvironmentVariable(named = "SEEKER_POSTGRES_TEST_URL", matches = ".+")
 class SeasonWipePostgresIntegrationTest {
     private static final String WIPE_FILE = "2026-12-01_01_start-season-7.xml";
+    private static final String BADGE_AWARD_FILE = "2026-12-01_03_award-sixth-season-badges.xml";
     private static final List<String> PRESERVED_TABLES = List.of(
         "usertg", "usertg_referer", "pgroup_to_personage", "badge", "personage_available_badge", "pgroup_to_badge",
         "season_personage_stats", "season_pgroup_stats", "season_pgroup_personage_stats",
@@ -376,15 +377,14 @@ class SeasonWipePostgresIntegrationTest {
             database.setDefaultSchemaName(schema);
             try (final var accessor = new ClassLoaderResourceAccessor();
                  final var liquibase = new Liquibase("migrations/main-changelog.xml", accessor, database)) {
-                if (beforeWipe) {
-                    final var changes = liquibase.getDatabaseChangeLog().getChangeSets();
-                    final int count = (int) changes.stream()
-                        .takeWhile(change -> !change.getFilePath().endsWith(WIPE_FILE))
-                        .count();
-                    Assertions.assertTrue(count < changes.size(), "The main changelog must include the release wipe");
+                final var boundary = beforeWipe ? WIPE_FILE : BADGE_AWARD_FILE;
+                Assertions.assertTrue(liquibase.getDatabaseChangeLog().getChangeSets().stream()
+                    .anyMatch(change -> change.getFilePath().endsWith(boundary)));
+                final int count = (int) liquibase.listUnrunChangeSets(new Contexts(), new LabelExpression()).stream()
+                    .takeWhile(change -> !change.getFilePath().endsWith(boundary))
+                    .count();
+                if (count > 0) {
                     liquibase.update(count, new Contexts(), new LabelExpression());
-                } else {
-                    liquibase.update(new Contexts(), new LabelExpression());
                 }
             }
         }

@@ -147,7 +147,6 @@ public class CommonLocalization {
         params.put("power_icon", Icons.POWER);
         params.put("power_value", displayedPower);
         params.put("power_label", powerLabel(language));
-        params.put("power_approximation_note", powerApproximationNote(language));
         if (personage.energy().isFull()) {
             params.put("time_icon", "");
             params.put("remain_duration_for_full_regen", "");

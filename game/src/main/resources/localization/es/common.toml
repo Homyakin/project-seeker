@@ -28,7 +28,6 @@ ${energy_icon}Energía: ${energy_value}% ${time_icon}${remain_duration_for_full_
 ${online_streak_icon}Días seguidos: ${online_streak}
 ${health_icon}Salud: ${health_value}
 ${power_icon}${power_label}: ${power_value}
-${power_approximation_note}
 ${attack_icon}${attack_value} ${defense_icon}${defense_value}
 ${current_event}${personage_effects}${group_effects}"""
 

@@ -44,7 +44,7 @@ class PowerPresentationLocalizationTest {
     }
 
     @Test
-    void profileUsesSinglePowerTermAndApproximationNoteInRussianAndSpanish() {
+    void profileUsesSinglePowerTermWithoutApproximationNoteInRussianAndSpanish() {
         final var personage = personage();
         final var characteristics = new Characteristics(1_000, 100, 50);
 
@@ -66,9 +66,9 @@ class PowerPresentationLocalizationTest {
         );
 
         assertTrue(russian.contains("Мощь: 12345"));
-        assertTrue(russian.contains(RU_NOTE));
+        assertFalse(russian.contains(RU_NOTE));
         assertTrue(spanish.contains("Poder: 12345"));
-        assertTrue(spanish.contains(ES_NOTE));
+        assertFalse(spanish.contains(ES_NOTE));
     }
 
     @Test
@@ -124,7 +124,7 @@ class PowerPresentationLocalizationTest {
         final var stats = BattleLocalization.battleStats(Language.RU, battlePersonage(), 1_000);
 
         assertTrue(profile.contains("Мощь: 1000"));
-        assertTrue(profile.contains(RU_NOTE));
+        assertFalse(profile.contains(RU_NOTE));
         assertTrue(stats.contains("Мощь: 1000"));
         assertTrue(stats.contains(RU_NOTE));
     }
