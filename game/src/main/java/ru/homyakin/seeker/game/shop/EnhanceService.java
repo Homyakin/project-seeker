@@ -89,9 +89,7 @@ public class EnhanceService {
     @Transactional
     public Either<StormEnhanceError, StormEnhanceResult> stormEnhance(
         PersonageId personageId,
-        long itemId,
-        int expectedLevel,
-        long expectedRevision
+        long itemId
     ) {
         personageService.lockForItemChange(personageId);
         final var item = itemService.getPersonageItemForUpdate(personageId, itemId);
@@ -99,11 +97,8 @@ public class EnhanceService {
             return Either.left(StormEnhanceError.NoSuchItem.INSTANCE);
         }
         final var currentLevel = item.get().enhanceLevel();
-        if (currentLevel != expectedLevel || item.get().enhanceRevision() != expectedRevision) {
-            return Either.left(new StormEnhanceError.StaleItemState(currentLevel, item.get().enhanceRevision()));
-        }
         final var maxLevel = stormEnhanceTechnicalLimit.maxStateLevel(item.get().object());
-        if (currentLevel >= maxLevel || item.get().enhanceRevision() == Long.MAX_VALUE) {
+        if (currentLevel >= maxLevel) {
             return Either.left(new StormEnhanceError.TechnicalLimitReached(maxLevel));
         }
         final var cost = stormEnhanceConfig.costForLevel(currentLevel, item.get().object().slots());
@@ -128,16 +123,14 @@ public class EnhanceService {
             : Optional.of(new EnhanceAction.Enhance(enhancePrice(item)));
         final var maxLevel = stormEnhanceTechnicalLimit.maxStateLevel(item.object());
         final Optional<StormEnhanceAction> stormAction;
-        if (item.enhanceLevel() >= maxLevel || item.enhanceRevision() == Long.MAX_VALUE) {
+        if (item.enhanceLevel() >= maxLevel) {
             stormAction = Optional.empty();
         } else {
             stormAction = Optional.of(new StormEnhanceAction(
                 stormEnhanceConfig.costForLevel(item.enhanceLevel(), item.object().slots()),
                 stormEnhanceConfig.probabilitiesForLevel(item.enhanceLevel()),
                 ItemEnhancementDelta.next(item.object(), item.enhanceLevel()),
-                item.enhanceLevel(),
-                item.enhanceLevel() + 1,
-                item.enhanceRevision()
+                item.enhanceLevel() + 1
             ));
         }
         return new AvailableAction(rarityAction, stormAction, item);

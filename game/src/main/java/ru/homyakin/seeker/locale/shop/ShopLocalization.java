@@ -327,10 +327,6 @@ public class ShopLocalization {
         );
     }
 
-    public static String staleStormEnhance(Language language) {
-        return resources.getOrDefault(language, ShopResource::staleStormEnhance);
-    }
-
     public static String stormEnhanceTechnicalLimit(Language language) {
         return resources.getOrDefault(language, ShopResource::stormEnhanceTechnicalLimit);
     }
@@ -365,8 +361,6 @@ public class ShopLocalization {
             "storm_enhance_command",
             CommandType.CONFIRM_STORM_ENHANCE.getText()
                 + TextConstants.TG_COMMAND_DELIMITER + item.id()
-                + TextConstants.TG_COMMAND_DELIMITER + action.currentLevel()
-                + TextConstants.TG_COMMAND_DELIMITER + action.currentRevision()
         );
         return StringNamedTemplate.format(
             resources.getOrDefault(language, ShopResource::stormEnhance),

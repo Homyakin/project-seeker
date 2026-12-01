@@ -71,12 +71,6 @@ public class PowerDependencyGuardTest {
     public void displayServiceHasOnlyPresentationConsumers() throws IOException {
         Assertions.assertEquals(DISPLAY_SERVICE_CONSUMERS, filesContaining("PowerDisplayService"));
         Assertions.assertEquals(Set.of(), filesContaining("PowerDisplayVersion"));
-        final var coordinator = Files.readString(sourceRoot().resolve(
-            "ru/homyakin/seeker/game/item/catalog/EquipmentReleaseCoordinator.java"
-        ));
-        Assertions.assertFalse(coordinator.contains("ReferencePowerCalculator"));
-        Assertions.assertFalse(coordinator.contains("powerDisplayService.value("));
-        Assertions.assertFalse(coordinator.contains("battleReportValue("));
     }
 
     @Test

@@ -13,7 +13,7 @@ import ru.homyakin.seeker.game.item.models.ItemObject;
 import ru.homyakin.seeker.game.item.storm.ItemProgression;
 
 class EquipmentCatalogBalanceTest {
-    private static final LoadedEquipmentCatalog CATALOG = EquipmentCatalogLoader.loadValidated();
+    private static final LoadedEquipmentCatalog CATALOG = EquipmentCatalogLoader.load();
 
     @Test
     void ceremonialClothRetainsItsReviewedSpeed() {

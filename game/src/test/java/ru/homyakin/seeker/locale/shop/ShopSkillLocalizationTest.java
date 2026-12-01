@@ -55,7 +55,7 @@ class ShopSkillLocalizationTest {
     }
 
     private static PersonageItem epicBlade() {
-        final var catalog = EquipmentCatalogLoader.loadValidated();
+        final var catalog = EquipmentCatalogLoader.load();
         final var object = catalog.itemObjects().stream().filter(item -> item.code().equals("rapier")).findFirst().orElseThrow();
         final var modifier = catalog.modifiers().stream()
             .filter(item -> item.activeEnum() == ActiveEnum.DOUBLE_ATTACK).findFirst().orElseThrow();

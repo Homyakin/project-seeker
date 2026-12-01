@@ -50,7 +50,7 @@ class BattleDeterminismTest {
     }
 
     private static BattlePersonage participant(Position position, List<String> codes) {
-        final var catalog = EquipmentCatalogLoader.loadValidated();
+        final var catalog = EquipmentCatalogLoader.load();
         final var items = codes.stream().map(code -> {
             final var object = catalog.itemObjects().stream().filter(value -> value.code().equals(code))
                 .findFirst().orElseThrow();

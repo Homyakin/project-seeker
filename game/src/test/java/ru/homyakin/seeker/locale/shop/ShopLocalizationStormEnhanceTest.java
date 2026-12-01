@@ -59,16 +59,13 @@ class ShopLocalizationStormEnhanceTest {
             ItemRarity.LEGENDARY,
             Optional.empty(),
             false,
-            10,
-            4
+            10
         );
         final var stormAction = new StormEnhanceAction(
             StormShards.from(123),
             new StormEnhanceProbabilities(40, 35, 25),
             ItemEnhancementDelta.next(object, 10),
-            10,
-            11,
-            4
+            11
         );
 
         final var text = ShopLocalization.enhanceItemInfo(
@@ -85,7 +82,9 @@ class ShopLocalizationStormEnhanceTest {
             () -> Assertions.assertTrue(text.contains("+3")),
             () -> Assertions.assertTrue(text.contains("Успех: 40%")),
             () -> Assertions.assertTrue(text.contains("Неудача 35%")),
-            () -> Assertions.assertTrue(text.contains("Откат 25%"))
+            () -> Assertions.assertTrue(text.contains("Откат 25%")),
+            () -> Assertions.assertTrue(text.contains("/senhance_7")),
+            () -> Assertions.assertFalse(text.contains("/senhance_7_"))
         );
     }
 }

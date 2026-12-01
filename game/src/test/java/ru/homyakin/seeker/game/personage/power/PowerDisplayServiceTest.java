@@ -90,7 +90,7 @@ class PowerDisplayServiceTest {
     }
 
     static List<Item> referenceItems() {
-        final var objects = EquipmentCatalogLoader.loadValidated().itemObjects()
+        final var objects = EquipmentCatalogLoader.load().itemObjects()
             .stream().collect(Collectors.toMap(ItemObject::code, item -> item));
         return PowerDisplayService.REFERENCE_ITEM_CODES.stream()
             .map(code -> new Item(objects.get(code), Optional.empty(), ItemRarity.COMMON, 0))

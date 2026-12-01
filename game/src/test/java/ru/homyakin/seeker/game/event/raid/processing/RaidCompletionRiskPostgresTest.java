@@ -130,7 +130,7 @@ class RaidCompletionRiskPostgresTest {
             ON CONFLICT (type_id, code) DO UPDATE SET is_enabled = true RETURNING id
             """, Integer.class, EventType.RAID.id());
         jdbc.update("INSERT INTO raid (event_id, locale) VALUES (?, '{}') ON CONFLICT (event_id) DO NOTHING", eventId);
-        sword = EquipmentCatalogLoader.loadValidated().itemObjects()
+        sword = EquipmentCatalogLoader.load().itemObjects()
             .stream().filter(object -> object.code().equals("sword")).findFirst().orElseThrow();
     }
 

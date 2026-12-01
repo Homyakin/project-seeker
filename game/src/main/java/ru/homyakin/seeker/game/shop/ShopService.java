@@ -51,7 +51,7 @@ public class ShopService {
     }
 
     public List<CatalogItemObject> getItemObjectsForSlot(PersonageSlot slot) {
-        return itemObjectDao.listAvailableBySlot(slot);
+        return itemObjectDao.listBySlot(slot);
     }
 
     public Money specificObjectUnitPrice() {
@@ -97,7 +97,7 @@ public class ShopService {
 
     @Transactional
     public Either<BuyItemError, PersonageItem> buyItemWithObject(PersonageId personageId, int objectId) {
-        final var catalogObject = itemObjectDao.getAvailableById(objectId);
+        final var catalogObject = itemObjectDao.getByIdForShare(objectId);
         if (catalogObject.isEmpty()) {
             return Either.left(BuyItemError.InvalidItemObject.INSTANCE);
         }

@@ -25,7 +25,7 @@ class EquipmentPowerCalculatorTest {
 
     @Test
     void catalogAndEnhancedKitsRetainPreviousArithmeticBitForBit() {
-        final var objects = EquipmentCatalogLoader.loadValidated().itemObjects().stream()
+        final var objects = EquipmentCatalogLoader.load().itemObjects().stream()
             .collect(Collectors.toMap(ItemObject::code, object -> object));
         for (final var level : List.of(0, 1, 10, 60)) {
             final var kit = PowerDisplayService.REFERENCE_ITEM_CODES.stream()

@@ -24,6 +24,9 @@ import org.postgresql.ds.PGSimpleDataSource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.SingleConnectionDataSource;
 import ru.homyakin.seeker.game.event.world_raid.entity.WorldRaidBattleGenerator;
+import ru.homyakin.seeker.game.item.ItemCatalogService;
+import ru.homyakin.seeker.game.item.database.ItemModifierDao;
+import ru.homyakin.seeker.game.item.database.ItemObjectDao;
 import ru.homyakin.seeker.infrastructure.init.saving_models.WorldRaids;
 import ru.homyakin.seeker.utils.JsonUtils;
 
@@ -34,7 +37,7 @@ class SeasonWipePostgresIntegrationTest {
     private static final List<String> PRESERVED_TABLES = List.of(
         "usertg", "usertg_referer", "pgroup_to_personage", "badge", "personage_available_badge", "pgroup_to_badge",
         "season_personage_stats", "season_pgroup_stats", "season_pgroup_personage_stats",
-        "season_pgroup_outpost_build_contribution", "event", "item_object", "item_modifier",
+        "season_pgroup_outpost_build_contribution", "event",
         "personage_to_event", "launched_event_to_pgroup", "event_battle_log", "pgroup_battle_result", "duel", "anomaly",
         "world_raid_research", "world_raid_launched_pgroup", "world_raid_launched_tg"
     );
@@ -70,6 +73,7 @@ class SeasonWipePostgresIntegrationTest {
     @Test
     void startsSeasonSevenOnAnEmptyDatabaseWithoutAwardingBadges() throws Exception {
         migrate(false);
+        loadCatalog();
 
         assertSeasonBoundary();
         Assertions.assertEquals(0, count("personage"));
@@ -79,6 +83,7 @@ class SeasonWipePostgresIntegrationTest {
         Assertions.assertEquals(0, count("pgroup_to_badge"));
         final var seasons = tableSnapshot("season");
         migrate(false);
+        loadCatalog();
         Assertions.assertEquals(seasons, tableSnapshot("season"));
     }
 
@@ -100,6 +105,7 @@ class SeasonWipePostgresIntegrationTest {
         final long oldItemId = jdbc.queryForObject("SELECT max(id) FROM item", Long.class);
 
         migrate(false);
+        loadCatalog();
 
         assertSeasonBoundary();
         Assertions.assertEquals(preserved, preservedSnapshot(), "Accounts, badges, season totals and battle history must survive");
@@ -122,7 +128,7 @@ class SeasonWipePostgresIntegrationTest {
 
         final long newItemId = jdbc.queryForObject("""
             INSERT INTO item (item_object_id, rarity, personage_id, is_equipped, enhance_level)
-            VALUES (10001, 1, 201, true, 1) RETURNING id
+            VALUES ((SELECT id FROM item_object WHERE code = 'sword'), 1, 201, true, 1) RETURNING id
             """, Long.class);
         Assertions.assertTrue(newItemId > oldItemId, "The wipe must not reuse old item identifiers");
         jdbc.update("UPDATE personage SET money = 451, storm_shards = 7, energy = 83 WHERE id = 201");
@@ -146,6 +152,7 @@ class SeasonWipePostgresIntegrationTest {
         );
 
         migrate(false);
+        loadCatalog();
 
         Assertions.assertEquals(newProgress, Map.of(
             "personage", tableSnapshot("personage"), "pgroup", tableSnapshot("pgroup"), "item", tableSnapshot("item"),
@@ -153,6 +160,11 @@ class SeasonWipePostgresIntegrationTest {
             "season", tableSnapshot("season"), "world", tableSnapshot("world_raid_launched")
         ));
         Assertions.assertEquals(preserved, preservedSnapshot());
+    }
+
+    private void loadCatalog() {
+        final var json = new JsonUtils();
+        new ItemCatalogService(new ItemObjectDao(source, json), new ItemModifierDao(source, json)).load();
     }
 
     private void assertSeasonBoundary() {
@@ -264,7 +276,7 @@ class SeasonWipePostgresIntegrationTest {
             INSERT INTO item_object (
                 id, code, health, crit_chance, dodge_chance, crit_multiplier, speed, base_threat,
                 attack_type, attack_range, attack, locale, personage_slot_ids
-            ) VALUES (10001, 'wipe-test-sword', 10, 0, 0, 1.5, 10, 1, 'CUTTING', 1, 70, '{}', ARRAY[1]);
+            ) VALUES (10001, 'sword', 10, 0, 0, 1.5, 10, 1, 'SLASH', 1, 70, '{}', ARRAY[1]);
             INSERT INTO item (item_object_id, rarity, personage_id, is_equipped, enhance_level)
                 VALUES (10001, 1, 201, true, 6), (10001, 2, 201, false, 3), (10001, 1, NULL, false, 0);
             INSERT INTO personage_equipment_loadout (

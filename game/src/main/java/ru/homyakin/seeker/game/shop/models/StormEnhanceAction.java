@@ -8,8 +8,6 @@ public record StormEnhanceAction(
     StormShards cost,
     StormEnhanceProbabilities probabilities,
     ItemEnhancementDelta delta,
-    int currentLevel,
-    int nextLevel,
-    long currentRevision
+    int nextLevel
 ) {
 }

@@ -90,12 +90,11 @@ class ScalingItemModifiersCatalogTest {
     }
 
     @Test
-    void productionCatalogRemainsLegacyOnly() {
-        final var modifiers = load("game-data/bootstrap/item_modifiers.toml").modifiers();
+    void currentCatalogIncludesAllFourModifiers() {
+        final var modifiers = EquipmentCatalogLoader.load().modifiers();
 
-        Assertions.assertEquals(11, modifiers.size());
-        Assertions.assertTrue(modifiers.stream().map(Modifier::code).noneMatch(SCALING_CODES::contains));
-        Assertions.assertTrue(modifiers.stream().map(Modifier::activeEnum).noneMatch(SCALING_SKILLS::contains));
+        Assertions.assertTrue(modifiers.stream().map(Modifier::code).collect(Collectors.toSet()).containsAll(SCALING_CODES));
+        Assertions.assertTrue(modifiers.stream().map(Modifier::activeEnum).collect(Collectors.toSet()).containsAll(SCALING_SKILLS));
     }
 
     @Test

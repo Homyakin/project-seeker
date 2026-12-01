@@ -34,11 +34,11 @@ class ItemServiceReleaseDefaultsTest {
         final var first = PersonageId.from(1);
         final var second = PersonageId.from(2);
         final var ids = Set.of(first, second);
-        final var longbow = EquipmentCatalogLoader.loadValidated().itemObjects().stream()
+        final var longbow = EquipmentCatalogLoader.load().itemObjects().stream()
             .filter(item -> item.code().equals("longbow")).findFirst().orElseThrow();
         final var equipped = new PersonageItem(
             77, 12, longbow, Optional.empty(), Optional.empty(), ItemRarity.COMMON,
-            Optional.of(second), true, 10, 4
+            Optional.of(second), true, 10
         );
         final var dao = Mockito.mock(ItemDao.class);
         Mockito.when(dao.getEquippedByPersonageIds(ids)).thenReturn(Map.of(second, List.of(equipped)));

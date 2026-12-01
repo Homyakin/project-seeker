@@ -9,35 +9,9 @@ import ru.homyakin.seeker.game.item.models.AttackType;
 import ru.homyakin.seeker.game.item.models.ItemAttack;
 import ru.homyakin.seeker.game.item.models.ItemObject;
 
-class ItemObjectsTomlCompatibilityTest {
+class ItemObjectsTomlTest {
     @Test
-    void Given_LegacyAttack_When_LoadingCatalog_Then_MapsItToOneLegacyAttackPart() {
-        final var object = loadSingleObject("""
-            [[item]]
-            code = "legacy_sword"
-            slots = ["MAIN_HAND"]
-            health = 0
-            critChance = 2
-            dodgeChance = 1
-            critMultiplier = 0.05
-            speed = 18
-            baseThreat = 8
-
-            [item.attack]
-            attackType = "SLASH"
-            range = 2
-            attack = 300
-            """);
-
-        Assertions.assertEquals(
-            List.of(new ItemAttack(AttackType.SLASH, 1, 2, 300)),
-            object.attacks()
-        );
-        Assertions.assertEquals(0, object.impact());
-    }
-
-    @Test
-    void Given_AttackParts_When_LoadingCatalog_Then_PreservesRangesImpactAndProgressionVersion() {
+    void Given_AttackParts_When_LoadingCatalog_Then_PreservesRangesAndImpact() {
         final var object = loadSingleObject("""
             [[item]]
             code = "composite_staff"
@@ -49,7 +23,6 @@ class ItemObjectsTomlCompatibilityTest {
             speed = 24
             baseThreat = 4
             impact = 7
-            progressionVersion = "V1"
 
             [[item.attacks]]
             attackType = "MAGICAL"
@@ -72,35 +45,6 @@ class ItemObjectsTomlCompatibilityTest {
             object.attacks()
         );
         Assertions.assertEquals(7, object.impact());
-    }
-
-    @Test
-    void Given_LegacyAndNewAttackForms_When_LoadingCatalog_Then_RejectsAmbiguousItem() {
-        final var catalog = load("""
-            [[item]]
-            code = "ambiguous_weapon"
-            slots = ["MAIN_HAND"]
-            health = 0
-            critChance = 0
-            dodgeChance = 0
-            critMultiplier = 0
-            speed = 10
-            baseThreat = 0
-
-            [item.attack]
-            attackType = "PIERCE"
-            range = 3
-            attack = 300
-
-            [[item.attacks]]
-            attackType = "PIERCE"
-            minRange = 3
-            maxRange = 3
-            attack = 120
-            """);
-
-        final var exception = Assertions.assertThrows(IllegalArgumentException.class, catalog::itemObjects);
-        Assertions.assertTrue(exception.getMessage().contains("either attack or attacks"));
     }
 
     private static ItemObject loadSingleObject(String toml) {

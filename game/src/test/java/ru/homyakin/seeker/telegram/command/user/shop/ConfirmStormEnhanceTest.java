@@ -8,17 +8,10 @@ import ru.homyakin.seeker.telegram.user.models.UserId;
 
 class ConfirmStormEnhanceTest {
     @Test
-    void from_parsesExpectedLevelAndRevision() {
-        final var command = ConfirmStormEnhance.from(message("/senhance_42_7_11"));
-
-        Assertions.assertEquals(new ConfirmStormEnhance(UserId.from(1), 42, 7, 11), command);
-    }
-
-    @Test
-    void from_marksOldPayloadAsStale() {
+    void from_parsesItemId() {
         final var command = ConfirmStormEnhance.from(message("/senhance_42"));
 
-        Assertions.assertEquals(new ConfirmStormEnhance(UserId.from(1), 42, -1, -1), command);
+        Assertions.assertEquals(new ConfirmStormEnhance(UserId.from(1), 42), command);
     }
 
     private static Message message(String text) {

@@ -2,10 +2,6 @@ package ru.homyakin.seeker.game.item.models;
 
 public record CatalogModifier(
     int id,
-    Modifier modifier,
-    boolean assignmentEnabled
+    Modifier modifier
 ) {
-    public CatalogModifier(int id, Modifier modifier) {
-        this(id, modifier, true);
-    }
 }

@@ -58,7 +58,7 @@ class ItemServiceGenerateItemTest {
 
         Mockito.when(groupPersonageStorage.getPersonageMemberGroup(personage.id()))
             .thenReturn(PersonageMemberGroupUtils.empty());
-        Mockito.when(itemObjectDao.getAvailableById(7)).thenReturn(Optional.of(catalogObject));
+        Mockito.when(itemObjectDao.getByIdForShare(7)).thenReturn(Optional.of(catalogObject));
         Mockito.when(itemDao.getByPersonageId(personage.id())).thenReturn(new Inventory(Collections.emptyList()));
         Mockito.when(itemDao.save(Mockito.any())).thenReturn(42L);
         Mockito.when(itemDao.getById(42L)).thenReturn(Optional.of(savedItem));
@@ -78,9 +78,9 @@ class ItemServiceGenerateItemTest {
     }
 
     @Test
-    void generateItemForPersonage_fromDisabledCatalogObject_isRejectedBeforeSaving() {
+    void generateItemForPersonage_fromMissingCatalogObject_isRejectedBeforeSaving() {
         final var personage = PersonageUtils.random();
-        final var catalogObject = new CatalogItemObject(7, DefaultItems.MAIN_FIST.object(), true);
+        final var catalogObject = new CatalogItemObject(7, DefaultItems.MAIN_FIST.object());
 
         Assertions.assertThrows(
             IllegalArgumentException.class,
@@ -126,7 +126,7 @@ class ItemServiceGenerateItemTest {
 
         Mockito.when(groupPersonageStorage.getPersonageMemberGroup(personage.id()))
             .thenReturn(PersonageMemberGroupUtils.empty());
-        Mockito.when(itemObjectDao.getAvailableById(1)).thenReturn(Optional.of(catalogObject));
+        Mockito.when(itemObjectDao.getByIdForShare(1)).thenReturn(Optional.of(catalogObject));
         Mockito.when(itemDao.getByPersonageId(personage.id())).thenReturn(new Inventory(Collections.nCopies(15, bagItem)));
         Mockito.when(itemDao.save(Mockito.any())).thenReturn(99L);
         Mockito.when(itemDao.getById(99L)).thenReturn(Optional.of(Mockito.mock(PersonageItem.class)));

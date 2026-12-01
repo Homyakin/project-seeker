@@ -1,6 +1,5 @@
 package ru.homyakin.seeker.game.item.catalog;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.dataformat.toml.TomlMapper;
 import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import ru.homyakin.seeker.game.item.models.AttackType;
@@ -36,11 +35,9 @@ public record ItemObjectsToml(List<SavingItemObject> item) {
         return item.stream().map(SavingItemObject::toItemObject).toList();
     }
 
-    @JsonIgnoreProperties("progressionVersion")
     public record SavingItemObject(
         String code,
         Set<PersonageSlot> slots,
-        Optional<SavingItemAttack> attack,
         List<SavingItemAttack> attacks,
         Optional<SavingItemDefense> defense,
         int health,
@@ -52,11 +49,15 @@ public record ItemObjectsToml(List<SavingItemObject> item) {
         int impact,
         Map<Language, ItemObjectLocale> locales
     ) implements Localized<ItemObjectLocale> {
+        public SavingItemObject {
+            attacks = attacks == null ? List.of() : List.copyOf(attacks);
+        }
+
         public ItemObject toItemObject() {
             return new ItemObject(
                 code,
                 slots,
-                attackParts(),
+                attacks.stream().map(SavingItemAttack::toItemAttack).toList(),
                 defense.map(d -> new ItemDefense(d.defenseType(), d.defense())),
                 health,
                 critChance,
@@ -68,36 +69,15 @@ public record ItemObjectsToml(List<SavingItemObject> item) {
                 locales
             );
         }
-
-        private List<ItemAttack> attackParts() {
-            final var explicitParts = attacks == null ? List.<SavingItemAttack>of() : attacks;
-            if (attack.isPresent() && !explicitParts.isEmpty()) {
-                throw new IllegalArgumentException("Item object must use either attack or attacks: " + code);
-            }
-            if (attack.isPresent()) {
-                return List.of(attack.get().toItemAttack());
-            }
-            return explicitParts.stream().map(SavingItemAttack::toItemAttack).toList();
-        }
     }
 
     public record SavingItemAttack(
         AttackType attackType,
-        Integer range,
-        Integer minRange,
-        Integer maxRange,
+        int minRange,
+        int maxRange,
         int attack
     ) {
         ItemAttack toItemAttack() {
-            if (range != null) {
-                if (minRange != null || maxRange != null) {
-                    throw new IllegalArgumentException("Single range cannot be combined with minRange/maxRange");
-                }
-                return new ItemAttack(attackType, range, attack);
-            }
-            if (minRange == null || maxRange == null) {
-                throw new IllegalArgumentException("Attack part must define minRange and maxRange");
-            }
             return new ItemAttack(attackType, minRange, maxRange, attack);
         }
     }

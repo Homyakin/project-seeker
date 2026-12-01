@@ -87,8 +87,8 @@ public class ItemService {
         Personage personage,
         CatalogItemObject object
     ) {
-        final var availableObject = itemObjectDao.getAvailableById(object.id())
-            .orElseThrow(() -> new IllegalArgumentException("Cannot generate an item from a disabled catalog object"));
+        final var availableObject = itemObjectDao.getByIdForShare(object.id())
+            .orElseThrow(() -> new IllegalArgumentException("Item object is missing from the catalog"));
         return generateItemForPersonage(personage, ItemRarity.COMMON, Optional.empty(), availableObject);
     }
 
@@ -121,8 +121,7 @@ public class ItemService {
                 tempItem.rarity(),
                 Optional.empty(),
                 tempItem.isEquipped(),
-                tempItem.enhanceLevel(),
-                tempItem.enhanceRevision()
+                tempItem.enhanceLevel()
             );
             final var id = itemDao.save(itemWithoutPersonage);
             return Either.left(new GenerateItemError.NotEnoughSpace(getById(id).orElseThrow()));
@@ -279,21 +278,13 @@ public class ItemService {
         if (nextLevel < 0) {
             throw new IllegalArgumentException("Enhance level must be non-negative: " + nextLevel);
         }
-        if (item.enhanceRevision() == Long.MAX_VALUE) {
-            throw new ArithmeticException("Enhance revision overflow for item: " + item.id());
-        }
         final var personageId = item.personageId()
             .orElseThrow(() -> new IllegalArgumentException("Storm enhanced item must have an owner"));
-        final var updated = itemDao.applyStormEnhance(
+        itemDao.applyStormEnhance(
             item.id(),
             personageId,
-            item.enhanceLevel(),
-            item.enhanceRevision(),
             nextLevel
         );
-        if (!updated) {
-            throw new IllegalStateException("Locked item changed during storm enhancement: " + item.id());
-        }
         return getPersonageItem(personageId, item.id()).orElseThrow();
     }
 

@@ -53,8 +53,6 @@ class EnhanceServiceStormTest {
         final var method = EnhanceService.class.getMethod(
             "stormEnhance",
             PersonageId.class,
-            long.class,
-            int.class,
             long.class
         );
 
@@ -62,20 +60,19 @@ class EnhanceServiceStormTest {
     }
 
     @Test
-    void success_usesLockedStateDebitsAndAdvancesLevelAndRevision() {
-        final var current = item(0, 4);
-        final var updated = item(1, 5);
+    void success_usesLockedStateDebitsAndAdvancesLevel() {
+        final var current = item(0);
+        final var updated = item(1);
         Mockito.when(itemService.getPersonageItemForUpdate(PERSONAGE_ID, ITEM_ID))
             .thenReturn(Optional.of(current));
         Mockito.when(outcomePicker.pick(Mockito.any())).thenReturn(StormEnhanceOutcome.SUCCESS);
         Mockito.when(itemService.applyStormEnhance(current, 1)).thenReturn(updated);
 
-        final var result = service.stormEnhance(PERSONAGE_ID, ITEM_ID, 0, 4);
+        final var result = service.stormEnhance(PERSONAGE_ID, ITEM_ID);
 
         Assertions.assertTrue(result.isRight());
         Assertions.assertEquals(StormEnhanceOutcome.SUCCESS, result.get().outcome());
         Assertions.assertEquals(1, result.get().action().item().enhanceLevel());
-        Assertions.assertEquals(5, result.get().action().item().enhanceRevision());
         final var order = Mockito.inOrder(personageService, itemService, outcomePicker);
         order.verify(personageService).lockForItemChange(PERSONAGE_ID);
         order.verify(itemService).getPersonageItemForUpdate(PERSONAGE_ID, ITEM_ID);
@@ -85,34 +82,48 @@ class EnhanceServiceStormTest {
     }
 
     @Test
-    void failure_keepsLevelButAdvancesRevision() {
-        final var current = item(6, 10);
-        final var updated = item(6, 11);
+    void failure_keepsLevelAndSpendsShards() {
+        final var current = item(6);
+        final var updated = item(6);
         Mockito.when(itemService.getPersonageItemForUpdate(PERSONAGE_ID, ITEM_ID))
             .thenReturn(Optional.of(current));
         Mockito.when(outcomePicker.pick(Mockito.any())).thenReturn(StormEnhanceOutcome.FAILURE);
         Mockito.when(itemService.applyStormEnhance(current, 6)).thenReturn(updated);
 
-        final var result = service.stormEnhance(PERSONAGE_ID, ITEM_ID, 6, 10);
+        final var result = service.stormEnhance(PERSONAGE_ID, ITEM_ID);
 
         Assertions.assertTrue(result.isRight());
         Assertions.assertEquals(StormEnhanceOutcome.FAILURE, result.get().outcome());
         Assertions.assertEquals(6, result.get().action().item().enhanceLevel());
-        Assertions.assertEquals(11, result.get().action().item().enhanceRevision());
+        Mockito.verify(personageService).tryTakeStormShards(PERSONAGE_ID, StormShards.from(95));
         Mockito.verify(itemService).applyStormEnhance(current, 6);
     }
 
     @Test
-    void staleLevelOrRevision_isRejectedBeforeDebit() {
-        final var current = item(3, 8);
+    void rollback_debitsAndReducesCurrentLevel() {
+        final var current = item(6);
+        final var updated = item(5);
         Mockito.when(itemService.getPersonageItemForUpdate(PERSONAGE_ID, ITEM_ID))
             .thenReturn(Optional.of(current));
+        Mockito.when(outcomePicker.pick(Mockito.any())).thenReturn(StormEnhanceOutcome.ROLLBACK);
+        Mockito.when(itemService.applyStormEnhance(current, 5)).thenReturn(updated);
 
-        final var staleLevel = service.stormEnhance(PERSONAGE_ID, ITEM_ID, 2, 8);
-        final var staleRevision = service.stormEnhance(PERSONAGE_ID, ITEM_ID, 3, 7);
+        final var result = service.stormEnhance(PERSONAGE_ID, ITEM_ID);
 
-        Assertions.assertInstanceOf(StormEnhanceError.StaleItemState.class, staleLevel.getLeft());
-        Assertions.assertInstanceOf(StormEnhanceError.StaleItemState.class, staleRevision.getLeft());
+        Assertions.assertEquals(StormEnhanceOutcome.ROLLBACK, result.get().outcome());
+        Assertions.assertEquals(5, result.get().action().item().enhanceLevel());
+        Mockito.verify(personageService).tryTakeStormShards(PERSONAGE_ID, StormShards.from(95));
+        Mockito.verify(itemService).applyStormEnhance(current, 5);
+    }
+
+    @Test
+    void missingOrUnownedItem_isRejectedBeforeDebit() {
+        Mockito.when(itemService.getPersonageItemForUpdate(PERSONAGE_ID, ITEM_ID)).thenReturn(Optional.empty());
+
+        final var result = service.stormEnhance(PERSONAGE_ID, ITEM_ID);
+
+        Assertions.assertEquals(StormEnhanceError.NoSuchItem.INSTANCE, result.getLeft());
+        Mockito.verify(personageService).lockForItemChange(PERSONAGE_ID);
         Mockito.verify(personageService, Mockito.never()).tryTakeStormShards(Mockito.any(), Mockito.any());
         Mockito.verifyNoInteractions(outcomePicker);
         Mockito.verify(itemService, Mockito.never()).applyStormEnhance(Mockito.any(), Mockito.anyInt());
@@ -120,13 +131,13 @@ class EnhanceServiceStormTest {
 
     @Test
     void insufficientShards_doesNotPickOutcomeOrChangeItem() {
-        final var current = item(0, 0);
+        final var current = item(0);
         Mockito.when(itemService.getPersonageItemForUpdate(PERSONAGE_ID, ITEM_ID))
             .thenReturn(Optional.of(current));
         Mockito.when(personageService.tryTakeStormShards(PERSONAGE_ID, StormShards.from(25)))
             .thenReturn(Either.left(new NotEnoughStormShards(StormShards.from(25))));
 
-        final var result = service.stormEnhance(PERSONAGE_ID, ITEM_ID, 0, 0);
+        final var result = service.stormEnhance(PERSONAGE_ID, ITEM_ID);
 
         Assertions.assertInstanceOf(StormEnhanceError.NotEnoughStormShards.class, result.getLeft());
         Mockito.verifyNoInteractions(outcomePicker);
@@ -135,7 +146,7 @@ class EnhanceServiceStormTest {
 
     @Test
     void availableActionContainsPriceAndExactNextTransition() {
-        final var current = item(0, 4);
+        final var current = item(0);
         Mockito.when(itemService.getPersonageItem(PERSONAGE_ID, ITEM_ID))
             .thenReturn(Optional.of(current));
 
@@ -145,7 +156,6 @@ class EnhanceServiceStormTest {
             .orElseThrow();
 
         Assertions.assertEquals(StormShards.from(25), action.cost());
-        Assertions.assertEquals(0, action.currentLevel());
         Assertions.assertEquals(1, action.nextLevel());
         Assertions.assertEquals(Optional.of(1), action.delta().health());
         Assertions.assertTrue(action.delta().attacks().isEmpty());
@@ -154,25 +164,20 @@ class EnhanceServiceStormTest {
 
     @Test
     void technicalLimit_hasNoActionAndRejectsAttemptBeforeDebit() {
-        final var current = item(stormConfig.maxPriceSupportedStateLevel(), 20);
+        final var current = item(stormConfig.maxPriceSupportedStateLevel());
         Mockito.when(itemService.getPersonageItem(PERSONAGE_ID, ITEM_ID)).thenReturn(Optional.of(current));
         Mockito.when(itemService.getPersonageItemForUpdate(PERSONAGE_ID, ITEM_ID))
             .thenReturn(Optional.of(current));
 
         final var action = service.availableAction(PERSONAGE_ID, ITEM_ID).get();
-        final var result = service.stormEnhance(
-            PERSONAGE_ID,
-            ITEM_ID,
-            current.enhanceLevel(),
-            current.enhanceRevision()
-        );
+        final var result = service.stormEnhance(PERSONAGE_ID, ITEM_ID);
 
         Assertions.assertTrue(action.stormEnhance().isEmpty());
         Assertions.assertInstanceOf(StormEnhanceError.TechnicalLimitReached.class, result.getLeft());
         Mockito.verify(personageService, Mockito.never()).tryTakeStormShards(Mockito.any(), Mockito.any());
     }
 
-    private static PersonageItem item(int level, long revision) {
+    private static PersonageItem item(int level) {
         final var object = new ItemObject(
             "body",
             Set.of(PersonageSlot.BODY),
@@ -195,8 +200,7 @@ class EnhanceServiceStormTest {
             ItemRarity.LEGENDARY,
             Optional.of(PERSONAGE_ID),
             false,
-            level,
-            revision
+            level
         );
     }
 }

@@ -14,10 +14,10 @@ import ru.homyakin.seeker.game.item.models.Modifier;
 import ru.homyakin.seeker.game.personage.models.PersonageSlot;
 
 /**
- * Slot availability and modifier type for the currently assignable part of the staged catalog.
+ * Slot availability and modifier type from the game's catalog.
  */
 public final class ActiveSkillSlots {
-    private static final CatalogSnapshot CATALOG = snapshot(EquipmentCatalogLoader.loadValidated().modifiers());
+    private static final CatalogSnapshot CATALOG = snapshot(EquipmentCatalogLoader.load().modifiers());
 
     private ActiveSkillSlots() {
     }

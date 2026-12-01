@@ -13,7 +13,7 @@ class DefaultItemProviderTest {
     @Test
     void suppliesOneImmutableCompleteSetOfCatalogDefaults() {
         final var actual = new DefaultItemProvider().defaultsBySlot();
-        final var expected = EquipmentCatalogLoader.loadValidated().defaultItems().stream()
+        final var expected = EquipmentCatalogLoader.load().defaultItems().stream()
             .collect(Collectors.toMap(object -> object.slots().iterator().next(), Function.identity()));
         Assertions.assertEquals(Set.of(PersonageSlot.values()), actual.keySet());
         for (final var entry : actual.entrySet()) {

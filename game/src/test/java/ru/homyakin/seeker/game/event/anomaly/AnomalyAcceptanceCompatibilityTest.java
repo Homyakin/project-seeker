@@ -79,8 +79,7 @@ import ru.homyakin.seeker.game.group.entity.personage.GroupPersonageStorage;
 import ru.homyakin.seeker.game.group.entity.personage.PersonageMemberGroup;
 import ru.homyakin.seeker.game.item.DefaultItemProvider;
 import ru.homyakin.seeker.game.item.ItemService;
-import ru.homyakin.seeker.game.item.catalog.EquipmentCatalogLoader;
-import ru.homyakin.seeker.game.item.database.ItemCatalogLifecycleDao;
+import ru.homyakin.seeker.game.item.ItemCatalogService;
 import ru.homyakin.seeker.game.item.database.ItemDao;
 import ru.homyakin.seeker.game.item.database.ItemModifierDao;
 import ru.homyakin.seeker.game.item.database.ItemObjectDao;
@@ -140,20 +139,10 @@ class AnomalyAcceptanceCompatibilityTest {
             }
         }
         jdbc.update("INSERT INTO badge (code, locale) VALUES ('standard', '{}') ON CONFLICT (code) DO NOTHING");
-        final var catalog = EquipmentCatalogLoader.loadValidated();
-        final var objects = new ItemObjectDao(source(true), json);
-        catalog.itemObjects().stream().filter(item -> Set.of("bow", "sword").contains(item.code()))
-            .forEach(item -> objects.save(item, false));
-        final var modifier = catalog.modifiers().stream()
-            .filter(item -> item.activeEnum() == ActiveEnum.BERSERK).findFirst().orElseThrow();
-        new ItemModifierDao(source(true), json).save(modifier, false);
+        new ItemCatalogService(new ItemObjectDao(source(true), json), new ItemModifierDao(source(true), json)).load();
         bowId = jdbc.queryForObject("SELECT id FROM item_object WHERE code = 'bow'", Integer.class);
         swordId = jdbc.queryForObject("SELECT id FROM item_object WHERE code = 'sword'", Integer.class);
         modifierId = jdbc.queryForObject("SELECT id FROM item_modifier WHERE active_enum = 'BERSERK'", Integer.class);
-        // Only this throwaway schema selects the V5 free-slot defaults; there is no application release startup.
-        final var lifecycle = new ItemCatalogLifecycleDao(source(true));
-        lifecycle.registerStagedIfMissing();
-        lifecycle.activateIfStaged();
         record("database", Map.of("schema", schema,
             "database", jdbc.queryForObject("SELECT current_database()", String.class),
             "version", jdbc.queryForObject("SHOW server_version", String.class),
@@ -199,7 +188,7 @@ class AnomalyAcceptanceCompatibilityTest {
         Assertions.assertEquals(before, permanentSnapshot(fixture));
         jdbc.update("UPDATE launched_event SET end_date = ? WHERE id = ?",
             TimeUtils.moscowTime().minusSeconds(1), fixture.event().id());
-        completeAndVerify(fixture, "current-lifecycle");
+        completeAndVerify(fixture, "current-catalog");
     }
 
     @ParameterizedTest
@@ -367,13 +356,13 @@ class AnomalyAcceptanceCompatibilityTest {
                 VALUES (?, (SELECT id FROM badge WHERE code = 'standard'), true)
                 """, id.value());
             jdbc.update("""
-                INSERT INTO item (item_object_id, rarity, personage_id, is_equipped, enhance_level, enhance_revision)
-                VALUES (?, ?, ?, true, 3, 11)
+                INSERT INTO item (item_object_id, rarity, personage_id, is_equipped, enhance_level)
+                VALUES (?, ?, ?, true, 3)
                 """, swordId, ItemRarity.COMMON.ordinal(), id.value());
             final var selected = jdbc.queryForObject("""
                 INSERT INTO item (item_object_id, item_modifier_id, rarity, personage_id,
-                    is_equipped, enhance_level, enhance_revision)
-                VALUES (?, ?, ?, ?, false, 6, 17) RETURNING id
+                    is_equipped, enhance_level)
+                VALUES (?, ?, ?, ?, false, 6) RETURNING id
                 """, Long.class, bowId, modifierId, ItemRarity.LEGENDARY.ordinal(), id.value());
             final var loadoutId = loadouts.insert(id, "Anomaly acceptance", List.of(selected),
                 Position.BACK, TargetingTactic.EXECUTIONER);
@@ -424,7 +413,7 @@ class AnomalyAcceptanceCompatibilityTest {
             PersonageService.class, PersonageEventDao.class, PersonageEventService.class,
             LaunchedEventDao.class, LaunchedEventGroupDao.class, LaunchedEventService.class,
             AnomalyPostgresDao.class, AnomalyGvgPostgresDao.class, AnomalyBattleService.class, AnomalyService.class,
-            ItemObjectDao.class, ItemModifierDao.class, ItemDao.class, ItemCatalogLifecycleDao.class,
+            ItemObjectDao.class, ItemModifierDao.class, ItemDao.class,
             DefaultItemProvider.class, ItemService.class, EquipmentLoadoutDao.class, EquipmentLoadoutService.class);
         try {
             context.refresh();

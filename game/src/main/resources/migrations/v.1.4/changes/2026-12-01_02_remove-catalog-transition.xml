@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.6.xsd"
+>
+    <changeSet author="Codex" id="remove-catalog-transition">
+        <dropTable tableName="item_object_catalog_lifecycle_backup"/>
+        <dropTable tableName="item_modifier_catalog_lifecycle_backup"/>
+        <dropTable tableName="item_catalog_release"/>
+        <sql>
+            UPDATE item_object
+            SET attack_parts = jsonb_build_array(jsonb_build_object(
+                'attackType', attack_type, 'minRange', 1, 'maxRange', attack_range, 'attack', attack
+            ))
+            WHERE attack_type IS NOT NULL AND jsonb_array_length(attack_parts) = 0;
+        </sql>
+        <dropColumn tableName="item_object" columnName="acquisition_enabled"/>
+        <dropColumn tableName="item_modifier" columnName="assignment_enabled"/>
+        <dropColumn tableName="item_object" columnName="progression_version"/>
+        <dropColumn tableName="item_object" columnName="attack_type"/>
+        <dropColumn tableName="item_object" columnName="attack_range"/>
+        <dropColumn tableName="item_object" columnName="attack"/>
+        <dropColumn tableName="item" columnName="enhance_revision"/>
+    </changeSet>
+</databaseChangeLog>

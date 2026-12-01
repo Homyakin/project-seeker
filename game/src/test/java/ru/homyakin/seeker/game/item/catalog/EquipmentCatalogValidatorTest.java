@@ -11,22 +11,22 @@ class EquipmentCatalogValidatorTest {
     }
 
     @Test
-    void rejectsAnIncompleteEquipmentCatalog() {
+    void acceptsEquipmentAfterRemovingAnObject() {
         final var catalog = EquipmentCatalogLoader.load();
-        final var incomplete = new LoadedEquipmentCatalog(
-            catalog.release(), catalog.itemObjects().subList(1, catalog.itemObjects().size()),
+        final var reduced = new LoadedEquipmentCatalog(
+            catalog.itemObjects().subList(1, catalog.itemObjects().size()),
             catalog.modifiers(), catalog.defaultItems()
         );
-        Assertions.assertThrows(IllegalStateException.class, () -> EquipmentCatalogValidator.validate(incomplete));
+        Assertions.assertDoesNotThrow(() -> EquipmentCatalogValidator.validate(reduced));
     }
 
     @Test
     void rejectsDuplicatedEquipmentCodes() {
         final var catalog = EquipmentCatalogLoader.load();
         final var duplicated = new ArrayList<>(catalog.itemObjects());
-        duplicated.set(0, duplicated.get(1));
+        duplicated.add(duplicated.getFirst());
         final var invalid = new LoadedEquipmentCatalog(
-            catalog.release(), duplicated, catalog.modifiers(), catalog.defaultItems()
+            duplicated, catalog.modifiers(), catalog.defaultItems()
         );
         Assertions.assertThrows(IllegalStateException.class, () -> EquipmentCatalogValidator.validate(invalid));
     }

@@ -1,7 +1,5 @@
 package ru.homyakin.seeker.game.item.models;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-
 import ru.homyakin.seeker.game.personage.models.PersonageSlot;
 import ru.homyakin.seeker.locale.Language;
 import ru.homyakin.seeker.locale.Localized;
@@ -11,7 +9,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-@JsonIgnoreProperties("progressionVersion")
 public record ItemObject(
     String code,
     Set<PersonageSlot> slots,

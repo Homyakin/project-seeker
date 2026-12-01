@@ -31,17 +31,13 @@ public class ConfirmStormEnhanceExecutor extends CommandExecutor<ConfirmStormEnh
         final var user = userService.forceGetFromPrivate(command.userId());
         final var text = enhanceService.stormEnhance(
                 user.personageId(),
-                command.itemId(),
-                command.expectedLevel(),
-                command.expectedRevision()
+                command.itemId()
             )
             .fold(
                 error -> switch (error) {
                     case StormEnhanceError.NoSuchItem _ -> ShopLocalization.noItemAtPersonage(user.language());
                     case StormEnhanceError.NotEnoughStormShards notEnough ->
                         ShopLocalization.notEnoughStormShards(user.language(), notEnough.required());
-                    case StormEnhanceError.StaleItemState _ ->
-                        ShopLocalization.staleStormEnhance(user.language());
                     case StormEnhanceError.TechnicalLimitReached _ ->
                         ShopLocalization.stormEnhanceTechnicalLimit(user.language());
                 },

@@ -140,7 +140,7 @@ class ForcedMovementRegressionTest {
     }
 
     private static BattlePersonage geared(String role) {
-        final var catalog = EquipmentCatalogLoader.loadValidated();
+        final var catalog = EquipmentCatalogLoader.load();
         final List<String> codes = switch (role) {
             case "guardian" -> List.of("sword", "shield", "cuirass", "greaves", "sabatons", "great_helm", "gauntlets");
             case "bruiser" -> List.of("sledgehammer", "brigandine", "mail_greaves", "light_sabatons", "open_helm", "mail_gauntlets");

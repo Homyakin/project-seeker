@@ -143,10 +143,10 @@ class AnomalyCompletionPostgresIntegrationTest {
                 liquibase.update(new Contexts(), new LabelExpression());
             }
         }
-        sword = EquipmentCatalogLoader.loadValidated().itemObjects()
+        sword = EquipmentCatalogLoader.load().itemObjects()
             .stream().filter(object -> object.code().equals("sword")).findFirst().orElseThrow();
         jdbc.update("INSERT INTO badge (code, locale) VALUES ('standard', '{}') ON CONFLICT (code) DO NOTHING");
-        new ItemObjectDao(dataSource(true), json).save(sword, false);
+        new ItemObjectDao(dataSource(true), json).save(sword);
         objectId = jdbc.queryForObject("SELECT id FROM item_object WHERE code = 'sword'", Integer.class);
         record("database", Map.of("schema", schema, "stage", baseline ? "BASELINE" : "FINAL",
             "database", jdbc.queryForObject("SELECT current_database()", String.class),
@@ -781,8 +781,8 @@ class AnomalyCompletionPostgresIntegrationTest {
                 VALUES (?, (SELECT id FROM badge WHERE code = 'standard'), true)
                 """, id.value());
             jdbc.update("""
-                INSERT INTO item (item_object_id, rarity, personage_id, is_equipped, enhance_level, enhance_revision)
-                VALUES (?, ?, ?, true, 6, 17)
+                INSERT INTO item (item_object_id, rarity, personage_id, is_equipped, enhance_level)
+                VALUES (?, ?, ?, true, 6)
                 """, objectId, ItemRarity.COMMON.ordinal(), id.value());
             return id;
         }).toList();

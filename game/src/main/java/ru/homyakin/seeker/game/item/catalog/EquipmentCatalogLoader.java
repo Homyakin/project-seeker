@@ -5,43 +5,28 @@ import java.io.InputStream;
 import java.util.function.Function;
 
 /**
- * Loads an equipment release into memory without invoking application startup or database code.
+ * Loads the game's equipment catalog without invoking application startup or database code.
  */
 public final class EquipmentCatalogLoader {
+    private static final String FOLDER = "game-data/catalog/";
+
     private EquipmentCatalogLoader() {
     }
 
     public static LoadedEquipmentCatalog load() {
-        return load(EquipmentCatalogRelease.current());
-    }
-
-    public static LoadedEquipmentCatalog loadValidated() {
-        return loadValidated(EquipmentCatalogRelease.current());
-    }
-
-    public static LoadedEquipmentCatalog loadValidated(EquipmentCatalogRelease release) {
-        final var catalog = load(release);
-        EquipmentCatalogValidator.validate(catalog);
-        return catalog;
-    }
-
-    public static LoadedEquipmentCatalog load(EquipmentCatalogRelease release) {
-        if (release == null) {
-            throw new IllegalArgumentException("Catalog release must be specified");
-        }
         final var itemObjects = loadResource(
-            release.itemObjectsPath(),
+            FOLDER + "item_objects.toml",
             stream -> ItemObjectsToml.load(stream).itemObjects()
         );
         final var modifiers = loadResource(
-            release.itemModifiersPath(),
+            FOLDER + "item_modifiers.toml",
             stream -> ItemModifiersToml.load(stream).modifiers()
         );
         final var defaultItems = loadResource(
-            release.defaultItemsPath(),
+            FOLDER + "default_items.toml",
             stream -> ItemObjectsToml.load(stream).itemObjects()
         );
-        return new LoadedEquipmentCatalog(release, itemObjects, modifiers, defaultItems);
+        return new LoadedEquipmentCatalog(itemObjects, modifiers, defaultItems);
     }
 
     private static <T> T loadResource(String path, Function<InputStream, T> loader) {

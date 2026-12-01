@@ -10,7 +10,7 @@ import ru.homyakin.seeker.game.personage.models.PersonageSlot;
 
 /** Built-in items from the game's only equipment catalog. */
 public final class DefaultItems {
-    private static final Map<PersonageSlot, Item> ITEMS = EquipmentCatalogLoader.loadValidated().defaultItems().stream()
+    private static final Map<PersonageSlot, Item> ITEMS = EquipmentCatalogLoader.load().defaultItems().stream()
         .collect(Collectors.toUnmodifiableMap(
             object -> object.slots().iterator().next(),
             object -> new Item(object, Optional.empty(), ItemRarity.COMMON, 0)

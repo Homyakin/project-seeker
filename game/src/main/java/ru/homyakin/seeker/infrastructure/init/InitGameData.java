@@ -12,9 +12,7 @@ import org.springframework.boot.context.event.ApplicationStartedEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import ru.homyakin.seeker.game.event.service.EventService;
-import ru.homyakin.seeker.game.item.catalog.EquipmentReleaseCoordinator;
-import ru.homyakin.seeker.game.item.catalog.ItemModifiersToml;
-import ru.homyakin.seeker.game.item.catalog.ItemObjectsToml;
+import ru.homyakin.seeker.game.item.ItemCatalogService;
 import ru.homyakin.seeker.infrastructure.init.saving_models.PersonalQuests;
 import ru.homyakin.seeker.infrastructure.init.saving_models.SavingPersonalQuest;
 import ru.homyakin.seeker.infrastructure.init.saving_models.SavingWorldRaid;
@@ -44,7 +42,7 @@ public class InitGameData {
     private final MenuService menuService;
     private final RumorService rumorService;
     private final BadgeService badgeService;
-    private final EquipmentReleaseCoordinator equipmentReleaseCoordinator;
+    private final ItemCatalogService itemCatalogService;
     private final InitGameDataConfig config;
 
     public InitGameData(
@@ -52,14 +50,14 @@ public class InitGameData {
         MenuService menuService,
         RumorService rumorService,
         BadgeService badgeService,
-        EquipmentReleaseCoordinator equipmentReleaseCoordinator,
+        ItemCatalogService itemCatalogService,
         InitGameDataConfig config
     ) {
         this.eventService = eventService;
         this.menuService = menuService;
         this.rumorService = rumorService;
         this.badgeService = badgeService;
-        this.equipmentReleaseCoordinator = equipmentReleaseCoordinator;
+        this.itemCatalogService = itemCatalogService;
         this.config = config;
     }
 
@@ -141,26 +139,9 @@ public class InitGameData {
     @EventListener(ApplicationStartedEvent.class)
     public void loadItemsCatalog() {
         logger.info("loading items catalog");
-        final var currentItemObjects = ResourceUtils.calc(
-            ITEM_OBJECTS_CATALOG,
-            stream -> extractClass(stream, ItemObjectsToml.class)
-        ).orElseThrow(() -> new IllegalStateException("Item objects catalog resource is missing"));
-        currentItemObjects.item().forEach(ItemObjectsToml.SavingItemObject::validateLocale);
-
-        final var currentItemModifiers = ResourceUtils.calc(
-            ITEM_MODIFIERS_CATALOG,
-            stream -> extractClass(stream, ItemModifiersToml.class)
-        ).orElseThrow(() -> new IllegalStateException("Item modifiers catalog resource is missing"));
-        currentItemModifiers.modifier().forEach(ItemModifiersToml.SavingModifier::validateLocale);
-        currentItemModifiers.modifier().forEach(ItemModifiersToml.SavingModifier::validateWordForms);
-
-        final var stagedCatalog = equipmentReleaseCoordinator.selectedCatalog();
-        LocalizationCoverage.addCatalogItemObjectsInfo(stagedCatalog.itemObjects());
-        LocalizationCoverage.addCatalogItemModifiersInfo(stagedCatalog.modifiers());
-        equipmentReleaseCoordinator.prepare(
-            currentItemObjects.itemObjects(),
-            currentItemModifiers.modifiers()
-        );
+        final var catalog = itemCatalogService.load();
+        LocalizationCoverage.addCatalogItemObjectsInfo(catalog.itemObjects());
+        LocalizationCoverage.addCatalogItemModifiersInfo(catalog.modifiers());
         logger.info("loaded items catalog");
     }
 
@@ -214,6 +195,4 @@ public class InitGameData {
     private static final String MENU_ITEMS = File.separator + "menu_items.toml";
     private static final String RUMORS = File.separator + "rumors.toml";
     private static final String BADGES = DATA_FOLDER + "badges.toml";
-    private static final String ITEM_OBJECTS_CATALOG = DATA_FOLDER + "bootstrap/item_objects.toml";
-    private static final String ITEM_MODIFIERS_CATALOG = DATA_FOLDER + "bootstrap/item_modifiers.toml";
 }
