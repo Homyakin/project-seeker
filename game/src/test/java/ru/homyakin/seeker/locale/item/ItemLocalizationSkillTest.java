@@ -36,18 +36,19 @@ class ItemLocalizationSkillTest {
     }
 
     @Test
-    void fullItemShowsItsSkillPointsAndCurrentEffect() {
+    void fullItemOmitsSkillDescription() {
         final var text = ItemLocalization.fullItem(Language.RU, itemWithThreeSkillPoints());
         Assertions.assertAll(
-            () -> Assertions.assertTrue(text.contains("Двойная атака (II, 3 оч.)")),
-            () -> Assertions.assertTrue(text.contains("15% сохранённой атаки")),
+            () -> Assertions.assertTrue(text.contains("Проверочный клинок")),
+            () -> Assertions.assertFalse(text.contains("Двойная атака")),
+            () -> Assertions.assertFalse(text.contains("15% сохранённой атаки")),
             () -> Assertions.assertFalse(text.contains("15 дополнительного урона")),
             () -> Assertions.assertFalse(text.contains("${"))
         );
     }
 
     @Test
-    void inventoryLoadoutAndEquipmentActionsShowCurrentSkillEffects() {
+    void inventoryLoadoutAndEquipmentActionsOmitSkillDescriptions() {
         final var equipped = personageItem(true);
         final var bagItem = personageItem(false);
         final var inventory = new Inventory(List.of(equipped));
@@ -67,7 +68,9 @@ class ItemLocalizationSkillTest {
         );
 
         for (final var text : texts) {
-            Assertions.assertTrue(text.contains("15% сохранённой атаки"), text);
+            Assertions.assertTrue(text.contains("Проверочный клинок"), text);
+            Assertions.assertFalse(text.contains("Двойная атака"), text);
+            Assertions.assertFalse(text.contains("15% сохранённой атаки"), text);
             Assertions.assertFalse(text.contains("15 дополнительного урона"), text);
             Assertions.assertFalse(text.contains("${"), text);
         }

@@ -10,11 +10,13 @@ import ru.homyakin.seeker.game.item.catalog.EquipmentCatalogLoader;
 import ru.homyakin.seeker.game.item.models.ItemRarity;
 import ru.homyakin.seeker.game.item.models.PersonageItem;
 import ru.homyakin.seeker.game.models.Money;
+import ru.homyakin.seeker.game.personage.models.PersonageSlot;
 import ru.homyakin.seeker.game.shop.models.AvailableAction;
 import ru.homyakin.seeker.game.shop.models.ShopItem;
 import ru.homyakin.seeker.game.shop.models.SoldItem;
 import ru.homyakin.seeker.locale.Language;
 import ru.homyakin.seeker.locale.LocalizationInitializer;
+import ru.homyakin.seeker.locale.item.ItemLocalization;
 import ru.homyakin.seeker.locale.outpost.OutpostLocalization;
 
 class ShopSkillLocalizationTest {
@@ -24,7 +26,7 @@ class ShopSkillLocalizationTest {
     }
 
     @Test
-    void everyFullShopAndDonationCardUsesCurrentSkillNumbers() {
+    void shopAndDonationCardsOmitSkillDescriptions() {
         final var item = epicBlade();
         final var action = new AvailableAction(Optional.empty(), item);
         final var sold = new SoldItem(item, Money.from(100), List.of("Запасной"));
@@ -41,12 +43,14 @@ class ShopSkillLocalizationTest {
             ShopLocalization.menu(
                 Language.RU, List.of(new ShopItem.Sell(sold.price(), item)), Optional.empty(), false, 0
             ),
+            ItemLocalization.fullItemForShopSlot(Language.RU, item, PersonageSlot.MAIN_HAND, "/test"),
             OutpostLocalization.confirmDonateLoadout(Language.RU, item, 25, List.of("Запасной"))
         );
 
         for (final var text : texts) {
-            Assertions.assertTrue(text.contains("Двойная атака (II, 3 оч.)"), text);
-            Assertions.assertTrue(text.contains("15% сохранённой атаки"), text);
+            Assertions.assertTrue(text.contains("Рапира"), text);
+            Assertions.assertFalse(text.contains("Двойная атака"), text);
+            Assertions.assertFalse(text.contains("15% сохранённой атаки"), text);
             Assertions.assertFalse(text.contains("15 дополнительного урона"), text);
             Assertions.assertFalse(text.contains("30% сохранённой атаки"), text);
             Assertions.assertFalse(text.contains("${"), text);

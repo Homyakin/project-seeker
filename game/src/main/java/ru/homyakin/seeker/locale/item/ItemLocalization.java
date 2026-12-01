@@ -79,7 +79,6 @@ public class ItemLocalization {
         params.put("item", itemText(itemLanguage, item));
         params.put("optional_command", optionalCommand);
         params.put("characteristics", itemCharacteristics(itemLanguage, item));
-        params.put("modifier_skill", modifierSkill(itemLanguage, item));
         params.put("slots", slots);
         return StringNamedTemplate.format(
             resources.getOrDefault(itemLanguage, ItemResource::fullItem),
@@ -761,27 +760,6 @@ public class ItemLocalization {
 
     private static String itemCharacteristics(Language language, PersonageItem item) {
         return itemCharacteristics(language, item.toItem());
-    }
-
-    private static String modifierSkill(
-        Language language,
-        PersonageItem item
-    ) {
-        if (item.modifier().isEmpty() || item.toItem().skillPoints() == 0) {
-            return "";
-        }
-        final var modifier = item.modifier().orElseThrow();
-        return StringNamedTemplate.format(
-            resources.getOrDefault(language, ItemResource::modifierSkill),
-            Map.of(
-                "skill_description",
-                BattleLocalization.skillDescription(
-                    language,
-                    modifier.activeEnum(),
-                    item.toItem().skillPoints()
-                )
-            )
-        );
     }
 
     private static String itemCharacteristics(Language language, Item item) {
