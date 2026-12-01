@@ -187,16 +187,20 @@ public class LaunchedEventDao {
             WITH last_success AS (
                 SELECT MAX(launched_event_id) AS last_success_raid -- could be null
                 FROM personage_to_event pte
-                LEFT JOIN public.launched_event le on pte.launched_event_id = le.id
+                LEFT JOIN launched_event le on pte.launched_event_id = le.id
                 LEFT JOIN event e on le.event_id = e.id
+                INNER JOIN season s ON s.end_date IS NULL
+                    AND le.end_date >= (s.start_date AT TIME ZONE 'Europe/Moscow')
                 WHERE pte.personage_id = :personage_id
                 AND le.status_id = :success_id
                 AND e.type_id = :quest_id
             )
             SELECT COUNT(*) AS failed_quests_count
             FROM personage_to_event pte
-            LEFT JOIN public.launched_event le on pte.launched_event_id = le.id
+            LEFT JOIN launched_event le on pte.launched_event_id = le.id
             LEFT JOIN event e on le.event_id = e.id
+            INNER JOIN season s ON s.end_date IS NULL
+                AND le.end_date >= (s.start_date AT TIME ZONE 'Europe/Moscow')
             WHERE pte.personage_id = :personage_id
             AND le.status_id = :fail_id
             AND e.type_id = :quest_id

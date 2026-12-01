@@ -112,14 +112,17 @@ public class ContrabandPostgresDao implements ContrabandStorage {
     public int countFinderFailedOpensSinceLastSuccess(PersonageId personageId) {
         return jdbcClient.sql("""
                 SELECT COUNT(*) FROM contraband_chest
+                INNER JOIN season s ON s.end_date IS NULL
                 WHERE finder_personage_id = :personage_id
                   AND receiver_personage_id IS NULL
                   AND status = :failure_status
+                  AND processed_at >= (s.start_date AT TIME ZONE 'Europe/Moscow')
                   AND processed_at > COALESCE(
                       (SELECT MAX(processed_at) FROM contraband_chest
                        WHERE finder_personage_id = :personage_id
                          AND receiver_personage_id IS NULL
-                         AND status = :success_status),
+                         AND status = :success_status
+                         AND processed_at >= (s.start_date AT TIME ZONE 'Europe/Moscow')),
                       '1970-01-01'::timestamp
                   )
                 """)
@@ -134,12 +137,15 @@ public class ContrabandPostgresDao implements ContrabandStorage {
     public int countReceiverFailedOpensSinceLastSuccess(PersonageId personageId) {
         return jdbcClient.sql("""
                 SELECT COUNT(*) FROM contraband_chest
+                INNER JOIN season s ON s.end_date IS NULL
                 WHERE receiver_personage_id = :personage_id
                   AND status = :failure_status
+                  AND processed_at >= (s.start_date AT TIME ZONE 'Europe/Moscow')
                   AND processed_at > COALESCE(
                       (SELECT MAX(processed_at) FROM contraband_chest
                        WHERE receiver_personage_id = :personage_id
-                         AND status = :success_status),
+                         AND status = :success_status
+                         AND processed_at >= (s.start_date AT TIME ZONE 'Europe/Moscow')),
                       '1970-01-01'::timestamp
                   )
                 """)

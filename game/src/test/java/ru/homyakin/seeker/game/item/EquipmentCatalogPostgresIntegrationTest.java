@@ -392,20 +392,26 @@ class EquipmentCatalogPostgresIntegrationTest {
     }
 
     private void migrate() throws Exception {
-        useLiquibase(liquibase -> liquibase.update(new Contexts(), new LabelExpression()));
+        useLiquibase("migrations/v.1.4/changes/2026-09-18_01_add-equipment-catalog-lifecycle.xml",
+            liquibase -> liquibase.update(new Contexts(), new LabelExpression()));
     }
 
     private void rollbackLastChangeSet() throws Exception {
-        useLiquibase(liquibase -> liquibase.rollback(1, new Contexts(), new LabelExpression()));
+        useLiquibase("migrations/v.1.4/changes/2026-09-18_01_add-equipment-catalog-lifecycle.xml",
+            liquibase -> liquibase.rollback(1, new Contexts(), new LabelExpression()));
     }
 
     private void useLiquibase(LiquibaseAction action) throws Exception {
+        useLiquibase("migrations/main-changelog.xml", action);
+    }
+
+    private void useLiquibase(String path, LiquibaseAction action) throws Exception {
         try (Connection connection = schemaDataSource.getConnection()) {
             final var database = DatabaseFactory.getInstance()
                 .findCorrectDatabaseImplementation(new JdbcConnection(connection));
             database.setDefaultSchemaName(schema);
             try (final var liquibase = new Liquibase(
-                "migrations/main-changelog.xml",
+                path,
                 new ClassLoaderResourceAccessor(),
                 database
             )) {

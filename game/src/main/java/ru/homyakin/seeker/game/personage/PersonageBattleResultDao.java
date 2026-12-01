@@ -164,6 +164,8 @@ public class PersonageBattleResultDao {
             FROM personage_raid_result prr
             LEFT JOIN launched_event le on le.id = prr.launched_event_id
             INNER JOIN event e on le.event_id = e.id AND e.type_id = :event_type_id
+            INNER JOIN season s ON s.end_date IS NULL
+                AND le.end_date >= (s.start_date AT TIME ZONE 'Europe/Moscow')
             WHERE personage_id = :personage_id AND (generated_item_id IS NOT NULL)
         )
         SELECT SUM(
@@ -173,6 +175,8 @@ public class PersonageBattleResultDao {
         LEFT JOIN personage_to_event pte ON pte.personage_id = prr.personage_id AND pte.launched_event_id = prr.launched_event_id
         LEFT JOIN launched_event le on le.id = pte.launched_event_id
         INNER JOIN event e on le.event_id = e.id AND e.type_id = :event_type_id
+        INNER JOIN season s ON s.end_date IS NULL
+            AND le.end_date >= (s.start_date AT TIME ZONE 'Europe/Moscow')
         WHERE prr.personage_id = :personage_id
         AND prr.launched_event_id > -- more id => newer event
             COALESCE((SELECT last_event_with_item FROM last_non_null_item), -1) -- all events id > 0
@@ -186,6 +190,8 @@ public class PersonageBattleResultDao {
             FROM personage_raid_result prr
             LEFT JOIN launched_event le on le.id = prr.launched_event_id
             INNER JOIN event e on le.event_id = e.id AND e.type_id = :event_type_id
+            INNER JOIN season s ON s.end_date IS NULL
+                AND le.end_date >= (s.start_date AT TIME ZONE 'Europe/Moscow')
             WHERE personage_id = :personage_id AND generated_contraband_id IS NOT NULL
         )
         SELECT SUM(
@@ -195,6 +201,8 @@ public class PersonageBattleResultDao {
         LEFT JOIN personage_to_event pte ON pte.personage_id = prr.personage_id AND pte.launched_event_id = prr.launched_event_id
         LEFT JOIN launched_event le on le.id = pte.launched_event_id
         INNER JOIN event e on le.event_id = e.id AND e.type_id = :event_type_id
+        INNER JOIN season s ON s.end_date IS NULL
+            AND le.end_date >= (s.start_date AT TIME ZONE 'Europe/Moscow')
         WHERE prr.personage_id = :personage_id
         AND prr.launched_event_id >
             COALESCE((SELECT last_event_with_contraband FROM last_contraband), -1)

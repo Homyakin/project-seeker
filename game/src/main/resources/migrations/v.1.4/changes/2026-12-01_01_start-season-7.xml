@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.6.xsd"
+>
+    <changeSet author="Codex" id="start-season-7">
+        <sql>
+            CREATE INDEX wipe_item_result_reference_idx ON personage_raid_result (generated_item_id);
+        </sql>
+        <sql splitStatements="false">
+            <![CDATA[
+            DO $$
+            DECLARE
+                boundary TIMESTAMPTZ := CURRENT_TIMESTAMP;
+                boundary_moscow TIMESTAMP := boundary AT TIME ZONE 'Europe/Moscow';
+            BEGIN
+                UPDATE season SET end_date = boundary WHERE number = 6;
+                INSERT INTO season (number, start_date) VALUES (7, boundary);
+
+                UPDATE launched_event
+                SET status_id = 5, end_date = boundary_moscow
+                WHERE status_id = 0
+                  AND NOT EXISTS (
+                      SELECT 1 FROM world_raid_launched world
+                      WHERE world.launched_event_id = launched_event.id
+                        AND world.status_id IN (1, 2)
+                  );
+
+                UPDATE menu_item_order SET status_id = 3 WHERE status_id = 1;
+                UPDATE menu_item_order SET status_id = 5 WHERE status_id = 4;
+
+                UPDATE contraband_chest
+                SET status = 6, processed_at = boundary_moscow
+                WHERE status IN (1, 2, 3);
+
+                UPDATE personage_raid_result
+                SET generated_item_id = NULL
+                WHERE generated_item_id IS NOT NULL;
+
+                DELETE FROM personage_equipment_loadout;
+                DELETE FROM item;
+                DELETE FROM personage_random;
+                DELETE FROM usertg_state;
+                DELETE FROM everyday_spin;
+
+                UPDATE personage
+                SET money = 300,
+                    storm_shards = 0,
+                    energy = 100,
+                    last_energy_change = boundary_moscow,
+                    energy_recovery_notification_time = NULL,
+                    effects = '{"effects":{}}';
+
+                UPDATE pgroup_outpost
+                SET level = 1, progress = NULL
+                WHERE building_id = 1 AND level >= 1;
+
+                DELETE FROM pgroup_outpost WHERE building_id != 1;
+
+                DELETE FROM pgroup_outpost_building_contribution contribution
+                WHERE NOT EXISTS (
+                    SELECT 1
+                    FROM pgroup_outpost outpost
+                    WHERE outpost.pgroup_id = contribution.pgroup_id
+                      AND outpost.building_id = contribution.building_id
+                      AND outpost.building_id = 1
+                      AND outpost.level = 0
+                      AND outpost.progress IS NOT NULL
+                );
+
+                DELETE FROM group_leaved_members;
+
+                UPDATE pgroup
+                SET raid_level = 10,
+                    effective_tax = GREATEST(1, (
+                        SELECT COUNT(*)::INT FROM personage WHERE member_pgroup_id = pgroup.id
+                    )),
+                    last_tax_update = NULL;
+
+                UPDATE anomaly_rating SET rating = 1000;
+            END $$;
+            ]]>
+        </sql>
+        <sql>
+            DROP INDEX wipe_item_result_reference_idx;
+        </sql>
+        <customChange class="ru.homyakin.seeker.infrastructure.migration.RefreshActiveWorldRaid"/>
+    </changeSet>
+</databaseChangeLog>

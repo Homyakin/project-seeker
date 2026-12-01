@@ -116,6 +116,15 @@ code = "fifth-season"
 description = "Пятый Сезон"
 
 [[badge]]
+code = "sixth-season"
+
+[badge.locales.RU]
+description = "Шестой Сезон"
+
+[badge.locales.EN]
+description = "Sixth Season"
+
+[[badge]]
 code = "krezar-revival"
 
 [badge.locales.RU]

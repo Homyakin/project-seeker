@@ -418,7 +418,9 @@ class EquipmentReleasePostgresIntegrationTest {
             final var database = DatabaseFactory.getInstance().findCorrectDatabaseImplementation(new JdbcConnection(connection));
             database.setDefaultSchemaName(schema);
             try (final var liquibase = new Liquibase(
-                "migrations/main-changelog.xml", new ClassLoaderResourceAccessor(), database
+                beforeLifecycle ? "migrations/main-changelog.xml"
+                    : "migrations/v.1.4/changes/2026-09-18_01_add-equipment-catalog-lifecycle.xml",
+                new ClassLoaderResourceAccessor(), database
             )) {
                 if (beforeLifecycle) {
                     liquibase.update(123, new Contexts(), new LabelExpression());
