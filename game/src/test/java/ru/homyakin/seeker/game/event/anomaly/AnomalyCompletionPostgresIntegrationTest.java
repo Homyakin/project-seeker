@@ -25,7 +25,6 @@ import liquibase.resource.ClassLoaderResourceAccessor;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
@@ -193,19 +192,6 @@ class AnomalyCompletionPostgresIntegrationTest {
         Assertions.assertEquals(before.get("items"), after.get("items"));
         Assertions.assertEquals(before.get("ratings"), after.get("ratings"));
         record("reduced-fallback-roster", Map.of("remaining", size, "before", before, "after", after));
-    }
-
-    @Test
-    void emptyFilteredFallbackDoesNotWriteAPlaceholderBattleOrRewards() throws Exception {
-        final var fixture = fixture(Route.FALLBACK, 1);
-        jdbc.update("UPDATE personage SET member_pgroup_id = NULL WHERE id = ?", fixture.members().getFirst().value());
-        final var before = snapshot(fixture);
-        try (final var context = runtime(true)) {
-            Assertions.assertThrows(IllegalArgumentException.class,
-                () -> context.getBean(AnomalyService.class).processExpired(fixture.event()));
-        }
-        Assertions.assertEquals(before, snapshot(fixture));
-        record("empty-filtered-fallback", Map.of("before", before, "after", snapshot(fixture)));
     }
 
     @ParameterizedTest

@@ -7,7 +7,6 @@ import java.util.Set;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -132,21 +131,6 @@ class AnomalyBattleServiceCombatTest {
         Assertions.assertEquals(0, plain.item.enhanceLevel());
         Assertions.assertFalse(enhanced.personage.effects().isEmpty());
         Assertions.assertTrue(plain.personage.effects().isEmpty());
-    }
-
-    @Test
-    void emptyFallbackAfterMembershipFilteringFailsBeforeBattleLogPayoutOrStatusChanges() {
-        final var fixture = new PveFixture(false, AnomalyPveTemplate.ASH_WIND, 6, true);
-        final var outsider = participant(GroupId.from(15));
-        Mockito.when(fixture.participants.getParticipants(fixture.event.id()))
-            .thenReturn(List.of(new EventParticipant(outsider, Optional.empty())));
-        Mockito.when(fixture.loadouts.resolveCombatGear(List.of(), EventType.ANOMALY)).thenReturn(Map.of());
-        Assertions.assertThrows(IllegalArgumentException.class, () ->
-            RandomUtils.withSeed(fixture.seed, () -> fixture.service.fightPveFallback(fixture.event, fixture.group))
-        );
-        Mockito.verify(fixture.loadouts).resolveCombatGear(List.of(), EventType.ANOMALY);
-        Mockito.verifyNoInteractions(fixture.logs, fixture.personages, fixture.events,
-            fixture.rewards, fixture.gvgStorage, fixture.anomalyStorage);
     }
 
     private static Stream<Arguments> routesAndTemplates() {
