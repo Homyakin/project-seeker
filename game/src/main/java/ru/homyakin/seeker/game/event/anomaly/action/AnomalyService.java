@@ -1,6 +1,7 @@
 package ru.homyakin.seeker.game.event.anomaly.action;
 
 import io.vavr.control.Either;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
@@ -11,6 +12,7 @@ import ru.homyakin.seeker.game.event.anomaly.entity.AnomalyConfig;
 import ru.homyakin.seeker.game.event.anomaly.entity.AnomalyError;
 import ru.homyakin.seeker.game.event.anomaly.entity.AnomalyGvgStorage;
 import ru.homyakin.seeker.game.event.anomaly.entity.AnomalyMode;
+import ru.homyakin.seeker.game.event.anomaly.entity.AnomalyPersonageParams;
 import ru.homyakin.seeker.game.event.anomaly.entity.AnomalyPveTemplate;
 import ru.homyakin.seeker.game.event.anomaly.entity.AnomalyStorage;
 import ru.homyakin.seeker.game.event.launched.LaunchedEvent;
@@ -73,12 +75,16 @@ public class AnomalyService {
     }
 
     public boolean isEligibleForMenu(GroupId groupId) {
-        return hasStormScanner(groupId);
+        return stormScannerLevel(groupId) > 0;
     }
 
-    public boolean canStartToday(GroupId groupId) {
-        return !anomalyStorage.hasStartOnDate(groupId, TimeUtils.moscowDate())
-            && !anomalyStorage.hasActiveAnomaly(groupId);
+    public DailyStarts dailyStarts(GroupId groupId) {
+        return dailyStarts(groupId, TimeUtils.moscowDate());
+    }
+
+    private DailyStarts dailyStarts(GroupId groupId, LocalDate date) {
+        final int limit = stormScannerLevel(groupId);
+        return new DailyStarts(limit, limit > 0 ? anomalyStorage.countStartsOnDate(groupId, date) : 0);
     }
 
     public Optional<LaunchedEvent> findActive(GroupId groupId) {
@@ -95,15 +101,19 @@ public class AnomalyService {
         if (!group.isRegistered()) {
             return Either.left(AnomalyError.NotRegistered.INSTANCE);
         }
-        if (!hasStormScanner(groupId)) {
+        anomalyStorage.lockForLaunch(groupId);
+        final var now = TimeUtils.moscowTime();
+        final var today = now.toLocalDate();
+        final var starts = dailyStarts(groupId, today);
+        if (starts.limit() <= 0) {
             return Either.left(AnomalyError.NoStormScanner.INSTANCE);
         }
         final var personage = personageService.getByIdForce(personageId);
         if (!isMember(personage, groupId)) {
             return Either.left(AnomalyError.NotGroupMember.INSTANCE);
         }
-        if (anomalyStorage.hasStartOnDate(groupId, TimeUtils.moscowDate())) {
-            return Either.left(AnomalyError.AlreadyStartedToday.INSTANCE);
+        if (starts.remaining() == 0) {
+            return Either.left(AnomalyError.DailyStartLimitReached.INSTANCE);
         }
         if (anomalyStorage.hasActiveAnomaly(groupId)) {
             return Either.left(AnomalyError.ActiveAnomalyExists.INSTANCE);
@@ -111,10 +121,12 @@ public class AnomalyService {
         if (launchedEventService.getActiveEventsByPersonageId(personageId).hasType(EventType.ANOMALY)) {
             return Either.left(AnomalyError.AlreadyInAnomaly.INSTANCE);
         }
+        if (anomalyStorage.hasParticipatedOnDate(personageId, today)) {
+            return Either.left(AnomalyError.AlreadyParticipatedToday.INSTANCE);
+        }
 
         final var event = eventService.getByType(EventType.ANOMALY)
             .orElseThrow(() -> new IllegalStateException("Anomaly event template missing"));
-        final var now = TimeUtils.moscowTime();
         final var launched = launchedEventService.createFromAnomaly(
             event.id(),
             now,
@@ -122,7 +134,7 @@ public class AnomalyService {
             groupId
         );
         final var joinResult = personageEventService.addPersonageToLaunchedEvent(
-            new AddPersonageToEventRequest(launched.id(), personageId, Optional.empty(), 0)
+            participationRequest(launched.id(), personageId, today)
         );
         if (joinResult.isLeft()) {
             launchedEventService.cancel(launched.id());
@@ -246,12 +258,26 @@ public class AnomalyService {
         if (sideParticipants.size() >= config.partySize()) {
             return Either.left(AnomalyError.PartyFull.INSTANCE);
         }
+        final var today = TimeUtils.moscowDate();
+        if (anomalyStorage.hasParticipatedOnDate(personageId, today)) {
+            return Either.left(AnomalyError.AlreadyParticipatedToday.INSTANCE);
+        }
 
         // Already under LAUNCHED_EVENT lock (non-reentrant); do not call addPersonageToLaunchedEvent.
         personageEventService.addPersonageToLaunchedEventAssumingLocked(
-            new AddPersonageToEventRequest(event.id(), personageId, Optional.empty(), 0)
+            participationRequest(event.id(), personageId, today)
         );
         return Either.right(event);
+    }
+
+    private static AddPersonageToEventRequest participationRequest(
+        long launchedEventId,
+        PersonageId personageId,
+        LocalDate date
+    ) {
+        return new AddPersonageToEventRequest(
+            launchedEventId, personageId, Optional.of(new AnomalyPersonageParams(date)), 0
+        );
     }
 
     private Either<AnomalyError, AnomalyReadyResult> readyLogic(
@@ -379,10 +405,10 @@ public class AnomalyService {
             .orElseGet(() -> Either.left(AnomalyError.EventNotFound.INSTANCE));
     }
 
-    private boolean hasStormScanner(GroupId groupId) {
+    private int stormScannerLevel(GroupId groupId) {
         return outpostStorage.findBuildingSlot(groupId, Building.STORM_SCANNER)
-            .map(slot -> slot.level() > 0)
-            .orElse(false);
+            .map(slot -> slot.level())
+            .orElse(0);
     }
 
     private boolean isMember(Personage personage, GroupId groupId) {
@@ -400,6 +426,12 @@ public class AnomalyService {
             _ -> Either.left(AnomalyError.EventLocked.INSTANCE),
             either -> either
         );
+    }
+
+    public record DailyStarts(int limit, int used) {
+        public int remaining() {
+            return Math.max(0, limit - used);
+        }
     }
 
     public record ListParticipants(List<EventParticipant> list) {

@@ -2,6 +2,7 @@ package ru.homyakin.seeker.telegram.command.group.anomaly;
 
 import org.springframework.stereotype.Component;
 import ru.homyakin.seeker.game.event.anomaly.action.AnomalyService;
+import ru.homyakin.seeker.game.event.anomaly.entity.AnomalyError;
 import ru.homyakin.seeker.game.group.action.GetGroup;
 import ru.homyakin.seeker.locale.anomaly.AnomalyLocalization;
 import ru.homyakin.seeker.telegram.TelegramSender;
@@ -38,13 +39,11 @@ public class AnomalyMenuExecutor extends CommandExecutor<AnomalyMenu> {
     public void execute(AnomalyMenu command) {
         final var group = groupUserService.getAndActivateOrCreate(command.groupTgId(), command.userId()).first();
         final var domainGroupId = group.domainGroupId();
-        if (!anomalyService.isEligibleForMenu(domainGroupId)) {
+        final var dailyStarts = anomalyService.dailyStarts(domainGroupId);
+        if (dailyStarts.limit() <= 0) {
             telegramSender.send(TelegramMethods.createAnswerCallbackQuery(
                 command.callbackId(),
-                AnomalyLocalization.error(
-                    group.language(),
-                    ru.homyakin.seeker.game.event.anomaly.entity.AnomalyError.NoStormScanner.INSTANCE
-                )
+                AnomalyLocalization.error(group.language(), AnomalyError.NoStormScanner.INSTANCE)
             ));
             return;
         }
@@ -66,13 +65,12 @@ public class AnomalyMenuExecutor extends CommandExecutor<AnomalyMenu> {
             );
         } else {
             final var isRegistered = getGroup.forceGet(domainGroupId).isRegistered();
-            final var canStartToday = anomalyService.canStartToday(domainGroupId);
             telegramSender.send(
                 EditMessageTextBuilder.builder()
                     .chatId(command.groupTgId())
                     .messageId(command.messageId())
-                    .text(AnomalyLocalization.menu(group.language(), canStartToday, isRegistered))
-                    .keyboard(AnomalyKeyboards.menuKeyboard(group.language(), isRegistered && canStartToday))
+                    .text(AnomalyLocalization.menu(group.language(), dailyStarts, isRegistered))
+                    .keyboard(AnomalyKeyboards.menuKeyboard(group.language(), isRegistered && dailyStarts.remaining() > 0))
                     .build()
             );
         }

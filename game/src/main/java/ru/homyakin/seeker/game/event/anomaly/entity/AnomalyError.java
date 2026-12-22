@@ -5,7 +5,9 @@ public sealed interface AnomalyError {
 
     enum NoStormScanner implements AnomalyError { INSTANCE }
 
-    enum AlreadyStartedToday implements AnomalyError { INSTANCE }
+    enum DailyStartLimitReached implements AnomalyError { INSTANCE }
+
+    enum AlreadyParticipatedToday implements AnomalyError { INSTANCE }
 
     enum ActiveAnomalyExists implements AnomalyError { INSTANCE }
 

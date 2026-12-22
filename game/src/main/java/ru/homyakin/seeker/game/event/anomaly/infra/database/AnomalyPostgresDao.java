@@ -236,20 +236,51 @@ public class AnomalyPostgresDao implements AnomalyStorage {
     }
 
     @Override
-    public boolean hasStartOnDate(GroupId groupId, LocalDate date) {
+    public void lockForLaunch(GroupId groupId) {
+        jdbcClient.sql("SELECT pg_advisory_xact_lock(hashtextextended(CONCAT('anomaly_group:', :group_id), 0))")
+            .param("group_id", groupId.value())
+            .query((_, _) -> true)
+            .single();
+    }
+
+    @Override
+    public int countStartsOnDate(GroupId groupId, LocalDate date) {
         final var sql = """
-            SELECT 1
+            SELECT COUNT(*)
             FROM anomaly a
             INNER JOIN launched_event le ON le.id = a.launched_event_id
             WHERE a.pgroup_id = :pgroup_id
               AND le.start_date::date = :day_date
+              AND le.status_id <> :expired
             """;
         return jdbcClient.sql(sql)
             .param("pgroup_id", groupId.value())
             .param("day_date", date)
-            .query((rs, _) -> true)
-            .optional()
-            .isPresent();
+            .param("expired", EventStatus.EXPIRED.id())
+            .query(Integer.class)
+            .single();
+    }
+
+    @Override
+    public boolean hasParticipatedOnDate(PersonageId personageId, LocalDate date) {
+        final var sql = """
+            SELECT EXISTS (
+                SELECT 1
+                FROM personage_to_event pe
+                INNER JOIN anomaly a ON a.launched_event_id = pe.launched_event_id
+                INNER JOIN launched_event le ON le.id = a.launched_event_id
+                WHERE pe.personage_id = :personage_id
+                  AND le.status_id IN (:success, :failed)
+                  AND COALESCE((pe.personage_params ->> 'participationDate')::date, le.start_date::date) = :day_date
+            )
+            """;
+        return jdbcClient.sql(sql)
+            .param("personage_id", personageId.value())
+            .param("success", EventStatus.SUCCESS.id())
+            .param("failed", EventStatus.FAILED.id())
+            .param("day_date", date)
+            .query(Boolean.class)
+            .single();
     }
 
     private JdbcClient.StatementSpec bind(Anomaly anomaly, JdbcClient.StatementSpec spec) {

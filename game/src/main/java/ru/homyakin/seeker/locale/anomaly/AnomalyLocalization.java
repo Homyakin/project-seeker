@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.time.Duration;
+import ru.homyakin.seeker.game.event.anomaly.action.AnomalyService;
 import ru.homyakin.seeker.game.event.anomaly.entity.Anomaly;
 import ru.homyakin.seeker.game.event.anomaly.entity.AnomalyError;
 import ru.homyakin.seeker.game.event.anomaly.entity.AnomalyMode;
@@ -46,12 +47,13 @@ public final class AnomalyLocalization {
         return resources.getOrDefault(language, AnomalyResource::anomalySearchButton);
     }
 
-    public static String menu(Language language, boolean canStart, boolean isRegistered) {
+    public static String menu(Language language, AnomalyService.DailyStarts dailyStarts, boolean isRegistered) {
         final var params = new HashMap<String, Object>();
-        params.put("starts_left", canStart ? 1 : 0);
+        params.put("starts_left", dailyStarts.remaining());
+        params.put("starts_limit", dailyStarts.limit());
         params.put(
             "scanner_status",
-            canStart
+            dailyStarts.remaining() > 0
                 ? resources.getOrDefault(language, AnomalyResource::anomalyMenuScannerReady)
                 : resources.getOrDefault(language, AnomalyResource::anomalyMenuScannerRecharging)
         );
@@ -357,8 +359,10 @@ public final class AnomalyLocalization {
                 resources.getOrDefault(language, AnomalyResource::errorNotRegistered);
             case AnomalyError.NoStormScanner _ ->
                 resources.getOrDefault(language, AnomalyResource::errorNoStormScanner);
-            case AnomalyError.AlreadyStartedToday _ ->
-                resources.getOrDefault(language, AnomalyResource::errorAlreadyStartedToday);
+            case AnomalyError.DailyStartLimitReached _ ->
+                resources.getOrDefault(language, AnomalyResource::errorDailyStartLimitReached);
+            case AnomalyError.AlreadyParticipatedToday _ ->
+                resources.getOrDefault(language, AnomalyResource::errorAlreadyParticipatedToday);
             case AnomalyError.ActiveAnomalyExists _ ->
                 resources.getOrDefault(language, AnomalyResource::errorActiveExists);
             case AnomalyError.NotGroupMember _ ->

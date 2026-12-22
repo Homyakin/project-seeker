@@ -8,6 +8,8 @@ import java.util.Optional;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mockito;
 import ru.homyakin.seeker.common.models.GroupId;
 import ru.homyakin.seeker.game.badge.entity.BadgeView;
@@ -18,6 +20,7 @@ import ru.homyakin.seeker.game.event.anomaly.entity.AnomalyConfig;
 import ru.homyakin.seeker.game.event.anomaly.entity.AnomalyError;
 import ru.homyakin.seeker.game.event.anomaly.entity.AnomalyGvgStorage;
 import ru.homyakin.seeker.game.event.anomaly.entity.AnomalyMode;
+import ru.homyakin.seeker.game.event.anomaly.entity.AnomalyPersonageParams;
 import ru.homyakin.seeker.game.event.anomaly.entity.AnomalyPveTemplate;
 import ru.homyakin.seeker.game.event.anomaly.entity.AnomalyReward;
 import ru.homyakin.seeker.game.event.anomaly.entity.AnomalyStorage;
@@ -25,6 +28,7 @@ import ru.homyakin.seeker.game.event.launched.CurrentEvent;
 import ru.homyakin.seeker.game.event.launched.CurrentEvents;
 import ru.homyakin.seeker.game.event.launched.LaunchedEvent;
 import ru.homyakin.seeker.game.event.launched.LaunchedEventService;
+import ru.homyakin.seeker.game.event.models.Event;
 import ru.homyakin.seeker.game.event.models.EventResult;
 import ru.homyakin.seeker.game.event.models.EventStatus;
 import ru.homyakin.seeker.game.event.models.EventType;
@@ -36,12 +40,14 @@ import ru.homyakin.seeker.game.outpost.entity.Building;
 import ru.homyakin.seeker.game.outpost.entity.OutpostSlot;
 import ru.homyakin.seeker.game.outpost.entity.OutpostStorage;
 import ru.homyakin.seeker.game.personage.PersonageService;
+import ru.homyakin.seeker.game.personage.event.AddPersonageToEventRequest;
 import ru.homyakin.seeker.game.personage.event.EventParticipant;
 import ru.homyakin.seeker.game.personage.event.PersonageEventService;
 import ru.homyakin.seeker.game.personage.models.PersonageId;
 import ru.homyakin.seeker.infrastructure.lock.LockService;
 import ru.homyakin.seeker.test_utils.PersonageUtils;
 import ru.homyakin.seeker.utils.TimeUtils;
+import ru.homyakin.seeker.utils.models.Success;
 
 public class AnomalyServiceTest {
     private final GetGroup getGroup = Mockito.mock();
@@ -91,10 +97,7 @@ public class AnomalyServiceTest {
 
     @Test
     void Given_PersonageAlreadyInAnomaly_When_Start_Then_Error() {
-        mockEligibleGroup();
-        final var member = withGroup(PersonageUtils.withId(personageId), groupId);
-        Mockito.when(personageService.getByIdForce(personageId)).thenReturn(member);
-        Mockito.when(anomalyStorage.hasStartOnDate(Mockito.eq(groupId), Mockito.any())).thenReturn(false);
+        mockEligibleGroup(1, 0);
         Mockito.when(launchedEventService.getActiveEventsByPersonageId(personageId))
             .thenReturn(new CurrentEvents(List.of(
                 new CurrentEvent(999L, EventType.ANOMALY, TimeUtils.moscowTime().plusHours(1))
@@ -135,17 +138,93 @@ public class AnomalyServiceTest {
     }
 
     @Test
-    void Given_AlreadyStartedToday_When_Start_Then_Error() {
-        mockEligibleGroup();
-        final var member = withGroup(PersonageUtils.withId(personageId), groupId);
-        Mockito.when(personageService.getByIdForce(personageId)).thenReturn(member);
-        Mockito.when(anomalyStorage.hasStartOnDate(Mockito.eq(groupId), Mockito.any()))
-            .thenReturn(true);
+    void Given_UnfinishedScanner_When_Start_Then_NoLaunch() {
+        mockEligibleGroup(0, 0);
+
+        Assertions.assertFalse(service.isEligibleForMenu(groupId));
+        Assertions.assertEquals(0, service.dailyStarts(groupId).remaining());
+        Assertions.assertEquals(AnomalyError.NoStormScanner.INSTANCE,
+            service.start(groupId, personageId, AnomalyMode.SAFE).getLeft());
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {1, 2, 3, 4, 5})
+    void Given_AllScannerStartsUsed_When_Start_Then_Error(int level) {
+        mockEligibleGroup(level, level);
 
         final var result = service.start(groupId, personageId, AnomalyMode.SAFE);
 
-        Assertions.assertTrue(result.isLeft());
-        Assertions.assertEquals(AnomalyError.AlreadyStartedToday.INSTANCE, result.getLeft());
+        Assertions.assertEquals(AnomalyError.DailyStartLimitReached.INSTANCE, result.getLeft());
+        Assertions.assertEquals(0, service.dailyStarts(groupId).remaining());
+        Mockito.verifyNoInteractions(eventService, personageEventService);
+    }
+
+    @Test
+    void Given_LevelTwoAndOneStart_When_NewPlayerStarts_Then_LastLaunchIsAvailable() {
+        mockEligibleGroup(2, 1);
+        final var event = launchedEvent(107L);
+        Mockito.when(eventService.getByType(EventType.ANOMALY))
+            .thenReturn(Optional.of(new Event(event.eventId(), EventType.ANOMALY, "anomaly-expedition")));
+        Mockito.when(launchedEventService.createFromAnomaly(
+            Mockito.eq(event.eventId()), Mockito.any(), Mockito.any(), Mockito.eq(groupId)
+        )).thenReturn(event);
+        Mockito.when(personageEventService.addPersonageToLaunchedEvent(Mockito.any()))
+            .thenReturn(Either.right(Success.INSTANCE));
+
+        Assertions.assertEquals(1, service.dailyStarts(groupId).remaining());
+        final var result = service.start(groupId, personageId, AnomalyMode.DANGEROUS);
+
+        Assertions.assertEquals(event, result.get());
+        Mockito.verify(anomalyStorage).save(new Anomaly.Dangerous.Gathering(event.id(), groupId, personageId));
+        Mockito.verify(personageEventService).addPersonageToLaunchedEvent(new AddPersonageToEventRequest(
+            event.id(), personageId, Optional.of(new AnomalyPersonageParams(TimeUtils.moscowDate())), 0
+        ));
+    }
+
+    @Test
+    void Given_ActiveAnomalyAndSpareStarts_When_Start_Then_Error() {
+        mockEligibleGroup(2, 1);
+        Mockito.when(anomalyStorage.hasActiveAnomaly(groupId)).thenReturn(true);
+
+        final var result = service.start(groupId, personageId, AnomalyMode.DANGEROUS);
+
+        Assertions.assertEquals(AnomalyError.ActiveAnomalyExists.INSTANCE, result.getLeft());
+        Mockito.verifyNoInteractions(eventService, personageEventService);
+    }
+
+    @Test
+    void Given_PlayerAlreadyParticipated_When_Start_Then_GroupKeepsItsLaunch() {
+        mockEligibleGroup(2, 1);
+        Mockito.when(anomalyStorage.hasParticipatedOnDate(personageId, TimeUtils.moscowDate())).thenReturn(true);
+
+        final var result = service.start(groupId, personageId, AnomalyMode.SAFE);
+
+        Assertions.assertEquals(AnomalyError.AlreadyParticipatedToday.INSTANCE, result.getLeft());
+        Mockito.verifyNoInteractions(eventService, personageEventService);
+        Mockito.verify(anomalyStorage, Mockito.never()).save(Mockito.any());
+    }
+
+    @Test
+    void Given_PlayerAlreadyParticipated_When_Join_Then_OnlyNewPlayerCanJoin() {
+        final var event = launchedEvent(108L);
+        final var anomaly = new Anomaly.Dangerous.Gathering(event.id(), groupId, personageId);
+        Mockito.when(launchedEventService.getById(event.id())).thenReturn(Optional.of(event));
+        Mockito.when(anomalyStorage.findByLaunchedEventId(event.id())).thenReturn(Optional.of(anomaly));
+        Mockito.when(personageEventService.getParticipants(event.id())).thenReturn(members(1));
+        final var newPlayer = PersonageId.from(3L);
+        for (final var id : List.of(otherPersonageId, newPlayer)) {
+            Mockito.when(personageService.getByIdForce(id)).thenReturn(withGroup(PersonageUtils.withId(id), groupId));
+        }
+        final var today = TimeUtils.moscowDate();
+        Mockito.when(anomalyStorage.hasParticipatedOnDate(otherPersonageId, today)).thenReturn(true);
+
+        Assertions.assertEquals(AnomalyError.AlreadyParticipatedToday.INSTANCE,
+            service.join(event.id(), otherPersonageId).getLeft());
+        Mockito.verify(personageEventService, Mockito.never()).addPersonageToLaunchedEventAssumingLocked(Mockito.any());
+        Assertions.assertTrue(service.join(event.id(), newPlayer).isRight());
+        Mockito.verify(personageEventService).addPersonageToLaunchedEventAssumingLocked(new AddPersonageToEventRequest(
+            event.id(), newPlayer, Optional.of(new AnomalyPersonageParams(today)), 0
+        ));
     }
 
     @Test
@@ -295,6 +374,22 @@ public class AnomalyServiceTest {
         ));
         Mockito.verify(launchedEventService).updateEndDate(Mockito.eq(113L), Mockito.any());
         Mockito.verify(launchedEventService, Mockito.never()).updateStatus(Mockito.anyLong(), Mockito.any());
+    }
+
+    @Test
+    void Given_EmptySafeGathering_When_ProcessExpired_Then_ExpiredGathering() {
+        final var event = launchedEvent(116L);
+        final var anomaly = new Anomaly.Safe(
+            event.id(), groupId, personageId, AnomalyPveTemplate.CRYSTAL_STORM, Anomaly.Safe.Phase.GATHERING
+        );
+        Mockito.when(anomalyStorage.findByLaunchedEventId(event.id())).thenReturn(Optional.of(anomaly));
+        Mockito.when(personageEventService.getParticipants(event.id())).thenReturn(List.of());
+
+        final var result = service.processExpired(event);
+
+        Assertions.assertEquals(EventResult.AnomalyResult.ExpiredGathering.INSTANCE, result);
+        Mockito.verify(launchedEventService).updateStatus(event.id(), EventStatus.EXPIRED);
+        Mockito.verify(anomalyStorage, Mockito.never()).update(Mockito.any());
     }
 
     @Test
@@ -453,7 +548,7 @@ public class AnomalyServiceTest {
         Assertions.assertEquals(AnomalyError.RosterLocked.INSTANCE, result.getLeft());
     }
 
-    private void mockEligibleGroup() {
+    private void mockEligibleGroup(int scannerLevel, int usedStarts) {
         final var group = new Group(
             groupId,
             Optional.of("TAG"),
@@ -466,9 +561,11 @@ public class AnomalyServiceTest {
         Mockito.when(getGroup.forceGet(groupId)).thenReturn(group);
         Mockito.when(outpostStorage.findBuildingSlot(groupId, Building.STORM_SCANNER))
             .thenReturn(Optional.of(new OutpostSlot.BuildingSlot(
-                groupId, Building.STORM_SCANNER, 1, Optional.empty(), 0
+                groupId, Building.STORM_SCANNER, scannerLevel, Optional.empty(), 0
             )));
-        Mockito.when(anomalyStorage.hasActiveAnomaly(groupId)).thenReturn(false);
+        Mockito.when(anomalyStorage.countStartsOnDate(groupId, TimeUtils.moscowDate())).thenReturn(usedStarts);
+        Mockito.when(personageService.getByIdForce(personageId))
+            .thenReturn(withGroup(PersonageUtils.withId(personageId), groupId));
     }
 
     private LaunchedEvent launchedEvent(long id) {

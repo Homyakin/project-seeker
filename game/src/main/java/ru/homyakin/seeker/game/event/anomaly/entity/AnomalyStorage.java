@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 import ru.homyakin.seeker.common.models.GroupId;
 import ru.homyakin.seeker.game.event.launched.LaunchedEvent;
+import ru.homyakin.seeker.game.personage.models.PersonageId;
 
 public interface AnomalyStorage {
     void save(Anomaly anomaly);
@@ -28,5 +29,9 @@ public interface AnomalyStorage {
 
     boolean hasActiveAnomaly(GroupId groupId);
 
-    boolean hasStartOnDate(GroupId groupId, LocalDate date);
+    void lockForLaunch(GroupId groupId);
+
+    int countStartsOnDate(GroupId groupId, LocalDate date);
+
+    boolean hasParticipatedOnDate(PersonageId personageId, LocalDate date);
 }
