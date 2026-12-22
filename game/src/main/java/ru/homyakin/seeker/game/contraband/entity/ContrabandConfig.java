@@ -12,9 +12,10 @@ import ru.homyakin.seeker.utils.models.IntRange;
 
 @ConfigurationProperties("homyakin.seeker.contraband")
 public class ContrabandConfig {
-    private int commonMaxRaidLevel = 15;
-    private int uncommonMaxRaidLevel = 30;
-    private int rareMaxRaidLevel = 45;
+    // Уровни рейдов начинаются с 1. Нулевые пороги временно оставляют в добыче только EPIC.
+    private int commonMaxRaidLevel = 0;
+    private int uncommonMaxRaidLevel = 0;
+    private int rareMaxRaidLevel = 0;
     private int dropChancePercent = 0;
     private int finderSuccessChancePercent = 30;
     private int finderChanceIncreasePerFail = 15;
