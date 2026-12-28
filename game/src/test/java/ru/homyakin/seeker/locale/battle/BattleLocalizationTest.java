@@ -50,7 +50,7 @@ class BattleLocalizationTest {
     }
 
     @Test
-    void allSkillsShowExactEffectsForEveryPoint() {
+    void allSkillsShowExpectedEffectsForEveryPoint() {
         assertEquals(15, ActiveEnum.values().length);
         for (final var skill : ActiveEnum.values()) {
             for (int points = 1; points <= 9; points++) {
@@ -59,6 +59,16 @@ class BattleLocalizationTest {
                 assertScalingValue(skill, points, description);
             }
         }
+    }
+
+    @Test
+    void accumulationExplainsBonusDamageAndMisses() {
+        assertEquals(
+            "• Накопление (V, 8 оч.): Каждая четвёртая обычная атака при попадании наносит дополнительно "
+                + "107,1% от силы атаки основного типа. Промахи тоже учитываются при накоплении. "
+                + "Если четвёртая атака промахнулась, заряд сгорает.",
+            description(ActiveEnum.ACCUMULATION, 8)
+        );
     }
 
     @Test
@@ -141,7 +151,8 @@ class BattleLocalizationTest {
                 ScalingCooldowns.guardOrPenetration(points).orElseThrow()
             );
             case PENETRATION -> coefficientPercent(points, 12) + "% сохранённой атаки";
-            case ACCUMULATION -> coefficientPercent(points, 28) + "% сохранённой атаки";
+            case ACCUMULATION -> List.of("28,6", "42,9", "53,6", "64,3", "75", "85,7", "96,4", "107,1")
+                .get(ScalingSkillMath.effectivePoints(points) - 1) + "% от силы атаки основного типа";
             case TEMPO_BREAK -> "При силе воздействия 100 — до " + ScalingSkillMath.roundHalfUpToInt(
                 NonNegativeRational.of(
                     ScalingSkillMath.multiplierNumerator(points) * 100L,

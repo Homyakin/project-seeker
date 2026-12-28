@@ -2,6 +2,7 @@ package ru.homyakin.seeker.locale.battle;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.math.RoundingMode;
 import java.util.HashMap;
 import java.util.function.Function;
 import ru.homyakin.seeker.game.battle.skill.active_impl.ActiveEnum;
@@ -62,10 +63,7 @@ final class ScalingSkillPresentation {
                 );
                 params.put("effect_percent", coefficientPercent(points, 12));
             }
-            case ACCUMULATION -> params.put(
-                "effect_percent",
-                coefficientPercent(points, 28)
-            );
+            case ACCUMULATION -> params.put("effect_percent", accumulationPercent(points));
             case TEMPO_BREAK -> {
                 final int denominator = 5;
                 params.put("effect_percent", percent(multiplier, 100));
@@ -94,12 +92,17 @@ final class ScalingSkillPresentation {
         ));
     }
 
+    private static String accumulationPercent(int points) {
+        return decimal(BigDecimal.valueOf(ScalingSkillMath.multiplierNumerator(points) * 100L)
+            .divide(BigDecimal.valueOf(28), 1, RoundingMode.HALF_UP));
+    }
+
     private static String exactValue(NonNegativeRational value) {
-        return new BigDecimal(value.numerator())
-            .divide(new BigDecimal(value.denominator()))
-            .stripTrailingZeros()
-            .toPlainString()
-            .replace('.', ',');
+        return decimal(new BigDecimal(value.numerator()).divide(new BigDecimal(value.denominator())));
+    }
+
+    private static String decimal(BigDecimal value) {
+        return value.stripTrailingZeros().toPlainString().replace('.', ',');
     }
 
     private static String fraction(NonNegativeRational value) {
