@@ -185,6 +185,10 @@ public class ContrabandLocalization {
         return resources.getOrDefault(language, ContrabandResource::contrabandExpiredError);
     }
 
+    public static String bagFull(Language language) {
+        return resources.getOrDefault(language, ContrabandResource::bagFull);
+    }
+
     public static String noActiveContraband(Language language) {
         return resources.getOrDefault(language, ContrabandResource::noActiveContraband);
     }

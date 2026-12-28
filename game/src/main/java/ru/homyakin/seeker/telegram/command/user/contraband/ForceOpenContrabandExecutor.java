@@ -8,6 +8,7 @@ import ru.homyakin.seeker.telegram.TelegramSender;
 import ru.homyakin.seeker.telegram.command.CommandExecutor;
 import ru.homyakin.seeker.telegram.user.UserService;
 import ru.homyakin.seeker.telegram.utils.EditMessageTextBuilder;
+import ru.homyakin.seeker.telegram.utils.TelegramMethods;
 
 @Component
 public class ForceOpenContrabandExecutor extends CommandExecutor<ForceOpenContraband> {
@@ -40,12 +41,15 @@ public class ForceOpenContrabandExecutor extends CommandExecutor<ForceOpenContra
                 .build()
             );
         }).peekLeft(error -> {
-            final var text = switch (error) {
-                case FinderContrabandError.Expired _ -> ContrabandLocalization.contrabandExpiredError(language);
-                case FinderContrabandError.NotFound _, FinderContrabandError.NotOwner _,
-                     FinderContrabandError.AlreadyProcessed _ ->
-                    ContrabandLocalization.contrabandAlreadyProcessed(language);
-            };
+            if (error == FinderContrabandError.BagFull.INSTANCE) {
+                telegramSender.send(TelegramMethods.createAnswerCallbackQuery(
+                    command.callbackId(), ContrabandLocalization.bagFull(language)
+                ));
+                return;
+            }
+            final var text = error == FinderContrabandError.Expired.INSTANCE
+                ? ContrabandLocalization.contrabandExpiredError(language)
+                : ContrabandLocalization.contrabandAlreadyProcessed(language);
             telegramSender.send(EditMessageTextBuilder.builder()
                 .chatId(user.id())
                 .messageId(command.messageId())

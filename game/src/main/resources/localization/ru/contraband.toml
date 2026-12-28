@@ -52,4 +52,5 @@ rewardEnergy = "+${amount}${energy_icon}"
 
 contrabandAlreadyProcessed = "Этот ящик уже обработан."
 contrabandExpiredError = "Ящик истёк и рассыпался в пыль."
+bagFull = "Сумка полна. Освободи одно место в инвентаре и попробуй открыть контрабанду ещё раз."
 noActiveContraband = "У тебя нет активной контрабанды."
