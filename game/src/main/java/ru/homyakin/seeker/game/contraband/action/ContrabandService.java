@@ -128,13 +128,20 @@ public class ContrabandService {
             return Either.left(FinderContrabandError.Expired.INSTANCE);
         }
 
+        if (!itemService.getPersonageItems(personageId).hasSpaceInBag()) {
+            return Either.left(FinderContrabandError.BagFull.INSTANCE);
+        }
+
         final var now = LocalDateTime.now();
         final var failedOpens = contrabandStorage.countFinderFailedOpensSinceLastSuccess(personageId);
         final var chance = config.finderSuccessChancePercent() + failedOpens * config.finderChanceIncreasePerFail();
         if (RandomUtils.processChance(chance)) {
             final var reward = generateReward(contraband.tier(), personageId);
+            if (reward.isEmpty()) {
+                return Either.left(FinderContrabandError.BagFull.INSTANCE);
+            }
             contrabandStorage.update(contraband.withStatus(ContrabandStatus.OPENED_SUCCESS, now));
-            return Either.right(reward);
+            return Either.right(reward.get());
         } else {
             final var penalty = applyPenalty(contraband.tier(), personageId);
             contrabandStorage.update(contraband.withStatus(ContrabandStatus.OPENED_FAILURE, now));
@@ -182,13 +189,20 @@ public class ContrabandService {
             return Either.left(ReceiverContrabandError.Expired.INSTANCE);
         }
 
+        if (!itemService.getPersonageItems(personageId).hasSpaceInBag()) {
+            return Either.left(ReceiverContrabandError.BagFull.INSTANCE);
+        }
+
         final var now = LocalDateTime.now();
         final var failedOpens = contrabandStorage.countReceiverFailedOpensSinceLastSuccess(personageId);
         final var chance = config.receiverSuccessChancePercent() + failedOpens * config.receiverChanceIncreasePerFail();
         if (RandomUtils.processChance(chance)) {
             final var reward = generateReward(contraband.tier(), personageId);
+            if (reward.isEmpty()) {
+                return Either.left(ReceiverContrabandError.BagFull.INSTANCE);
+            }
             contrabandStorage.update(contraband.withStatus(ContrabandStatus.OPENED_SUCCESS, now));
-            return Either.right(reward);
+            return Either.right(reward.get());
         } else {
             final var penalty = applyPenalty(contraband.tier(), personageId);
             contrabandStorage.update(contraband.withStatus(ContrabandStatus.OPENED_FAILURE, now));
@@ -222,22 +236,22 @@ public class ContrabandService {
         return contrabandStorage.findExpired(now);
     }
 
-    private ContrabandOpenResult generateReward(ContrabandTier tier, PersonageId personageId) {
+    private Optional<ContrabandOpenResult.Success> generateReward(ContrabandTier tier, PersonageId personageId) {
         final var reward = config.rewards(tier).pick(RandomUtils::getWithMax);
         return applyReward(reward, personageId);
     }
 
-    private ContrabandOpenResult.Success applyReward(ContrabandReward reward, PersonageId personageId) {
+    private Optional<ContrabandOpenResult.Success> applyReward(ContrabandReward reward, PersonageId personageId) {
         return switch (reward) {
             case ContrabandReward.Gold gold -> {
                 final var amount = RandomUtils.getInInterval(gold.amount());
                 personageService.addMoney(personageId, new Money(amount));
-                yield new ContrabandOpenResult.Success.Gold(new Money(amount));
+                yield Optional.of(new ContrabandOpenResult.Success.Gold(new Money(amount)));
             }
             case ContrabandReward.Energy energy -> {
                 final var amount = RandomUtils.getInInterval(energy.amount());
                 personageService.addEnergy(personageId, amount);
-                yield new ContrabandOpenResult.Success.Energy(amount);
+                yield Optional.of(new ContrabandOpenResult.Success.Energy(amount));
             }
             case ContrabandReward.Item item -> {
                 final var rarity = item.rarityPicker().pick(RandomUtils::getWithMax);
@@ -246,22 +260,19 @@ public class ContrabandService {
                     personageService.getByIdForce(personageId),
                     new GenerateItemParams(rarity, randomSlot)
                 );
-                yield generatedItem.fold(
-                    _ -> new ContrabandOpenResult.Success.Gold(new Money(0)),
-                    ContrabandOpenResult.Success.ItemReward::new
-                );
+                yield generatedItem.toJavaOptional().map(ContrabandOpenResult.Success.ItemReward::new);
             }
             case ContrabandReward.HealthBuff buff -> {
                 final var percent = RandomUtils.getInInterval(buff.percent());
                 final var hours = RandomUtils.getInInterval(buff.hours());
                 final var effect = applyBuff(personageId, percent, hours, EffectCharacteristic.HEALTH);
-                yield new ContrabandOpenResult.Success.Buff(effect);
+                yield Optional.of(new ContrabandOpenResult.Success.Buff(effect));
             }
             case ContrabandReward.AttackBuff buff -> {
                 final var percent = RandomUtils.getInInterval(buff.percent());
                 final var hours = RandomUtils.getInInterval(buff.hours());
                 final var effect = applyBuff(personageId, percent, hours, EffectCharacteristic.ATTACK);
-                yield new ContrabandOpenResult.Success.Buff(effect);
+                yield Optional.of(new ContrabandOpenResult.Success.Buff(effect));
             }
         };
     }

@@ -23,6 +23,7 @@ public record ContrabandResource(
     String rewardEnergy,
     String contrabandAlreadyProcessed,
     String contrabandExpiredError,
+    String bagFull,
     String noActiveContraband
 ) {
 }

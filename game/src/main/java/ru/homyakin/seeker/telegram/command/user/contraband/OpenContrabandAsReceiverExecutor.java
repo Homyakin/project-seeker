@@ -9,6 +9,7 @@ import ru.homyakin.seeker.telegram.command.CommandExecutor;
 import ru.homyakin.seeker.telegram.contraband.TgContrabandNotifier;
 import ru.homyakin.seeker.telegram.user.UserService;
 import ru.homyakin.seeker.telegram.utils.EditMessageTextBuilder;
+import ru.homyakin.seeker.telegram.utils.TelegramMethods;
 
 @Component
 public class OpenContrabandAsReceiverExecutor extends CommandExecutor<OpenContrabandAsReceiver> {
@@ -46,11 +47,15 @@ public class OpenContrabandAsReceiverExecutor extends CommandExecutor<OpenContra
                 .build()
             );
         }).peekLeft(error -> {
-            final var text = switch (error) {
-                case ReceiverContrabandError.Expired _ -> ContrabandLocalization.contrabandExpiredError(language);
-                case ReceiverContrabandError.NotFound _, ReceiverContrabandError.NotReceiver _ ->
-                    ContrabandLocalization.contrabandAlreadyProcessed(language);
-            };
+            if (error == ReceiverContrabandError.BagFull.INSTANCE) {
+                telegramSender.send(TelegramMethods.createAnswerCallbackQuery(
+                    command.callbackId(), ContrabandLocalization.bagFull(language)
+                ));
+                return;
+            }
+            final var text = error == ReceiverContrabandError.Expired.INSTANCE
+                ? ContrabandLocalization.contrabandExpiredError(language)
+                : ContrabandLocalization.contrabandAlreadyProcessed(language);
             telegramSender.send(EditMessageTextBuilder.builder()
                 .chatId(user.id())
                 .messageId(command.messageId())

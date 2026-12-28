@@ -39,7 +39,7 @@ public class SellContrabandExecutor extends CommandExecutor<SellContraband> {
         )).peekLeft(error -> {
             final var text = switch (error) {
                 case FinderContrabandError.Expired _ -> ContrabandLocalization.contrabandExpiredError(language);
-                case FinderContrabandError.NotFound _, FinderContrabandError.NotOwner _,
+                case FinderContrabandError.BagFull _, FinderContrabandError.NotFound _, FinderContrabandError.NotOwner _,
                      FinderContrabandError.AlreadyProcessed _ ->
                     ContrabandLocalization.contrabandAlreadyProcessed(language);
             };
